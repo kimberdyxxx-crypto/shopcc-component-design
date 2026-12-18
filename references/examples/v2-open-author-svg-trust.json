@@ -1,0 +1,135 @@
+{
+  "format": "shopcc-v2-component",
+  "formatVersion": 1,
+  "componentKey": "v2-open-author-svg-trust",
+  "componentName": "自带SVG图标的店铺信任示例",
+  "sdkMajor": 2,
+  "minimumSdkVersion": "2.26.0",
+  "htmlCode": "<section data-shopcc-live-params><h2 data-heading></h2><div class=\"trust-items\" data-items></div></section>",
+  "cssCode": "__ROOT__{display:block;padding:32px;color:#172033;background:#fff}__ROOT__ .trust-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:24px}__ROOT__ article{text-align:center}__ROOT__ svg{display:block;width:32px;height:32px;margin:0 auto 12px;fill:none;stroke:var(--trust-icon-color,#334155);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}__ROOT__ h3{font-size:16px}__ROOT__ p{font-size:14px;color:#64748b}",
+  "jsCode": "// 图标目录由组件作者维护，不依赖平台内置图标或外部图标网站。\nconst ICONS = {\"leaf\": {\"label\": \"自然叶片\", \"paths\": [\"M20 4C12 3 4 7 4 13a7 7 0 0 0 7 7c6 0 10-8 9-16Z\", \"M4 20 15 9\"]}, \"parcel\": {\"label\": \"包裹配送\", \"paths\": [\"m3 7 9-4 9 4v10l-9 4-9-4V7Z\", \"m3 7 9 4 9-4\", \"M12 11v10\", \"m7 5 10 4\"]}, \"star\": {\"label\": \"精选品质\", \"paths\": [\"m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z\"]}};\nconst root = context.root;\nconst grid = root.querySelector('[data-items]');\nconst title = root.querySelector('[data-heading]');\nfunction render(params) {\n  const p = params || {};\n  title.textContent = String(p.heading || '');\n  title.hidden = !title.textContent;\n  const color = String(p.iconColor || '');\n  root.style.setProperty('--trust-icon-color', /^#[0-9a-f]{6}$/i.test(color) ? color : '#334155');\n  const children = [];\n  for (const item of (Array.isArray(p.items) ? p.items : [])) {\n    const cell = document.createElement('article');\n    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');\n    svg.setAttribute('viewBox', '0 0 24 24');\n    svg.setAttribute('aria-hidden', 'true');\n    svg.setAttribute('focusable', 'false');\n    // 未知旧标识只回退本组件的默认图标，不拼接URL，也不读取全局图标表。\n    const selected = Object.prototype.hasOwnProperty.call(ICONS, item.icon) ? ICONS[item.icon] : ICONS.leaf;\n    for (const d of selected.paths) {\n      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');\n      path.setAttribute('d', d);\n      svg.append(path);\n    }\n    const label = document.createElement('h3');\n    label.textContent = String(item.title || '');\n    const text = document.createElement('p');\n    text.textContent = String(item.text || '');\n    cell.append(svg, label, text);\n    children.push(cell);\n  }\n  grid.replaceChildren(...children);\n}\nrender(context.params);\n// 改图标、文案和颜色直接原位预览；保存草稿不驱动重渲染。\nif (typeof context.onParamsChange === 'function') context.onParamsChange(render);\n",
+  "defaultParams": {
+    "heading": "我们的承诺",
+    "items": [
+      {
+        "icon": "leaf",
+        "title": "自然之选",
+        "text": "这里填写你的服务介绍。"
+      },
+      {
+        "icon": "parcel",
+        "title": "安心配送",
+        "text": "这里填写配送说明。"
+      },
+      {
+        "icon": "star",
+        "title": "精选品质",
+        "text": "这里填写品质说明。"
+      }
+    ],
+    "iconColor": "#334155"
+  },
+  "paramsSchema": {
+    "type": "object",
+    "x-editor": {
+      "category": "店铺信任",
+      "propertyOrder": [
+        "heading",
+        "items",
+        "iconColor"
+      ],
+      "sdkVersion": "2.26.0",
+      "loadingBox": {
+        "desktop": {
+          "width": "100%",
+          "height": 240
+        },
+        "tablet": {
+          "width": "100%",
+          "height": 320
+        },
+        "mobile": {
+          "width": "100%",
+          "height": 600
+        }
+      }
+    },
+    "properties": {
+      "heading": {
+        "type": "string",
+        "title": "标题",
+        "default": "我们的承诺"
+      },
+      "items": {
+        "type": "array",
+        "title": "信任项目",
+        "minItems": 1,
+        "maxItems": 8,
+        "x-editor": {
+          "control": "array",
+          "collapsible": true,
+          "itemTitleField": "title"
+        },
+        "items": {
+          "type": "object",
+          "default": {
+            "icon": "leaf",
+            "title": "自然之选",
+            "text": "这里填写你的服务介绍。"
+          },
+          "properties": {
+            "icon": {
+              "type": "string",
+              "title": "图标",
+              "default": "leaf",
+              "enum": [
+                "leaf",
+                "parcel",
+                "star"
+              ],
+              "x-editor": {
+                "control": "image-select",
+                "choices": [
+                  {
+                    "label": "自然叶片",
+                    "value": "leaf",
+                    "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzM0MTU1IiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMjAgNEMxMiAzIDQgNyA0IDEzYTcgNyAwIDAgMCA3IDdjNiAwIDEwLTggOS0xNloiLz48cGF0aCBkPSJNNCAyMCAxNSA5Ii8+PC9zdmc+"
+                  },
+                  {
+                    "label": "包裹配送",
+                    "value": "parcel",
+                    "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzM0MTU1IiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJtMyA3IDktNCA5IDR2MTBsLTkgNC05LTRWN1oiLz48cGF0aCBkPSJtMyA3IDkgNCA5LTQiLz48cGF0aCBkPSJNMTIgMTF2MTAiLz48cGF0aCBkPSJtNyA1IDEwIDQiLz48L3N2Zz4="
+                  },
+                  {
+                    "label": "精选品质",
+                    "value": "star",
+                    "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzM0MTU1IiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJtMTIgMyAyLjggNS43IDYuMi45LTQuNSA0LjQgMS4xIDYuMi01LjYtMi45LTUuNiAyLjkgMS4xLTYuMkwzIDkuNmw2LjItLjlMMTIgM1oiLz48L3N2Zz4="
+                  }
+                ]
+              }
+            },
+            "title": {
+              "type": "string",
+              "title": "名称"
+            },
+            "text": {
+              "type": "string",
+              "title": "介绍",
+              "x-editor": {
+                "control": "textarea"
+              }
+            }
+          }
+        }
+      },
+      "iconColor": {
+        "type": "string",
+        "title": "图标颜色",
+        "default": "#334155",
+        "x-editor": {
+          "control": "color"
+        }
+      }
+    }
+  }
+}

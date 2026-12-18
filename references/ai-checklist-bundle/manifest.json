@@ -1,0 +1,854 @@
+{
+  "version": 1,
+  "batches": {
+    "batch1": {
+      "name": "展示/导航/信任/订阅",
+      "status": "generated",
+      "count": 28
+    },
+    "batch2": {
+      "name": "商品/专辑/搜索/评价",
+      "status": "generated",
+      "count": 17
+    },
+    "batch3": {
+      "name": "购物车/结账/支付结果",
+      "status": "generated",
+      "count": 6
+    },
+    "batch4": {
+      "name": "账户/订单/404/维护/文章博客",
+      "status": "generated",
+      "count": 11
+    }
+  },
+  "components": [
+    {
+      "componentKey": "ai-checklist-account",
+      "componentName": "AI-经典账户中心",
+      "file": "components/ai-checklist-account.json",
+      "batch": 4,
+      "acceptanceRef": "classic-account",
+      "functions": [
+        "account"
+      ],
+      "category": "页面组件",
+      "status": "generated",
+      "bytes": 17256
+    },
+    {
+      "componentKey": "ai-checklist-article-content",
+      "componentName": "AI-文章内容",
+      "file": "components/ai-checklist-article-content.json",
+      "batch": 4,
+      "acceptanceRef": "classic-article-content",
+      "functions": [
+        "article"
+      ],
+      "category": "页面组件",
+      "status": "generated",
+      "bytes": 10639
+    },
+    {
+      "componentKey": "ai-checklist-articles",
+      "componentName": "AI-默认文章模块",
+      "file": "components/ai-checklist-articles.json",
+      "batch": 4,
+      "acceptanceRef": "v2-default-articles",
+      "functions": [
+        "article",
+        "editorial-list"
+      ],
+      "category": "页面组件",
+      "status": "generated",
+      "bytes": 12910
+    },
+    {
+      "componentKey": "ai-checklist-blog-content",
+      "componentName": "AI-博客内容",
+      "file": "components/ai-checklist-blog-content.json",
+      "batch": 4,
+      "acceptanceRef": "classic-blog-content",
+      "functions": [
+        "blog"
+      ],
+      "category": "页面组件",
+      "status": "generated",
+      "bytes": 10591
+    },
+    {
+      "componentKey": "ai-checklist-blogs",
+      "componentName": "AI-博客列表",
+      "file": "components/ai-checklist-blogs.json",
+      "batch": 4,
+      "acceptanceRef": "blog-list",
+      "functions": [
+        "blog",
+        "editorial-list"
+      ],
+      "category": "页面组件",
+      "status": "generated",
+      "bytes": 12545
+    },
+    {
+      "componentKey": "ai-checklist-carousel",
+      "componentName": "AI-轮播图",
+      "file": "components/ai-checklist-carousel.json",
+      "batch": 1,
+      "acceptanceRef": "classic-carousel",
+      "functions": [
+        "display"
+      ],
+      "category": "多媒体",
+      "status": "generated",
+      "bytes": 10501
+    },
+    {
+      "componentKey": "ai-checklist-cart",
+      "componentName": "AI-默认购物车",
+      "file": "components/ai-checklist-cart.json",
+      "batch": 3,
+      "acceptanceRef": "v2-default-cart",
+      "functions": [
+        "cart"
+      ],
+      "category": "页面组件",
+      "status": "generated",
+      "bytes": 18768
+    },
+    {
+      "componentKey": "ai-checklist-cart-drawer",
+      "componentName": "AI-购物车抽屉",
+      "file": "components/ai-checklist-cart-drawer.json",
+      "batch": 3,
+      "acceptanceRef": "cart-drawer",
+      "functions": [
+        "cart-drawer"
+      ],
+      "category": "自定义",
+      "status": "generated",
+      "bytes": 21033
+    },
+    {
+      "componentKey": "ai-checklist-checkout",
+      "componentName": "AI-分步结账",
+      "file": "components/ai-checklist-checkout.json",
+      "batch": 3,
+      "acceptanceRef": "classic-checkout",
+      "functions": [
+        "checkout",
+        "checkout-recovery"
+      ],
+      "category": "页面组件",
+      "status": "generated",
+      "bytes": 63572
+    },
+    {
+      "componentKey": "ai-checklist-checkout-one",
+      "componentName": "AI-单页结账",
+      "file": "components/ai-checklist-checkout-one.json",
+      "batch": 3,
+      "acceptanceRef": "classic-checkout-one",
+      "functions": [
+        "checkout",
+        "checkout-recovery"
+      ],
+      "category": "页面组件",
+      "status": "generated",
+      "bytes": 63145
+    },
+    {
+      "componentKey": "ai-checklist-classic-footer",
+      "componentName": "AI-经典页脚",
+      "file": "components/ai-checklist-classic-footer.json",
+      "batch": 1,
+      "acceptanceRef": "classic-footer",
+      "functions": [
+        "footer"
+      ],
+      "category": "页脚",
+      "status": "generated",
+      "bytes": 10399
+    },
+    {
+      "componentKey": "ai-checklist-classic-header",
+      "componentName": "AI-经典页头",
+      "file": "components/ai-checklist-classic-header.json",
+      "batch": 1,
+      "acceptanceRef": "classic-header",
+      "functions": [
+        "header",
+        "search"
+      ],
+      "category": "页头",
+      "status": "generated",
+      "bytes": 13984
+    },
+    {
+      "componentKey": "ai-checklist-collection-card-list",
+      "componentName": "AI-专辑卡片",
+      "file": "components/ai-checklist-collection-card-list.json",
+      "batch": 2,
+      "acceptanceRef": "classic-collection-card-list",
+      "functions": [
+        "catalog-section"
+      ],
+      "category": "专辑",
+      "status": "generated",
+      "bytes": 9792
+    },
+    {
+      "componentKey": "ai-checklist-collection-list-page",
+      "componentName": "AI-专辑列表页",
+      "file": "components/ai-checklist-collection-list-page.json",
+      "batch": 2,
+      "acceptanceRef": "classic-collection-list-page",
+      "functions": [
+        "catalog-list"
+      ],
+      "category": "页面组件",
+      "status": "generated",
+      "bytes": 9526
+    },
+    {
+      "componentKey": "ai-checklist-collection-orbit",
+      "componentName": "AI-3D专辑轮播",
+      "file": "components/ai-checklist-collection-orbit.json",
+      "batch": 2,
+      "acceptanceRef": "v2-collection-orbit",
+      "functions": [
+        "catalog-section"
+      ],
+      "category": "专辑",
+      "status": "generated",
+      "bytes": 12067
+    },
+    {
+      "componentKey": "ai-checklist-collection-products-press",
+      "componentName": "AI-专辑商品页",
+      "file": "components/ai-checklist-collection-products-press.json",
+      "batch": 2,
+      "acceptanceRef": "v2-collection-products-press",
+      "functions": [
+        "catalog-list"
+      ],
+      "category": "页面组件",
+      "status": "generated",
+      "bytes": 11420
+    },
+    {
+      "componentKey": "ai-checklist-collections",
+      "componentName": "AI-默认专辑模块",
+      "file": "components/ai-checklist-collections.json",
+      "batch": 2,
+      "acceptanceRef": "v2-default-collections",
+      "functions": [
+        "catalog-section"
+      ],
+      "category": "专辑",
+      "status": "generated",
+      "bytes": 9574
+    },
+    {
+      "componentKey": "ai-checklist-content-list",
+      "componentName": "AI-卡片内容列表",
+      "file": "components/ai-checklist-content-list.json",
+      "batch": 1,
+      "acceptanceRef": "classic-content-list",
+      "functions": [
+        "display"
+      ],
+      "category": "多媒体",
+      "status": "generated",
+      "bytes": 10947
+    },
+    {
+      "componentKey": "ai-checklist-conversion-funnel",
+      "componentName": "AI-转化漏斗",
+      "file": "components/ai-checklist-conversion-funnel.json",
+      "batch": 1,
+      "acceptanceRef": "classic-conversion-funnel",
+      "functions": [
+        "display"
+      ],
+      "category": "自定义",
+      "status": "generated",
+      "bytes": 9599
+    },
+    {
+      "componentKey": "ai-checklist-custom-code",
+      "componentName": "AI-自定义代码",
+      "file": "components/ai-checklist-custom-code.json",
+      "batch": 1,
+      "acceptanceRef": "classic-custom-code",
+      "functions": [
+        "display"
+      ],
+      "category": "自定义",
+      "status": "generated",
+      "bytes": 8938
+    },
+    {
+      "componentKey": "ai-checklist-default-account",
+      "componentName": "AI-默认我的订单",
+      "file": "components/ai-checklist-default-account.json",
+      "batch": 4,
+      "acceptanceRef": "v2-default-account",
+      "functions": [
+        "account"
+      ],
+      "category": "页面组件",
+      "status": "generated",
+      "bytes": 16803
+    },
+    {
+      "componentKey": "ai-checklist-default-order-detail",
+      "componentName": "AI-默认订单详情",
+      "file": "components/ai-checklist-default-order-detail.json",
+      "batch": 4,
+      "acceptanceRef": "v2-default-order-detail",
+      "functions": [
+        "order-detail"
+      ],
+      "category": "页面组件",
+      "status": "generated",
+      "bytes": 14883
+    },
+    {
+      "componentKey": "ai-checklist-default-payment-result",
+      "componentName": "AI-默认支付结果",
+      "file": "components/ai-checklist-default-payment-result.json",
+      "batch": 3,
+      "acceptanceRef": "v2-default-payment-result",
+      "functions": [
+        "payment-result"
+      ],
+      "category": "页面组件",
+      "status": "generated",
+      "bytes": 16376
+    },
+    {
+      "componentKey": "ai-checklist-default-product-carousel",
+      "componentName": "AI-默认商品轮播",
+      "file": "components/ai-checklist-default-product-carousel.json",
+      "batch": 2,
+      "acceptanceRef": "v2-default-product-carousel",
+      "functions": [
+        "catalog-section",
+        "product-purchase"
+      ],
+      "category": "商品",
+      "status": "generated",
+      "bytes": 11134
+    },
+    {
+      "componentKey": "ai-checklist-default-product-detail",
+      "componentName": "AI-默认商品详情",
+      "file": "components/ai-checklist-default-product-detail.json",
+      "batch": 2,
+      "acceptanceRef": "v2-default-product-detail",
+      "functions": [
+        "product-detail",
+        "product-variants",
+        "product-purchase"
+      ],
+      "category": "页面组件",
+      "status": "generated",
+      "bytes": 18995
+    },
+    {
+      "componentKey": "ai-checklist-faq",
+      "componentName": "AI-FAQ",
+      "file": "components/ai-checklist-faq.json",
+      "batch": 1,
+      "acceptanceRef": "classic-faq",
+      "functions": [
+        "display"
+      ],
+      "category": "文本",
+      "status": "generated",
+      "bytes": 9430
+    },
+    {
+      "componentKey": "ai-checklist-float-contact",
+      "componentName": "AI-悬浮客服",
+      "file": "components/ai-checklist-float-contact.json",
+      "batch": 1,
+      "acceptanceRef": "classic-float-contact",
+      "functions": [
+        "display"
+      ],
+      "category": "自定义",
+      "status": "generated",
+      "bytes": 10108
+    },
+    {
+      "componentKey": "ai-checklist-footer",
+      "componentName": "AI-默认页脚",
+      "file": "components/ai-checklist-footer.json",
+      "batch": 1,
+      "acceptanceRef": "v2-default-footer",
+      "functions": [
+        "footer",
+        "subscription"
+      ],
+      "category": "页脚",
+      "status": "generated",
+      "bytes": 13643
+    },
+    {
+      "componentKey": "ai-checklist-gallery",
+      "componentName": "AI-画廊",
+      "file": "components/ai-checklist-gallery.json",
+      "batch": 1,
+      "acceptanceRef": "classic-gallery",
+      "functions": [
+        "display"
+      ],
+      "category": "多媒体",
+      "status": "generated",
+      "bytes": 9993
+    },
+    {
+      "componentKey": "ai-checklist-gallery-slider",
+      "componentName": "AI-滑动画廊",
+      "file": "components/ai-checklist-gallery-slider.json",
+      "batch": 1,
+      "acceptanceRef": "classic-gallery-slider",
+      "functions": [
+        "display"
+      ],
+      "category": "多媒体",
+      "status": "generated",
+      "bytes": 10042
+    },
+    {
+      "componentKey": "ai-checklist-grid-box",
+      "componentName": "AI-网格盒子",
+      "file": "components/ai-checklist-grid-box.json",
+      "batch": 1,
+      "acceptanceRef": "classic-grid-box",
+      "functions": [
+        "display"
+      ],
+      "category": "多媒体",
+      "status": "generated",
+      "bytes": 9658
+    },
+    {
+      "componentKey": "ai-checklist-header",
+      "componentName": "AI-默认页头",
+      "file": "components/ai-checklist-header.json",
+      "batch": 1,
+      "acceptanceRef": "v2-default-header",
+      "functions": [
+        "header"
+      ],
+      "category": "页头",
+      "status": "generated",
+      "bytes": 15741
+    },
+    {
+      "componentKey": "ai-checklist-hero",
+      "componentName": "AI-默认主图",
+      "file": "components/ai-checklist-hero.json",
+      "batch": 1,
+      "acceptanceRef": "v2-default-hero",
+      "functions": [
+        "display"
+      ],
+      "category": "主图",
+      "status": "generated",
+      "bytes": 11631
+    },
+    {
+      "componentKey": "ai-checklist-image-text-list",
+      "componentName": "AI-图文列表",
+      "file": "components/ai-checklist-image-text-list.json",
+      "batch": 1,
+      "acceptanceRef": "classic-image-text-list",
+      "functions": [
+        "display"
+      ],
+      "category": "多媒体",
+      "status": "generated",
+      "bytes": 9885
+    },
+    {
+      "componentKey": "ai-checklist-link-card-list",
+      "componentName": "AI-链接卡片",
+      "file": "components/ai-checklist-link-card-list.json",
+      "batch": 1,
+      "acceptanceRef": "classic-link-card-list",
+      "functions": [
+        "display"
+      ],
+      "category": "文本",
+      "status": "generated",
+      "bytes": 9584
+    },
+    {
+      "componentKey": "ai-checklist-login",
+      "componentName": "AI-默认登录注册",
+      "file": "components/ai-checklist-login.json",
+      "batch": 4,
+      "acceptanceRef": "v2-default-login",
+      "functions": [
+        "auth"
+      ],
+      "category": "页面组件",
+      "status": "generated",
+      "bytes": 13080
+    },
+    {
+      "componentKey": "ai-checklist-maintenance",
+      "componentName": "AI-经典维护",
+      "file": "components/ai-checklist-maintenance.json",
+      "batch": 4,
+      "acceptanceRef": "classic-maintenance",
+      "functions": [
+        "maintenance"
+      ],
+      "category": "页面组件",
+      "status": "generated",
+      "bytes": 10149
+    },
+    {
+      "componentKey": "ai-checklist-marquee",
+      "componentName": "AI-滚动字幕",
+      "file": "components/ai-checklist-marquee.json",
+      "batch": 1,
+      "acceptanceRef": "classic-marquee",
+      "functions": [
+        "display"
+      ],
+      "category": "公告栏",
+      "status": "generated",
+      "bytes": 9240
+    },
+    {
+      "componentKey": "ai-checklist-newsletter",
+      "componentName": "AI-经典邮件订阅",
+      "file": "components/ai-checklist-newsletter.json",
+      "batch": 1,
+      "acceptanceRef": "classic-newsletter",
+      "functions": [
+        "subscription"
+      ],
+      "category": "邮件订阅",
+      "status": "generated",
+      "bytes": 9676
+    },
+    {
+      "componentKey": "ai-checklist-not-found",
+      "componentName": "AI-经典404",
+      "file": "components/ai-checklist-not-found.json",
+      "batch": 4,
+      "acceptanceRef": "classic-not-found",
+      "functions": [
+        "not-found"
+      ],
+      "category": "页面组件",
+      "status": "generated",
+      "bytes": 10064
+    },
+    {
+      "componentKey": "ai-checklist-notice",
+      "componentName": "AI-默认通知",
+      "file": "components/ai-checklist-notice.json",
+      "batch": 1,
+      "acceptanceRef": "v2-default-notice",
+      "functions": [
+        "display"
+      ],
+      "category": "公告栏",
+      "status": "generated",
+      "bytes": 8828
+    },
+    {
+      "componentKey": "ai-checklist-order-detail",
+      "componentName": "AI-经典订单详情",
+      "file": "components/ai-checklist-order-detail.json",
+      "batch": 4,
+      "acceptanceRef": "classic-order-detail",
+      "functions": [
+        "order-detail"
+      ],
+      "category": "页面组件",
+      "status": "generated",
+      "bytes": 14889
+    },
+    {
+      "componentKey": "ai-checklist-partner-list",
+      "componentName": "AI-经典合作伙伴",
+      "file": "components/ai-checklist-partner-list.json",
+      "batch": 1,
+      "acceptanceRef": "classic-partner-list-new-a",
+      "functions": [
+        "display"
+      ],
+      "category": "店铺信任",
+      "status": "generated",
+      "bytes": 9150
+    },
+    {
+      "componentKey": "ai-checklist-partners",
+      "componentName": "AI-默认合作伙伴",
+      "file": "components/ai-checklist-partners.json",
+      "batch": 1,
+      "acceptanceRef": "v2-default-partners",
+      "functions": [
+        "display"
+      ],
+      "category": "店铺信任",
+      "status": "generated",
+      "bytes": 9369
+    },
+    {
+      "componentKey": "ai-checklist-payment-result",
+      "componentName": "AI-基础支付结果",
+      "file": "components/ai-checklist-payment-result.json",
+      "batch": 3,
+      "acceptanceRef": "payment-result",
+      "functions": [
+        "payment-result"
+      ],
+      "category": "页面组件",
+      "status": "generated",
+      "bytes": 16384
+    },
+    {
+      "componentKey": "ai-checklist-product-card-list",
+      "componentName": "AI-商品卡片列表",
+      "file": "components/ai-checklist-product-card-list.json",
+      "batch": 2,
+      "acceptanceRef": "classic-product-card-list",
+      "functions": [
+        "catalog-section",
+        "product-purchase"
+      ],
+      "category": "商品",
+      "status": "generated",
+      "bytes": 12009
+    },
+    {
+      "componentKey": "ai-checklist-product-carousel",
+      "componentName": "AI-经典商品轮播",
+      "file": "components/ai-checklist-product-carousel.json",
+      "batch": 2,
+      "acceptanceRef": "classic-product-carousel",
+      "functions": [
+        "catalog-section"
+      ],
+      "category": "商品",
+      "status": "generated",
+      "bytes": 11012
+    },
+    {
+      "componentKey": "ai-checklist-product-detail",
+      "componentName": "AI-经典商品详情",
+      "file": "components/ai-checklist-product-detail.json",
+      "batch": 2,
+      "acceptanceRef": "classic-product-detail",
+      "functions": [
+        "product-detail",
+        "product-variants",
+        "product-purchase"
+      ],
+      "category": "页面组件",
+      "status": "generated",
+      "bytes": 18993
+    },
+    {
+      "componentKey": "ai-checklist-product-detail-new-a",
+      "componentName": "AI-商品详情NewA",
+      "file": "components/ai-checklist-product-detail-new-a.json",
+      "batch": 2,
+      "acceptanceRef": "classic-product-detail-new-a",
+      "functions": [
+        "product-detail",
+        "product-variants",
+        "product-purchase",
+        "reviews"
+      ],
+      "category": "页面组件",
+      "status": "generated",
+      "bytes": 18870
+    },
+    {
+      "componentKey": "ai-checklist-product-detail-new-b",
+      "componentName": "AI-商品详情NewB",
+      "file": "components/ai-checklist-product-detail-new-b.json",
+      "batch": 2,
+      "acceptanceRef": "classic-product-detail-new-b",
+      "functions": [
+        "product-detail",
+        "product-variants",
+        "product-purchase",
+        "reviews"
+      ],
+      "category": "页面组件",
+      "status": "generated",
+      "bytes": 18870
+    },
+    {
+      "componentKey": "ai-checklist-product-list",
+      "componentName": "AI-默认全部商品页",
+      "file": "components/ai-checklist-product-list.json",
+      "batch": 2,
+      "acceptanceRef": "v2-default-product-list",
+      "functions": [
+        "catalog-list"
+      ],
+      "category": "页面组件",
+      "status": "generated",
+      "bytes": 15379
+    },
+    {
+      "componentKey": "ai-checklist-product-list-page",
+      "componentName": "AI-经典商品列表页",
+      "file": "components/ai-checklist-product-list-page.json",
+      "batch": 2,
+      "acceptanceRef": "classic-product-list-page",
+      "functions": [
+        "catalog-list",
+        "search"
+      ],
+      "category": "页面组件",
+      "status": "generated",
+      "bytes": 12596
+    },
+    {
+      "componentKey": "ai-checklist-product-reviews",
+      "componentName": "AI-默认商品评价",
+      "file": "components/ai-checklist-product-reviews.json",
+      "batch": 2,
+      "acceptanceRef": "v2-default-product-reviews",
+      "functions": [
+        "reviews"
+      ],
+      "category": "商品",
+      "status": "generated",
+      "bytes": 11285
+    },
+    {
+      "componentKey": "ai-checklist-product-tabs",
+      "componentName": "AI-商品选项卡",
+      "file": "components/ai-checklist-product-tabs.json",
+      "batch": 2,
+      "acceptanceRef": "classic-product-tabs",
+      "functions": [
+        "catalog-section"
+      ],
+      "category": "商品",
+      "status": "generated",
+      "bytes": 11573
+    },
+    {
+      "componentKey": "ai-checklist-single-product",
+      "componentName": "AI-单个商品",
+      "file": "components/ai-checklist-single-product.json",
+      "batch": 2,
+      "acceptanceRef": "classic-single-product",
+      "functions": [
+        "catalog-section",
+        "product-purchase"
+      ],
+      "category": "商品",
+      "status": "generated",
+      "bytes": 10770
+    },
+    {
+      "componentKey": "ai-checklist-single-row-images",
+      "componentName": "AI-单排图片",
+      "file": "components/ai-checklist-single-row-images.json",
+      "batch": 1,
+      "acceptanceRef": "classic-single-row-images",
+      "functions": [
+        "display"
+      ],
+      "category": "多媒体",
+      "status": "generated",
+      "bytes": 9186
+    },
+    {
+      "componentKey": "ai-checklist-slogan",
+      "componentName": "AI-信任徽标",
+      "file": "components/ai-checklist-slogan.json",
+      "batch": 1,
+      "acceptanceRef": "classic-slogan",
+      "functions": [
+        "display"
+      ],
+      "category": "店铺信任",
+      "status": "generated",
+      "bytes": 9503
+    },
+    {
+      "componentKey": "ai-checklist-spacer",
+      "componentName": "AI-空白积木",
+      "file": "components/ai-checklist-spacer.json",
+      "batch": 1,
+      "acceptanceRef": "classic-spacer",
+      "functions": [
+        "display"
+      ],
+      "category": "自定义",
+      "status": "generated",
+      "bytes": 8511
+    },
+    {
+      "componentKey": "ai-checklist-subscribe",
+      "componentName": "AI-默认邮件订阅",
+      "file": "components/ai-checklist-subscribe.json",
+      "batch": 1,
+      "acceptanceRef": "v2-default-subscribe",
+      "functions": [
+        "subscription"
+      ],
+      "category": "邮件订阅",
+      "status": "generated",
+      "bytes": 10905
+    },
+    {
+      "componentKey": "ai-checklist-text",
+      "componentName": "AI-文本模块",
+      "file": "components/ai-checklist-text.json",
+      "batch": 1,
+      "acceptanceRef": "v2-default-text",
+      "functions": [
+        "display"
+      ],
+      "category": "文本",
+      "status": "generated",
+      "bytes": 8718
+    },
+    {
+      "componentKey": "ai-checklist-top-banner",
+      "componentName": "AI-顶部公告",
+      "file": "components/ai-checklist-top-banner.json",
+      "batch": 1,
+      "acceptanceRef": "classic-top-banner",
+      "functions": [
+        "display"
+      ],
+      "category": "公告栏",
+      "status": "generated",
+      "bytes": 10195
+    },
+    {
+      "componentKey": "ai-checklist-video",
+      "componentName": "AI-视频",
+      "file": "components/ai-checklist-video.json",
+      "batch": 1,
+      "acceptanceRef": "classic-video",
+      "functions": [
+        "display"
+      ],
+      "category": "多媒体",
+      "status": "generated",
+      "bytes": 9303
+    }
+  ],
+  "updatedAt": "2026-12-10T13:08:15.945Z"
+}

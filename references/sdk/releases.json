@@ -1,0 +1,703 @@
+{
+  "formatVersion": 1,
+  "releases": [
+    {
+      "version": "2.0.0",
+      "recordedOn": "2026-12-05",
+      "status": "historical-deployment-not-reverified",
+      "added": [
+        "历史增量功能说明尚未补齐，保留原始运行资源，不倒填后续版本能力。"
+      ],
+      "changed": [],
+      "limitations": [],
+      "migration": [
+        "组件作者自行决定是否升级依赖；不自动修改旧组件声明。"
+      ],
+      "verification": [
+        "本次登记完整资源哈希；历史部署状态未重新验证。"
+      ],
+      "scriptPath": "/storefront-v2/assets/sdk/2.0.0/shopcc-sdk-v2.js",
+      "declarationPath": "/storefront-v2/assets/sdk/2.0.0/shopcc-sdk-v2.d.ts",
+      "scriptSha256": "88872adc20f49536a6d7b690b09cf45c3fcd59495c567627d696d9c43d05ec48",
+      "declarationSha256": "e70b90bcb53da6a027d67fa53d2272429ed58e648bec906840592d4de2d4924d",
+      "manifestPath": null,
+      "manifestSha256": null
+    },
+    {
+      "version": "2.1.0",
+      "recordedOn": "2026-12-05",
+      "status": "historical-deployment-not-reverified",
+      "added": [
+        "历史增量功能说明尚未补齐，保留原始运行资源，不倒填后续版本能力。"
+      ],
+      "changed": [],
+      "limitations": [],
+      "migration": [
+        "组件作者自行决定是否升级依赖；不自动修改旧组件声明。"
+      ],
+      "verification": [
+        "本次登记完整资源哈希；历史部署状态未重新验证。"
+      ],
+      "scriptPath": "/storefront-v2/assets/sdk/2.1.0/shopcc-sdk-v2.js",
+      "declarationPath": "/storefront-v2/assets/sdk/2.1.0/shopcc-sdk-v2.d.ts",
+      "scriptSha256": "aa40a2035bf86c99e107a135308a1ac3c27fdb9ec533faf6d9a86469cfea6856",
+      "declarationSha256": "b07f7f24159b7d0c4cb93058878d5c0db2d1c6d2088770bc6c99be04b1197237",
+      "manifestPath": null,
+      "manifestSha256": null
+    },
+    {
+      "version": "2.2.0",
+      "recordedOn": "2026-12-05",
+      "status": "historical-deployment-not-reverified",
+      "added": [
+        "历史增量功能说明尚未补齐，保留原始运行资源，不倒填后续版本能力。"
+      ],
+      "changed": [],
+      "limitations": [],
+      "migration": [
+        "组件作者自行决定是否升级依赖；不自动修改旧组件声明。"
+      ],
+      "verification": [
+        "本次登记完整资源哈希；历史部署状态未重新验证。"
+      ],
+      "scriptPath": "/storefront-v2/assets/sdk/2.2.0/shopcc-sdk-v2.js",
+      "declarationPath": "/storefront-v2/assets/sdk/2.2.0/shopcc-sdk-v2.d.ts",
+      "scriptSha256": "9bfb6eedd0c15f07f8ea1ff0a688a4bb2bbef9888a67391e68d2ab97895e3f20",
+      "declarationSha256": "6d182388fade81d273a3d5fb07ae484cc38db20b43b0cb36f569c46fccc6e201",
+      "manifestPath": null,
+      "manifestSha256": null
+    },
+    {
+      "version": "2.3.0",
+      "recordedOn": "2026-12-05",
+      "status": "historical-deployment-not-reverified",
+      "added": [
+        "历史增量功能说明尚未补齐，保留原始运行资源，不倒填后续版本能力。"
+      ],
+      "changed": [],
+      "limitations": [],
+      "migration": [
+        "组件作者自行决定是否升级依赖；不自动修改旧组件声明。"
+      ],
+      "verification": [
+        "本次登记完整资源哈希；历史部署状态未重新验证。"
+      ],
+      "scriptPath": "/storefront-v2/assets/sdk/2.3.0/shopcc-sdk-v2.js",
+      "declarationPath": "/storefront-v2/assets/sdk/2.3.0/shopcc-sdk-v2.d.ts",
+      "scriptSha256": "85317a6f439e46f1074f256662c79be704778440cfe4bc2210a957a28050470f",
+      "declarationSha256": "317a4c2bed53debdd8713ed7eb47f667a8b6dba6444f6b5408ce75054d51c507",
+      "manifestPath": null,
+      "manifestSha256": null
+    },
+    {
+      "version": "2.4.0",
+      "recordedOn": "2026-12-05",
+      "status": "historical-deployment-not-reverified",
+      "added": [
+        "历史增量功能说明尚未补齐，保留原始运行资源，不倒填后续版本能力。"
+      ],
+      "changed": [],
+      "limitations": [
+        "历史目录未包含类型声明；本次不重新编译或伪造该版本声明。"
+      ],
+      "migration": [
+        "组件作者自行决定是否升级依赖；不自动修改旧组件声明。"
+      ],
+      "verification": [
+        "本次登记完整资源哈希；历史部署状态未重新验证。"
+      ],
+      "scriptPath": "/storefront-v2/assets/sdk/2.4.0/shopcc-sdk-v2.js",
+      "declarationPath": null,
+      "scriptSha256": "f47d8bb146bd9526b17d64fec1e9f85df8fad3d2062c993af513ea23f211cb68",
+      "declarationSha256": null,
+      "manifestPath": null,
+      "manifestSha256": null
+    },
+    {
+      "version": "2.5.0",
+      "recordedOn": "2026-12-05",
+      "status": "historical-deployment-not-reverified",
+      "added": [
+        "新增受限的临时商店只读访问范围。"
+      ],
+      "changed": [],
+      "limitations": [],
+      "migration": [
+        "组件作者自行决定是否升级依赖；不自动修改旧组件声明。"
+      ],
+      "verification": [
+        "本次登记完整资源哈希；历史部署状态未重新验证。"
+      ],
+      "scriptPath": "/storefront-v2/assets/sdk/2.5.0/shopcc-sdk-v2.js",
+      "declarationPath": "/storefront-v2/assets/sdk/2.5.0/shopcc-sdk-v2.d.ts",
+      "scriptSha256": "0d97a6c8cc2c9c6375e1987a4a72b45d9258528e049f6238525d9ba9224ecd40",
+      "declarationSha256": "7f6da52d02d5ff0665f4733e3f1b04f44e9abd40411d6cbec4ba17ec0d4ee6d9",
+      "manifestPath": "frontend-v2/generated/sdk/2.5.0.json",
+      "manifestSha256": "df2cf40035f60751bd03b0c21c45606fde6ab28c7d36b3571407a30fb19dff2f"
+    },
+    {
+      "version": "2.6.0",
+      "recordedOn": "2026-12-05",
+      "status": "historical-deployment-not-reverified",
+      "added": [
+        "历史增量功能说明尚未补齐，保留原始运行资源，不倒填后续版本能力。"
+      ],
+      "changed": [],
+      "limitations": [],
+      "migration": [
+        "组件作者自行决定是否升级依赖；不自动修改旧组件声明。"
+      ],
+      "verification": [
+        "本次登记完整资源哈希；历史部署状态未重新验证。"
+      ],
+      "scriptPath": "/storefront-v2/assets/sdk/2.6.0/shopcc-sdk-v2.js",
+      "declarationPath": "/storefront-v2/assets/sdk/2.6.0/shopcc-sdk-v2.d.ts",
+      "scriptSha256": "9dbef31d045b264456edae3e80697a65fac7ae091371e34c74db1efc8c482884",
+      "declarationSha256": "7f6da52d02d5ff0665f4733e3f1b04f44e9abd40411d6cbec4ba17ec0d4ee6d9",
+      "manifestPath": "frontend-v2/generated/sdk/2.6.0.json",
+      "manifestSha256": "1df20fff369f59ae5ad67545d7c7a1bc545d7727c3ec807f6e9368ae7f1c530f"
+    },
+    {
+      "version": "2.7.0",
+      "recordedOn": "2026-12-05",
+      "status": "historical-deployment-not-reverified",
+      "added": [
+        "历史增量功能说明尚未补齐，保留原始运行资源，不倒填后续版本能力。"
+      ],
+      "changed": [],
+      "limitations": [],
+      "migration": [
+        "组件作者自行决定是否升级依赖；不自动修改旧组件声明。"
+      ],
+      "verification": [
+        "本次登记完整资源哈希；历史部署状态未重新验证。"
+      ],
+      "scriptPath": "/storefront-v2/assets/sdk/2.7.0/shopcc-sdk-v2.js",
+      "declarationPath": "/storefront-v2/assets/sdk/2.7.0/shopcc-sdk-v2.d.ts",
+      "scriptSha256": "903e10884823c206ce8310b78383c1d3f74a6c07dab62701d2585732cfde5c07",
+      "declarationSha256": "9989f60a3a1194ff6c882b90b113ffa50e25f22732ea57c40b9e12b8b98c1eb6",
+      "manifestPath": "frontend-v2/generated/sdk/2.7.0.json",
+      "manifestSha256": "a9408c8a66cfdfc597a1f973c39a6e5b67c26208751a9604a379e3176302ac0f"
+    },
+    {
+      "version": "2.8.0",
+      "recordedOn": "2026-12-05",
+      "status": "historical-deployment-not-reverified",
+      "added": [
+        "历史增量功能说明尚未补齐，保留原始运行资源，不倒填后续版本能力。"
+      ],
+      "changed": [],
+      "limitations": [],
+      "migration": [
+        "组件作者自行决定是否升级依赖；不自动修改旧组件声明。"
+      ],
+      "verification": [
+        "本次登记完整资源哈希；历史部署状态未重新验证。"
+      ],
+      "scriptPath": "/storefront-v2/assets/sdk/2.8.0/shopcc-sdk-v2.js",
+      "declarationPath": "/storefront-v2/assets/sdk/2.8.0/shopcc-sdk-v2.d.ts",
+      "scriptSha256": "88b447241f755aa1962bffe7819015338387bc805b594a13dc3b4bf406040feb",
+      "declarationSha256": "18fd3e94b2d6a0797e83534d8d13b2f6de6186ee3351af3d99a80d3d03532220",
+      "manifestPath": "frontend-v2/generated/sdk/2.8.0.json",
+      "manifestSha256": "2d6199ea6fe2536f9fa1312551d58974a4ae1eb122dc0f87bd50ccac06ea1323"
+    },
+    {
+      "version": "2.9.0",
+      "recordedOn": "2026-12-05",
+      "status": "historical-deployment-not-reverified",
+      "added": [
+        "历史增量功能说明尚未补齐，保留原始运行资源，不倒填后续版本能力。"
+      ],
+      "changed": [],
+      "limitations": [],
+      "migration": [
+        "组件作者自行决定是否升级依赖；不自动修改旧组件声明。"
+      ],
+      "verification": [
+        "本次登记完整资源哈希；历史部署状态未重新验证。"
+      ],
+      "scriptPath": "/storefront-v2/assets/sdk/2.9.0/shopcc-sdk-v2.js",
+      "declarationPath": "/storefront-v2/assets/sdk/2.9.0/shopcc-sdk-v2.d.ts",
+      "scriptSha256": "8ea391a4191f7d0b9c0110d28334248797c28b24187e63330909ede902d1a1f3",
+      "declarationSha256": "18fd3e94b2d6a0797e83534d8d13b2f6de6186ee3351af3d99a80d3d03532220",
+      "manifestPath": "frontend-v2/generated/sdk/2.9.0.json",
+      "manifestSha256": "a188bef6d32ec9f5d57689d4b6a307d1fb36e00173850874dc2a4188bb88a32e"
+    },
+    {
+      "version": "2.9.1",
+      "recordedOn": "2026-12-05",
+      "status": "historical-deployment-not-reverified",
+      "added": [
+        "历史增量功能说明尚未补齐，保留原始运行资源，不倒填后续版本能力。"
+      ],
+      "changed": [],
+      "limitations": [],
+      "migration": [
+        "组件作者自行决定是否升级依赖；不自动修改旧组件声明。"
+      ],
+      "verification": [
+        "本次登记完整资源哈希；历史部署状态未重新验证。"
+      ],
+      "scriptPath": "/storefront-v2/assets/sdk/2.9.1/shopcc-sdk-v2.js",
+      "declarationPath": "/storefront-v2/assets/sdk/2.9.1/shopcc-sdk-v2.d.ts",
+      "scriptSha256": "d5f6ed1b793580d407c3c7fb55d5c3cb639ebcc5125cc7d24893bbb8a418a5d3",
+      "declarationSha256": "18fd3e94b2d6a0797e83534d8d13b2f6de6186ee3351af3d99a80d3d03532220",
+      "manifestPath": "frontend-v2/generated/sdk/2.9.1.json",
+      "manifestSha256": "08a2dec3e00bf8bbb22ebea6f67742c0ee224b0e321d09e415ef6f8d256da427"
+    },
+    {
+      "version": "2.10.0",
+      "recordedOn": "2026-12-05",
+      "status": "historical-deployment-not-reverified",
+      "added": [
+        "历史增量功能说明尚未补齐，保留原始运行资源，不倒填后续版本能力。"
+      ],
+      "changed": [],
+      "limitations": [],
+      "migration": [
+        "组件作者自行决定是否升级依赖；不自动修改旧组件声明。"
+      ],
+      "verification": [
+        "本次登记完整资源哈希；历史部署状态未重新验证。"
+      ],
+      "scriptPath": "/storefront-v2/assets/sdk/2.10.0/shopcc-sdk-v2.js",
+      "declarationPath": "/storefront-v2/assets/sdk/2.10.0/shopcc-sdk-v2.d.ts",
+      "scriptSha256": "24ebd8253be3eb40ff4bc12840ca98eb3eecde9fdb4280b6e10782e92fbf57e9",
+      "declarationSha256": "71e4c1c8d416858d1cf50f4f9137f093690aaeb012044acec2d84d1866183f6b",
+      "manifestPath": "frontend-v2/generated/sdk/2.10.0.json",
+      "manifestSha256": "30e25dfd990cff09304ac2d8d6870f34f1ff48af8829ae0df039968bd4d57b3d"
+    },
+    {
+      "version": "2.11.0",
+      "recordedOn": "2026-12-05",
+      "status": "historical-deployment-not-reverified",
+      "added": [
+        "历史增量功能说明尚未补齐，保留原始运行资源，不倒填后续版本能力。"
+      ],
+      "changed": [],
+      "limitations": [],
+      "migration": [
+        "组件作者自行决定是否升级依赖；不自动修改旧组件声明。"
+      ],
+      "verification": [
+        "本次登记完整资源哈希；历史部署状态未重新验证。"
+      ],
+      "scriptPath": "/storefront-v2/assets/sdk/2.11.0/shopcc-sdk-v2.js",
+      "declarationPath": "/storefront-v2/assets/sdk/2.11.0/shopcc-sdk-v2.d.ts",
+      "scriptSha256": "55b9bcc9f2b7a8cf667202779e2126f645fa0e9e9aece02995dc4f2c5cff3cda",
+      "declarationSha256": "a2ee1408f8a49fef2b6c7dce936b783a803171ba5cd765aaaba15ab6de770ea0",
+      "manifestPath": "frontend-v2/generated/sdk/2.11.0.json",
+      "manifestSha256": "e13c3d72f6be8a2bba106709528099d51d0d4cc7d9ea42cc372a8891eabb7745"
+    },
+    {
+      "version": "2.12.0",
+      "recordedOn": "2026-12-05",
+      "status": "historical-deployment-not-reverified",
+      "added": [
+        "历史增量功能说明尚未补齐，保留原始运行资源，不倒填后续版本能力。"
+      ],
+      "changed": [],
+      "limitations": [],
+      "migration": [
+        "组件作者自行决定是否升级依赖；不自动修改旧组件声明。"
+      ],
+      "verification": [
+        "本次登记完整资源哈希；历史部署状态未重新验证。"
+      ],
+      "scriptPath": "/storefront-v2/assets/sdk/2.12.0/shopcc-sdk-v2.js",
+      "declarationPath": "/storefront-v2/assets/sdk/2.12.0/shopcc-sdk-v2.d.ts",
+      "scriptSha256": "3efb075fba7ce1e0d6a224730cb1a64de84142df32968dd782f93dfc034fe9a0",
+      "declarationSha256": "9acc920c5a3e470ffd40a3214511760931a46f2f48f984b9a1ab5da800a14b74",
+      "manifestPath": "frontend-v2/generated/sdk/2.12.0.json",
+      "manifestSha256": "2f8a84f531fc481e82da6061367da22f3d74fa69b1e368ba497671484be74339"
+    },
+    {
+      "version": "2.13.0",
+      "recordedOn": "2026-12-05",
+      "status": "historical-deployment-not-reverified",
+      "added": [
+        "历史增量功能说明尚未补齐，保留原始运行资源，不倒填后续版本能力。"
+      ],
+      "changed": [],
+      "limitations": [],
+      "migration": [
+        "组件作者自行决定是否升级依赖；不自动修改旧组件声明。"
+      ],
+      "verification": [
+        "本次登记完整资源哈希；历史部署状态未重新验证。"
+      ],
+      "scriptPath": "/storefront-v2/assets/sdk/2.13.0/shopcc-sdk-v2.js",
+      "declarationPath": "/storefront-v2/assets/sdk/2.13.0/shopcc-sdk-v2.d.ts",
+      "scriptSha256": "51c14b657b501e7adeb8f3abe970f2831e2e0eff3864c79b166c812d82818b94",
+      "declarationSha256": "9bf58e4a2d3c1a6d768c7f592f86a95ffc49cbe5a61260d69a93fd673d5d7802",
+      "manifestPath": "frontend-v2/generated/sdk/2.13.0.json",
+      "manifestSha256": "8900ed57638306e75fd49cb3555368734e63106e5492e58d0790f1ee1fce564a"
+    },
+    {
+      "version": "2.14.0",
+      "recordedOn": "2026-12-05",
+      "status": "historical-deployment-not-reverified",
+      "added": [
+        "历史增量功能说明尚未补齐，保留原始运行资源，不倒填后续版本能力。"
+      ],
+      "changed": [],
+      "limitations": [],
+      "migration": [
+        "组件作者自行决定是否升级依赖；不自动修改旧组件声明。"
+      ],
+      "verification": [
+        "本次登记完整资源哈希；历史部署状态未重新验证。"
+      ],
+      "scriptPath": "/storefront-v2/assets/sdk/2.14.0/shopcc-sdk-v2.js",
+      "declarationPath": "/storefront-v2/assets/sdk/2.14.0/shopcc-sdk-v2.d.ts",
+      "scriptSha256": "3fd62a91075bad36f32b0ab931fe9af903edff0b2e0b56980165d44432ea4dd0",
+      "declarationSha256": "38fd7ce4c67825286ccfea0c9199b96294fb80b9155e1d8115c6b46ecf71e250",
+      "manifestPath": "frontend-v2/generated/sdk/2.14.0.json",
+      "manifestSha256": "bccf2a778256d6ab0a8aa5e54641f898a14b30d7bf397bd475bf0a2fe6201f16"
+    },
+    {
+      "version": "2.15.0",
+      "recordedOn": "2026-12-05",
+      "status": "historical-deployment-not-reverified",
+      "added": [
+        "新增统一币种及价格联动 currency.getCurrent/setSelected/bindPrice。"
+      ],
+      "changed": [],
+      "limitations": [],
+      "migration": [
+        "组件作者自行决定是否升级依赖；不自动修改旧组件声明。"
+      ],
+      "verification": [
+        "本次登记完整资源哈希；历史部署状态未重新验证。"
+      ],
+      "scriptPath": "/storefront-v2/assets/sdk/2.15.0/shopcc-sdk-v2.js",
+      "declarationPath": "/storefront-v2/assets/sdk/2.15.0/shopcc-sdk-v2.d.ts",
+      "scriptSha256": "aee6a81a14f353a8486facc4280196e5bc5858ed4f13f4fe0cf60b715118cf24",
+      "declarationSha256": "026927e718c59d4a82baae1668ac8d42106fd83420f41c320960c12345058c38",
+      "manifestPath": "frontend-v2/generated/sdk/2.15.0.json",
+      "manifestSha256": "3fe696de39781b417408a30406843d8580551cf7541e306633c1dd61624311e0"
+    },
+    {
+      "version": "2.16.0",
+      "recordedOn": "2026-12-05",
+      "status": "historical-deployment-not-reverified",
+      "added": [
+        "新增购物车持久化、幂等合并及选中状态。"
+      ],
+      "changed": [],
+      "limitations": [],
+      "migration": [
+        "组件作者自行决定是否升级依赖；不自动修改旧组件声明。"
+      ],
+      "verification": [
+        "本次登记完整资源哈希；历史部署状态未重新验证。"
+      ],
+      "scriptPath": "/storefront-v2/assets/sdk/2.16.0/shopcc-sdk-v2.js",
+      "declarationPath": "/storefront-v2/assets/sdk/2.16.0/shopcc-sdk-v2.d.ts",
+      "scriptSha256": "fda9422fd669d80c15b08564525a222ead974c26158d48e9a13acc509e2fe048",
+      "declarationSha256": "114d2f10c8db19ab4e8db30a91cce44222ae85f0ee8d56878e3842307543b808",
+      "manifestPath": "frontend-v2/generated/sdk/2.16.0.json",
+      "manifestSha256": "6dcbf1fa94982ddcdba59356b1f7c37c3675af0b8674698b722cbb564007eaec"
+    },
+    {
+      "version": "2.17.0",
+      "recordedOn": "2026-12-05",
+      "status": "historical-deployment-not-reverified",
+      "added": [
+        "新增 V1 插件兼容层和共享语义插槽。"
+      ],
+      "changed": [],
+      "limitations": [],
+      "migration": [
+        "组件作者自行决定是否升级依赖；不自动修改旧组件声明。"
+      ],
+      "verification": [
+        "本次登记完整资源哈希；历史部署状态未重新验证。"
+      ],
+      "scriptPath": "/storefront-v2/assets/sdk/2.17.0/shopcc-sdk-v2.js",
+      "declarationPath": "/storefront-v2/assets/sdk/2.17.0/shopcc-sdk-v2.d.ts",
+      "scriptSha256": "d294daf17fa737853e0ea26e89d20d728f3cf1ee741b5149779c9bf0aca3e7a0",
+      "declarationSha256": "114d2f10c8db19ab4e8db30a91cce44222ae85f0ee8d56878e3842307543b808",
+      "manifestPath": "frontend-v2/generated/sdk/2.17.0.json",
+      "manifestSha256": "5fe11f3e9a479e44758c15f4914d06c1b1f620b533e4576c1b314d708b4bb1b4"
+    },
+    {
+      "version": "2.18.0",
+      "recordedOn": "2026-12-05",
+      "status": "historical-deployment-not-reverified",
+      "added": [
+        "插件兼容协议更新至 version=2。"
+      ],
+      "changed": [],
+      "limitations": [],
+      "migration": [
+        "组件作者自行决定是否升级依赖；不自动修改旧组件声明。"
+      ],
+      "verification": [
+        "本次登记完整资源哈希；历史部署状态未重新验证。"
+      ],
+      "scriptPath": "/storefront-v2/assets/sdk/2.18.0/shopcc-sdk-v2.js",
+      "declarationPath": "/storefront-v2/assets/sdk/2.18.0/shopcc-sdk-v2.d.ts",
+      "scriptSha256": "b8ce9e3a4b54db00a6712a38489d5fb715d8d61433b092fa4a72a094855501ce",
+      "declarationSha256": "114d2f10c8db19ab4e8db30a91cce44222ae85f0ee8d56878e3842307543b808",
+      "manifestPath": "frontend-v2/generated/sdk/2.18.0.json",
+      "manifestSha256": "2fc9b25f04fdecc3c86e8878e36dc5dbc73d457456ae8a4bc51a74b5b518a67c"
+    },
+    {
+      "version": "2.19.0",
+      "recordedOn": "2026-12-05",
+      "status": "historical-deployment-not-reverified",
+      "added": [
+        "新增 country.list 完整国家／地区字典。"
+      ],
+      "changed": [],
+      "limitations": [],
+      "migration": [
+        "组件作者自行决定是否升级依赖；不自动修改旧组件声明。"
+      ],
+      "verification": [
+        "本次登记完整资源哈希；历史部署状态未重新验证。"
+      ],
+      "scriptPath": "/storefront-v2/assets/sdk/2.19.0/shopcc-sdk-v2.js",
+      "declarationPath": "/storefront-v2/assets/sdk/2.19.0/shopcc-sdk-v2.d.ts",
+      "scriptSha256": "3af7f8be7b42f3320f62a9fc721af43af52134a6c36987d6074df4e85edb636f",
+      "declarationSha256": "b92d5fbfcdbb01f7b4d3ed57961a7ef0b8e4bf3e69637fe85740707ae92fda34",
+      "manifestPath": "frontend-v2/generated/sdk/2.19.0.json",
+      "manifestSha256": "9f0563184416ab6e055bd6894281d053b1b1f48ee05f20b74d8808a1e10664ac"
+    },
+    {
+      "version": "2.20.0",
+      "recordedOn": "2026-12-05",
+      "status": "historical-deployment-not-reverified",
+      "added": [
+        "新增离线州／城市字典 country.states/cities。"
+      ],
+      "changed": [],
+      "limitations": [],
+      "migration": [
+        "组件作者自行决定是否升级依赖；不自动修改旧组件声明。"
+      ],
+      "verification": [
+        "本次登记完整资源哈希；历史部署状态未重新验证。"
+      ],
+      "scriptPath": "/storefront-v2/assets/sdk/2.20.0/shopcc-sdk-v2.js",
+      "declarationPath": "/storefront-v2/assets/sdk/2.20.0/shopcc-sdk-v2.d.ts",
+      "scriptSha256": "918bf2cdfa98c842920c0432fc59e2d6155b3741d6acdace34c6edf029e0e203",
+      "declarationSha256": "cefd6dc991f9125bbaffb6ec5cd5d63bdd25a30c95ae2f9733c0cc4c3de9bc4f",
+      "manifestPath": "frontend-v2/generated/sdk/2.20.0.json",
+      "manifestSha256": "f81ee0d153ad931f08850e450ccb67a617300020e162ac3e93dc80f439ebd51a"
+    },
+    {
+      "version": "2.21.0",
+      "recordedOn": "2026-12-05",
+      "status": "historical-deployment-not-reverified",
+      "added": [
+        "新增临时装修预览内存购物车。"
+      ],
+      "changed": [],
+      "limitations": [],
+      "migration": [
+        "组件作者自行决定是否升级依赖；不自动修改旧组件声明。"
+      ],
+      "verification": [
+        "本次登记完整资源哈希；历史部署状态未重新验证。"
+      ],
+      "scriptPath": "/storefront-v2/assets/sdk/2.21.0/shopcc-sdk-v2.js",
+      "declarationPath": "/storefront-v2/assets/sdk/2.21.0/shopcc-sdk-v2.d.ts",
+      "scriptSha256": "a82183ae681e4729a3e92ac2920b48429e4b5cbae7c08280762aa4fe6b68b801",
+      "declarationSha256": "cefd6dc991f9125bbaffb6ec5cd5d63bdd25a30c95ae2f9733c0cc4c3de9bc4f",
+      "manifestPath": "frontend-v2/generated/sdk/2.21.0.json",
+      "manifestSha256": "481d53d7166e87598923c42f71b8adc468cc745a7ebd1be9c87708cb1a1dea65"
+    },
+    {
+      "version": "2.22.0",
+      "recordedOn": "2026-12-05",
+      "status": "historical-deployment-not-reverified",
+      "added": [
+        "临时商店正式访客支持正常购物、登录及结账，保留店铺隔离。"
+      ],
+      "changed": [],
+      "limitations": [],
+      "migration": [
+        "组件作者自行决定是否升级依赖；不自动修改旧组件声明。"
+      ],
+      "verification": [
+        "本次登记完整资源哈希；历史部署状态未重新验证。"
+      ],
+      "scriptPath": "/storefront-v2/assets/sdk/2.22.0/shopcc-sdk-v2.js",
+      "declarationPath": "/storefront-v2/assets/sdk/2.22.0/shopcc-sdk-v2.d.ts",
+      "scriptSha256": "4b3ba7fc9bbdeb0f8bbc509c1a50d49476b3710b15ff27764f2e64543a3646f9",
+      "declarationSha256": "cefd6dc991f9125bbaffb6ec5cd5d63bdd25a30c95ae2f9733c0cc4c3de9bc4f",
+      "manifestPath": "frontend-v2/generated/sdk/2.22.0.json",
+      "manifestSha256": "47f6ffd7403bc180b4f67be3bcf7345ce1022f5dfc63c7d19ae7a3c4e320a0d3"
+    },
+    {
+      "version": "2.23.0",
+      "recordedOn": "2026-12-05",
+      "status": "historical-deployment-not-reverified",
+      "added": [
+        "新增商品级组件配置和店铺隔离的浏览器收藏。"
+      ],
+      "changed": [],
+      "limitations": [],
+      "migration": [
+        "组件作者自行决定是否升级依赖；不自动修改旧组件声明。"
+      ],
+      "verification": [
+        "本次登记完整资源哈希；历史部署状态未重新验证。"
+      ],
+      "scriptPath": "/storefront-v2/assets/sdk/2.23.0/shopcc-sdk-v2.js",
+      "declarationPath": "/storefront-v2/assets/sdk/2.23.0/shopcc-sdk-v2.d.ts",
+      "scriptSha256": "578288ce79fbbcc1ab62903c0a88bb8c444f397a13bd5f4ef39c7b4a49a3490c",
+      "declarationSha256": "21b8730b95d3f2c0c20156dec076b12793e8bfd374cd41a9603a36ab200b7e0a",
+      "manifestPath": "frontend-v2/generated/sdk/2.23.0.json",
+      "manifestSha256": "6c92c3871126f8f47577b6f57ca65026bf3803184cc5b02d1a0318155defa5d2"
+    },
+    {
+      "version": "2.24.0",
+      "recordedOn": "2026-12-05",
+      "status": "historical-deployment-not-reverified",
+      "added": [
+        "历史增量功能说明尚未补齐，保留原始运行资源，不倒填后续版本能力。"
+      ],
+      "changed": [],
+      "limitations": [],
+      "migration": [
+        "组件作者自行决定是否升级依赖；不自动修改旧组件声明。"
+      ],
+      "verification": [
+        "本次登记完整资源哈希；历史部署状态未重新验证。"
+      ],
+      "scriptPath": "/storefront-v2/assets/sdk/2.24.0/shopcc-sdk-v2.js",
+      "declarationPath": "/storefront-v2/assets/sdk/2.24.0/shopcc-sdk-v2.d.ts",
+      "scriptSha256": "7060d561eaa83efd01cee53ec731a885ab77eed6bfabe00639755faf20c1d2f8",
+      "declarationSha256": "0997df9a42312b1c7824c386b18360109c29d3cb475e35d8e77c41f395e78d76",
+      "manifestPath": "frontend-v2/generated/sdk/2.24.0.json",
+      "manifestSha256": "56625806d3bffbe0df9132fec3d728f6f6161ad233edc2d12ca7faa3d4f0c688"
+    },
+    {
+      "version": "2.25.0",
+      "recordedOn": "2026-12-05",
+      "status": "historical-deployment-not-reverified",
+      "added": [
+        "新增代客结账配送选项、含保险报价和选择确认。"
+      ],
+      "changed": [],
+      "limitations": [],
+      "migration": [
+        "组件作者自行决定是否升级依赖；不自动修改旧组件声明。"
+      ],
+      "verification": [
+        "本次登记完整资源哈希；历史部署状态未重新验证。"
+      ],
+      "scriptPath": "/storefront-v2/assets/sdk/2.25.0/shopcc-sdk-v2.js",
+      "declarationPath": "/storefront-v2/assets/sdk/2.25.0/shopcc-sdk-v2.d.ts",
+      "scriptSha256": "6c8342f40a3195abb432d1fda6ae2004b3b036e8c5a787ce898027d98f835a55",
+      "declarationSha256": "33845ed75b94bd3cbb9c0bc279415c5edfa533137f48d77c733228837ade3aed",
+      "manifestPath": "frontend-v2/generated/sdk/2.25.0.json",
+      "manifestSha256": "7eecbdb387703b6075537c2b00bd21f921270b304d1abdb459d6500809a8c099"
+    },
+    {
+      "version": "2.26.0",
+      "recordedOn": "2026-12-06",
+      "status": "storefront-interactions-local-unreleased",
+      "added": [
+        "preferences.get、preferences.set 和 preferences.onChange 支持同店访客在同域跨页保存展示偏好。",
+        "discount.activity / productActivities / checkoutActivities：只读规则、关联活动、结账三态及缺口。",
+        "discount.pageActivities / onPageActivitiesChange：商品、专辑分页汇总和当前结账联动。",
+        "checkout.createActivitySource：当前购买输入的内存分享、后加载回放、取消与所有权清理。",
+        "工作台getDiscountActivities：当前店铺有效公开活动选择。",
+        "shop.info：读取当前店铺名称及可空的 favicon URL。",
+        "商品分页、商品列表分页及专辑商品列表提供 minOriginalPrice，与同一 SKU 的最低售价配对，无有效划线价时返回 null。",
+        "2026-12-10 新增结账和关闭店铺的可等待离开请求、HTTPS App 链接及支付结果查询与通知。",
+        "richText 支持 options.editorial，自定义文章/博客详情可显式开启正文排版白名单。",
+        "2026-12-14 V2 订单评价复用原评价数据：登录买家仅在订单已收货后提交半星、文字及本人媒体图片；真实评价审核通过后与后台评价统一公开计分。"
+      ],
+      "changed": [
+        "按用户2026-12-05最新要求同版替换2.26.0，不新增版本，不改写其他组件依赖。",
+        "协调层5兼容观察旧组件既有SDK试算，保留原方法、返回和同版实例身份；2.26.0模块及协调层资源带内容哈希避免旧缓存。",
+        "商城宿主、普通/临时/预览和代客结账统一2.26.0；每页所有组件共享同一SDK实例；移除多版本动态加载、全局切换和状态转发",
+        "结账优惠输入在同一SDK内存中原生共享，不再跨实例DOM广播；context原生提供sdkVersion及componentTools",
+        "同步当前版的服务端支付回调元数据，商城组件可用的 SDK 方法及契约保持。",
+        "默认页头和页脚使用公开品牌方法。导入校验支持可空字符串与宿主管理的商品配置模式。",
+        "MCP 独立结账草稿在验票后使用本地演示购物车、配送、支付及试算，不开放真实结账写入。",
+        "2026-12-08 预览地址栏改址：在已发布的新地址访问同一详情页时，navigation.segment 继续通过组件原来声明的路由前缀读取详情标识。该更新尚未部署。",
+        "USD 金额固定使用 en-US 格式显示为 $1,234.56。其他币种沿用指定或默认语言，格式化接口签名、换汇和订单币种不变。",
+        "商城访客币种初始化支持可选的浏览器地区匹配，顾客手动选择优先；公开方法和类型声明保持兼容。",
+        "沙盒装修预览补齐专辑、评价、菜单、文章、博客、标签、套餐、SEO 和地区字典等只读查询，组件沿用 SDK 公开方法",
+        "2026-12-09 推广链接 invite_code 在商城会话内跨页面保留，结账沿用当前会话归因。不同有效邀请码开始新会话。",
+        "2026-12-09 推广链接归属参数支持按店铺设置，默认 invite_code。新会话读取当前设置，结账继续沿用会话归属。",
+        "2026-12-10 兼容旧广告链接的来源别名和重复问号，商城像素匹配及广告事件使用当前链接的归因。",
+        "默认文章与博客详情保留正文 CSS 类、变量、渐变、媒体查询、局部定位、装饰伪元素和基础 SVG 线稿，样式隔离在当前正文。",
+        "2026-12-11 像素可按运营码与入口域名解析；无 pixel_code 时仍请求 /pixel/active。",
+        "2026-12-11 仅 nb_cid 时归因 newsbreak；无 pixel_code 时向 /pixel/active 传 platform 作排序偏好。",
+        "2026-12-11 结账页沿用会话 pixelCode/来源以保证 NB add_payment_info；点下单仅 NB 浏览器发 place_an_order。",
+        "2026-12-11 /pixel/active 改为返回匹配像素数组；同入口多平台（及同平台多条）按各自事件名并行浏览器打点；platform 仅排序不再过滤。",
+        "2026-12-11 enrichOrder/createLead 自动附带 pageUrl=window.location.href，供订单 metadata 记录发起页完整 URL。",
+        "kimberdy 文章页面改为 richText editorial；同版替换 SDK 2.26.0 静态资源。",
+        "首次转化和订单先解析像素路由；独立于厂商脚本加载，统一事件白名单及商品详情浏览触发。",
+        "代客结账不创建持久化统计身份，普通页面恢复归因时剔除历史代客私密片段。",
+        "V2 客服弹窗按宿主逻辑路由独立查单，正常支付跳转放行。",
+        "2026-12-15 订单评价入口按服务端原订单行位置绑定，避免旧订单数值商品和 SKU 大编号精度丢失；重复规格仍只评价一次。"
+      ],
+      "limitations": [
+        "访客偏好以浏览器及店铺隔离，预览和存储受限环境使用当前实例内存。",
+        "活动查询装修预览仅示例，不放宽真实资格读取。",
+        "专辑默认扫描500件、最多两路并发；截断显式partial，关联不代表整专辑适用。",
+        "旧结账兼容只反映最近一次SDK试算；未试算字段须由新作者显式分享，字段变化先清除。",
+        "同页不再支持混用多个SDK；独立页面/iframe仍各有自己的SDK实例，工作台脚本另行管理",
+        "仅匹配带明确国家或地区的浏览器语言及本店启用币种，未匹配时沿用店铺默认展示币种。装修预览使用店铺默认币种。",
+        "沙盒读取限已授权装修预览，访客仍无法访问沙盒商品与货币",
+        "关闭浏览器时无法可靠自定义提示。预览使用演示结果，禁止实际唤起 App；失败缺少公开尝试标识时按订单合并。"
+      ],
+      "migration": [
+        "跨页主题使用共用键 theme，在各页初始化恢复。部署最新 Java 和 SDK 2.26.0 静态资源后可用。",
+        "组件仍声明确切2.26.0；其他历史版本及已有依赖不变，刷新页面获取同版更新。",
+        "显式结账来源用signal和dispose清理；原SDK试算入口由新协调层只读兼容。",
+        "当前导入JSON统一声明2.26.0；历史SDK仅保留存档，不再由商城组件选择加载",
+        "保留 SDK 2.26.0；默认组件切换到 shop.info({signal})。",
+        "部署 Java 与 Admin2 后，商家可在商店货币中开启浏览器语言切换。无需数据库迁移。",
+        "沙盒读取修复需发布 Java 包，包含同版 SDK 资源，无 SQL，当前待部署",
+        "运营数据范围需部署同版 SDK 和 Java，并先应用 Admin2 数据库迁移 035。",
+        "新组件按公开指南接入 navigation.requestExit 和 paymentResult.read，插件使用全局 page-bottom；仍声明 2.26.0。",
+        "执行 admin/039_admin_pixel_invite_domain.sql；发布 Java 与同版 SDK 2.26.0。",
+        "客服弹窗与 SDK 2.26.0 同版静态资源一起刷新，保留装修与店铺配置。"
+      ],
+      "verification": [
+        "2026-12-09 跨页访客偏好在本地验证，待部署。",
+        "Java1036项无失败、6项可选跳过；真实SDK专项和网络边界11项、跨版本真实浏览器、完整安装包15项（2项可选跳过）通过。",
+        "2026-12-05同版后端已部署；8个商城域名SDK/协调层/工作台资源及公开优惠查询通过，7个既有结账页面内容哈希参数正确。",
+        "公开指南已发布：线上68个清单文件及清单本身共69份与本地一致，本轮相对链接和UTF-8检查通过。",
+        "单SDK生命周期、预览购物车、币种/登录与结账优惠回归，以及正式商城与预览网络资源数量验收",
+        "2026-12-06 同版服务端元数据已随 Java 部署，商城页面所引用的 SDK 内容哈希与发布包一致。",
+        "店铺品牌方法已在 shop2 和 shop3 用生产 SDK 实测；公开校验、Admin2 导入和生产回读均覆盖全部 44 个最新已上架组件。",
+        "2026-12-08 MCP 结账预览：Java 61 项及 SDK、结账组件和网络边界 20 项通过；当前改动待部署。",
+        "2026-12-08 商品列表划线价同版更新：严格 SDK 编译和 12 项相关 Node 回归通过；已部署至生产，LP Peptide 商城 HTML 引用新哈希，线上脚本与类型声明均通过逐字节校验。",
+        "2026-12-08 USD 显示同版更新：严格 SDK 编译和 14 项专项回归通过，结账隔离预览在简体中文桌面及英文加拿大手机环境验证运费保障与试算金额。SDK 已部署，线上 Java 就绪，LP Peptide 引用脚本和类型声明与本地资源哈希一致。新版指南已生成。",
+        "2026-12-09 浏览器币种本地化：严格 SDK 编译、34 项 Java 专项和 24 项商城回归通过。Admin2 隔离浏览器验证开关的键盘操作、取消、保存、刷新和窄屏关闭。本轮待部署。",
+        "定向校验沙盒请求范围、同店同装修授权、SDK 头部隔离及普通入口",
+        "2026-12-09 本地同版 SDK 归因专项验证，待部署。",
+        "2026-12-09 SDK 验证修改参数名时保留已有会话，新会话读取自定义参数并在结账时沿用，本地待部署。",
+        "2026-12-10 离开挽留、支付结果及组件公开契约在本地验证，待部署。",
+        "2026-12-10 隔离 Chromium 验证三平台脚本请求及错店、停用、来源冲突和草稿隔离，同版 SDK 待部署。",
+        "2026-12-11 使用原始正文在 Chromium 验证后台编辑保存及商城 CSP 下的桌面文章和窄屏博客，待部署。",
+        "2026-12-11 像素运营码/域名：Java PixelScope 与 Admin 像素专项、SDK pixels 专项本地通过，待部署。",
+        "2026-12-11 nb_cid 平台解析：SDK pixels 专项本地通过；需发布 Java 与同版 SDK。",
+        "2026-12-11 NB 结账漏斗：SDK pixels 专项本地通过；需发布 Java 与同版 SDK。",
+        "2026-12-11 多平台并行像素：SDK pixels 专项本地通过；需发布 Java 与同版 SDK。",
+        "2026-12-11 订单发起页 pageUrl：Java OrderPageUrl 与 Admin 详情回读专项、SDK 同版替换本地通过，待部署。",
+        "2026-12-11 kimberdy 文章正文：shared-components 含 editorial 显式开关；组件 SQL 待人工执行，SDK 待部署。",
+        "2026-12-12：像素首事件、厂商脚本失败、事件白名单和详情预加载回归；Java 与 2.26.0 同版资源已生产发布；线上域名复验首页仅记录 PageView、商品详情 ViewContent 一次。",
+        "2026-12-13 代客结账新旧链接、会话隔离与像素回归本地通过。2.26.0 同版更新，类型不变，待发布。",
+        "2026-12-14 客服弹窗空装修结果页及结账跳转本地验证，待部署。",
+        "2026-12-15 大编号订单详情入口隔离回归、Java 资格归组回归通过；本地修复，待发布 Java 与同版 SDK。"
+      ],
+      "scriptPath": "/storefront-v2/assets/sdk/2.26.0/shopcc-sdk-v2.js",
+      "declarationPath": "/storefront-v2/assets/sdk/2.26.0/shopcc-sdk-v2.d.ts",
+      "scriptSha256": "15c9b5c20437b4c63643a8d8d0cf1149011157ae79195b58980b59fb3aa7ec1c",
+      "declarationSha256": "d9d7973203bb6784075b54e6b6e81977cc319d2aeab04cbc06680d56fbd61b6f",
+      "manifestPath": "frontend-v2/generated/sdk/2.26.0.json",
+      "manifestSha256": "ca9fa03617d05c903cc4ed5f4db529018cafd8234bd0c15820f7c1d400033fb1"
+    }
+  ]
+}

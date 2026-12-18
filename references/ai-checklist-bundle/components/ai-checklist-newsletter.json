@@ -1,0 +1,60 @@
+{
+  "format": "shopcc-v2-component",
+  "formatVersion": 1,
+  "componentKey": "ai-checklist-newsletter",
+  "componentName": "AI-经典邮件订阅",
+  "sdkMajor": 2,
+  "minimumSdkVersion": "2.26.0",
+  "description": "经典订阅：可选邮件模板选择器字段，保留订阅槽。",
+  "thumbnail": "",
+  "htmlCode": "<section class=\"ai-nl\"><h2 data-title></h2><form data-form><input name=\"email\" type=\"email\" required placeholder=\"Email\"/><button type=\"submit\">Join</button><p data-msg hidden></p></form><div data-plugin-slot=\"subscription-form-after\"></div></section>",
+  "cssCode": ".ai-nl{padding:20px;background:#eff6ff;font-family:system-ui,sans-serif}.ai-nl form{display:flex;flex-wrap:wrap;gap:8px}.ai-nl input{flex:1;min-width:180px;padding:8px 10px;border-radius:6px;border:1px solid #93c5fd}.ai-nl button{padding:8px 14px;border:0;border-radius:6px;background:#1d4ed8;color:#fff}",
+  "jsCode": "// --- ai-checklist shared kit ---\nconst __kit = (() => {\n  /** 仅允许 http(s) 外链，站内路由交给 SDK。 */\n  function externalUrl(value) {\n    const text = String(value || '').trim();\n    if (!text) return '';\n    try {\n      const url = new URL(text, location.href);\n      return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : '';\n    } catch {\n      return '';\n    }\n  }\n\n  /** 判断是否像站内路径（以 / 开头且非 //）。 */\n  function isStorePath(value) {\n    const text = String(value || '').trim();\n    return text.startsWith('/') && !text.startsWith('//');\n  }\n\n  /**\n   * 绑定链接：站内走 sdk.navigation.bindLink；外链写 href。\n   * @returns {() => void} 解绑函数（外链无操作）\n   */\n  function bindAnyLink(sdk, anchor, href, signal) {\n    if (!anchor) return () => {};\n    const text = String(href || '').trim();\n    anchor.removeAttribute('href');\n    if (!text) {\n      anchor.setAttribute('aria-disabled', 'true');\n      return () => {};\n    }\n    anchor.removeAttribute('aria-disabled');\n    if (isStorePath(text) && sdk?.navigation?.bindLink) {\n      sdk.navigation.bindLink(anchor, text, {}, {}, signal);\n      return () => {};\n    }\n    const abs = externalUrl(text);\n    if (abs) {\n      anchor.setAttribute('href', abs);\n      anchor.setAttribute('target', '_blank');\n      anchor.setAttribute('rel', 'noopener noreferrer');\n    }\n    return () => {};\n  }\n\n  /** 受管图展示 URL 追加 width 档。 */\n  function withImageWidth(url, width) {\n    const text = String(url || '').trim();\n    if (!text || !width) return text;\n    try {\n      const u = new URL(text, location.href);\n      if (!/\\/media\\//i.test(u.pathname) && !/shopcc|cdn/i.test(u.hostname)) return text;\n      u.searchParams.set('width', String(width));\n      return u.pathname.startsWith('http') ? u.href : u.pathname + u.search + u.hash;\n    } catch {\n      const join = text.includes('?') ? '&' : '?';\n      return text.includes('width=') ? text.replace(/width=\\d+/, 'width=' + width) : text + join + 'width=' + width;\n    }\n  }\n\n  /** 空插件槽：无布局占位。 */\n  function pluginSlot(name) {\n    const el = document.createElement('div');\n    el.setAttribute('data-plugin-slot', name);\n    el.setAttribute('aria-hidden', 'true');\n    return el;\n  }\n\n  /** 无字骨架块。 */\n  function skeleton(className) {\n    const el = document.createElement('div');\n    el.className = className || 'ai-kit-skel';\n    el.setAttribute('aria-hidden', 'true');\n    return el;\n  }\n\n  function setText(el, value) {\n    if (el) el.textContent = value == null ? '' : String(value);\n  }\n\n  /** 清理子节点但保留具名槽。 */\n  function clearKeepSlots(parent) {\n    if (!parent) return;\n    [...parent.childNodes].forEach((node) => {\n      if (node.nodeType === 1 && node.hasAttribute?.('data-plugin-slot')) return;\n      node.remove();\n    });\n  }\n\n  /** 商品主图 URL。 */\n  function productImage(product) {\n    const images = product?.images;\n    if (Array.isArray(images) && images.length) {\n      const first = images[0];\n      return typeof first === 'string' ? first : first?.url || first?.src || '';\n    }\n    return product?.image || product?.coverImage || '';\n  }\n\n  /** 用当前币种格式化主币分价；失败则回退数字。 */\n  async function moneyText(sdk, cents, signal) {\n    const base = Number(cents);\n    if (!Number.isFinite(base)) return '';\n    try {\n      const currency = await sdk.currency.getCurrent();\n      const converted = sdk.currency.convertMinorUnits(base, currency);\n      return sdk.currency.formatMoney(converted, currency);\n    } catch {\n      return (base / 100).toFixed(2);\n    }\n  }\n\n  /** 监听币种变化并返回取消函数。 */\n  function onCurrency(sdk, fn) {\n    if (!sdk?.events?.on) return () => {};\n    const off = sdk.events.on('currency:changed', fn);\n    return typeof off === 'function' ? off : () => {};\n  }\n\n  /**\n   * 按 attr 选择映射匹配 SKU。\n   * selected: { [groupIndex]: valueIndex }\n   */\n  function findSku(product, selected) {\n    const skus = Array.isArray(product?.skus) ? product.skus : [];\n    if (!skus.length) return null;\n    const hit = skus.find((sku) => {\n      const specs = sku.specs || {};\n      return Object.keys(selected || {}).every((g) => String(specs[g]) === String(selected[g]));\n    });\n    return hit || skus[0] || null;\n  }\n\n  /**\n   * 轻量富文本净化：去掉脚本/事件与危险 URL；无 DOMParser 时降级为纯文本。\n   * 返回 DocumentFragment，由调用方 append。\n   */\n  function safeHtmlFragment(html) {\n    const raw = String(html || '');\n    const frag = document.createDocumentFragment();\n    if (!raw) return frag;\n    if (typeof DOMParser === 'undefined') {\n      frag.append(document.createTextNode(raw.replace(/<[^>]+>/g, '')));\n      return frag;\n    }\n    const doc = new DOMParser().parseFromString('<div>' + raw + '</div>', 'text/html');\n    const wrap = doc.body.firstElementChild || doc.body;\n    const banned = /^(script|iframe|object|embed|link|meta|base)$/i;\n    const walk = (node, target) => {\n      [...node.childNodes].forEach((child) => {\n        if (child.nodeType === 3) {\n          target.append(document.createTextNode(child.textContent || ''));\n          return;\n        }\n        if (child.nodeType !== 1) return;\n        const tag = child.tagName;\n        if (banned.test(tag)) return;\n        const el = document.createElement(tag.toLowerCase());\n        [...child.attributes].forEach((attr) => {\n          const name = attr.name.toLowerCase();\n          const value = attr.value || '';\n          if (name.startsWith('on')) return;\n          if ((name === 'href' || name === 'src') && /^\\s*javascript:/i.test(value)) return;\n          try { el.setAttribute(attr.name, value); } catch { /* 忽略非法属性名 */ }\n        });\n        walk(child, el);\n        target.append(el);\n      });\n    };\n    walk(wrap, frag);\n    return frag;\n  }\n\n  /** 把净化后的正文放入容器，并尝试把站内 a[href] 交给 SDK。 */\n  function renderSafeHtml(sdk, container, html, signal) {\n    if (!container) return;\n    container.replaceChildren();\n    container.append(safeHtmlFragment(html));\n    container.querySelectorAll('a[href]').forEach((a) => {\n      const href = a.getAttribute('href') || '';\n      if (isStorePath(href)) {\n        a.removeAttribute('href');\n        bindAnyLink(sdk, a, href, signal);\n      }\n    });\n  }\n\n  return {\n    externalUrl,\n    isStorePath,\n    bindAnyLink,\n    withImageWidth,\n    pluginSlot,\n    skeleton,\n    setText,\n    clearKeepSlots,\n    productImage,\n    moneyText,\n    onCurrency,\n    findSku,\n    safeHtmlFragment,\n    renderSafeHtml,\n  };\n})();\nconst {\n  externalUrl,\n  isStorePath,\n  bindAnyLink,\n  withImageWidth,\n  pluginSlot,\n  skeleton,\n  setText,\n  clearKeepSlots,\n  productImage,\n  moneyText,\n  onCurrency,\n  findSku,\n  safeHtmlFragment,\n  renderSafeHtml,\n} = __kit;\nconst root=context.root,sdk=context.sdk,signal=context.signal;\nconst form=root.querySelector('[data-form]'); const msg=root.querySelector('[data-msg]');\nlet busy=false;\nfunction paint(params){ setText(root.querySelector('[data-title]'), params?.title||''); }\nform?.addEventListener('submit', async (e)=>{\n  e.preventDefault(); if(busy) return;\n  const email=String(new FormData(form).get('email')||'').trim();\n  if(!email.includes('@')){ if(msg){ msg.hidden=false; msg.textContent='Invalid email'; } return; }\n  busy=true;\n  const payload={ email };\n  const tid=String(context.params?.emailTemplateId||'').trim();\n  if(tid) payload.emailTemplateId=tid;\n  try{\n    const res=await sdk.newsletter.subscribe(payload,{signal});\n    if(msg){ msg.hidden=false; msg.textContent=res?.status==='already_subscribed'?'Already subscribed':'Subscribed'; }\n  }catch{ if(msg){ msg.hidden=false; msg.textContent='Failed'; } }\n  finally{ busy=false; }\n},{signal});\npaint(context.params||{});\nif(typeof context.onParamsChange==='function') context.onParamsChange(paint);\n",
+  "defaultParams": {
+    "title": "Newsletter",
+    "emailTemplateId": ""
+  },
+  "paramsSchema": {
+    "type": "object",
+    "x-editor": {
+      "category": "邮件订阅",
+      "sdkVersion": "2.26.0",
+      "functions": [
+        "subscription"
+      ],
+      "loadingBox": {
+        "desktop": {
+          "width": "100%",
+          "height": 360
+        },
+        "tablet": {
+          "width": "100%",
+          "height": 400
+        },
+        "mobile": {
+          "width": "100%",
+          "height": 420
+        }
+      },
+      "propertyOrder": [
+        "title",
+        "emailTemplateId"
+      ]
+    },
+    "properties": {
+      "title": {
+        "type": "string",
+        "title": "标题"
+      },
+      "emailTemplateId": {
+        "type": "string",
+        "title": "邮件模板",
+        "default": "",
+        "x-editor": {
+          "control": "select",
+          "options": "getEmailTemplates"
+        }
+      }
+    }
+  }
+}

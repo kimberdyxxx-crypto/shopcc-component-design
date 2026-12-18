@@ -1,0 +1,35 @@
+{
+  "format": "shopcc-v2-component",
+  "formatVersion": 1,
+  "componentKey": "v2-open-country-fields",
+  "componentName": "地址国家选择示例",
+  "sdkMajor": 2,
+  "minimumSdkVersion": "2.26.0",
+  "description": "演示完整国家/地区字典读取、独立收货/账单选择和失败重试；不创建订单，不代表店铺配送范围。",
+  "htmlCode": "<section class=\"country-demo\" aria-busy=\"true\">\n  <label>Shipping country/region<select data-country name=\"shipping_country\" autocomplete=\"shipping country\" required disabled><option value=\"\"></option></select></label>\n  <label>Billing country/region<select data-country name=\"billing_country\" autocomplete=\"billing country\" required disabled><option value=\"\"></option></select></label>\n  <p data-status role=\"status\" aria-live=\"polite\"></p>\n  <button data-retry type=\"button\" hidden>Retry</button>\n</section>",
+  "cssCode": "[data-component-key=\"v2-open-country-fields\"] .country-demo { display:grid; gap:16px; padding:24px; font:16px system-ui,sans-serif; }\n[data-component-key=\"v2-open-country-fields\"] label { display:grid; gap:8px; }\n[data-component-key=\"v2-open-country-fields\"] select { box-sizing:border-box; width:100%; min-height:44px; padding:10px; border:1px solid #cbd5e1; border-radius:6px; background:#ffffff; color:#17212e; }\n[data-component-key=\"v2-open-country-fields\"] p { margin:0; color:#526274; line-height:1.6; }\n[data-component-key=\"v2-open-country-fields\"] button { justify-self:start; padding:10px 18px; border:1px solid #cbd5e1; border-radius:6px; cursor:pointer; }\n[data-component-key=\"v2-open-country-fields\"] button[hidden] { display:none; }\n[data-component-key=\"v2-open-country-fields\"] .country-demo[aria-busy=\"true\"] select[data-country] {\n  appearance:none;\n  background:#fff linear-gradient(#e7ebee,#e7ebee) no-repeat 10px center / min(42%,10rem) .8em;\n  color:transparent;\n}\n",
+  "jsCode": "const {root, sdk, signal} = context;\nconst form = root.querySelector('.country-demo');\nconst selects = [...root.querySelectorAll('[data-country]')];\nconst status = root.querySelector('[data-status]');\nconst retry = root.querySelector('[data-retry]');\nlet generation = 0;\n// 收货和账单使用同一份字典，但选中值互相独立；重试时保留仍有效的选择。\nasync function load() {\n  const current = ++generation;\n  selects.forEach(select => { select.disabled = true; });\n  retry.hidden = true;\n  // 初次读取和重试共用国家选择器的无字占位。\n  form.setAttribute('aria-busy', 'true');\n  status.textContent = '';\n  try {\n    if (typeof sdk.country?.list !== 'function') throw new Error('Country data is unavailable.');\n    const rows = await sdk.country.list({signal});\n    if (signal.aborted || current !== generation) return;\n    const codes = new Set();\n    if (!Array.isArray(rows) || !rows.length) throw new Error('Invalid country dictionary.');\n    for (const row of rows) {\n      if (!/^[A-Z]{2}$/.test(row.code) || typeof row.name !== 'string' || !row.name.trim() || codes.has(row.code)) throw new Error('Invalid country dictionary.');\n      codes.add(row.code);\n    }\n    for (const select of selects) {\n      const previous = select.value;\n      select.replaceChildren();\n      const placeholder = document.createElement('option');\n      placeholder.value = ''; placeholder.textContent = 'Select a country or region';\n      select.append(placeholder);\n      for (const row of rows) {\n        const option = document.createElement('option');\n        option.value = row.code; option.textContent = row.name;\n        select.append(option);\n      }\n      select.value = codes.has(previous) ? previous : '';\n      select.disabled = false;\n    }\n    status.textContent = 'Country selection does not confirm shipping availability.';\n  } catch (error) {\n    if (signal.aborted || current !== generation) return;\n    status.textContent = 'Unable to load countries and regions. Please try again.';\n    retry.hidden = false;\n  } finally {\n    if (!signal.aborted && current === generation) form.removeAttribute('aria-busy');\n  }\n}\nretry.addEventListener('click', () => { void load(); }, {signal});\nawait load();\n// 下单由业务组件读取 select.value，并映射到 shippingAddress.country / billingAddress.country。\n",
+  "defaultParams": {},
+  "paramsSchema": {
+    "type": "object",
+    "properties": {},
+    "x-editor": {
+      "category": "自定义",
+      "sdkVersion": "2.26.0",
+      "loadingBox": {
+        "desktop": {
+          "width": "100%",
+          "height": 240
+        },
+        "tablet": {
+          "width": "100%",
+          "height": 240
+        },
+        "mobile": {
+          "width": "100%",
+          "height": 320
+        }
+      }
+    }
+  }
+}

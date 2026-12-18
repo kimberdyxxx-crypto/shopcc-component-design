@@ -1,0 +1,567 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:shopcc:v2:component:1",
+  "title": "ShopCC V2 portable component",
+  "description": "Single native component import format; database identity, revision and publishing permissions are assigned by the server. This schema checks the file contract, not code safety, runtime behavior or complete editor capability; see ai-guide.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "formatVersion",
+    "componentKey",
+    "componentName",
+    "sdkMajor",
+    "minimumSdkVersion",
+    "htmlCode",
+    "cssCode",
+    "jsCode",
+    "defaultParams",
+    "paramsSchema"
+  ],
+  "if": {
+    "properties": {
+      "defaultParams": { "required": ["productConfigMode"] }
+    }
+  },
+  "then": {
+    "properties": {
+      "defaultParams": {
+        "properties": {
+          "productConfigMode": { "enum": ["uniform", "per-product"] }
+        }
+      },
+      "paramsSchema": {
+        "required": ["x-product-config"],
+        "properties": {
+          "x-product-config": { "type": "object" }
+        }
+      }
+    }
+  },
+  "properties": {
+    "format": {
+      "const": "shopcc-v2-component"
+    },
+    "formatVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "componentKey": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 96,
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+    },
+    "componentName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "sdkMajor": {
+      "type": "integer",
+      "const": 2
+    },
+    "minimumSdkVersion": {
+      "type": "string",
+      "enum": [
+        "2.26.0"
+      ],
+      "description": "当前商城统一运行SDK 2.26.0，每页所有组件共享同一实例。"
+    },
+    "htmlCode": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500000
+    },
+    "cssCode": {
+      "type": "string",
+      "maxLength": 500000
+    },
+    "jsCode": {
+      "type": "string",
+      "maxLength": 500000
+    },
+    "defaultParams": {
+      "type": "object"
+    },
+    "paramsSchema": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/parameter"
+        }
+      ],
+      "type": "object",
+      "required": [
+        "type",
+        "properties",
+        "x-editor"
+      ],
+      "properties": {
+        "type": {
+          "const": "object"
+        },
+        "properties": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/parameter"
+          }
+        },
+        "x-editor": {
+          "type": "object",
+          "required": [
+            "category",
+            "loadingBox",
+            "sdkVersion"
+          ],
+          "properties": {
+            "category": {
+              "description": "新组件使用当前中文分类；页面主体用页面组件并声明 pageType。旧编号仅兼容历史文件，分类界面随 Admin2 静态包发布。",
+              "anyOf": [
+                {
+                  "enum": [
+                    "公告栏",
+                    "页头",
+                    "页脚",
+                    "主图",
+                    "多媒体",
+                    "专辑",
+                    "商品",
+                    "邮件订阅",
+                    "店铺信任",
+                    "文本",
+                    "自定义",
+                    "页面组件"
+                  ]
+                },
+                {
+                  "enum": [
+                    "01-navigation",
+                    "02-media",
+                    "03-content",
+                    "04-products",
+                    "05-collections",
+                    "06-product-detail",
+                    "07-account",
+                    "08-checkout",
+                    "09-utility",
+                    "uncategorized",
+                    "客户评价"
+                  ],
+                  "deprecated": true
+                }
+              ]
+            },
+            "pageType": {
+              "enum": [
+                "专辑列表页",
+                "全部商品页",
+                "专辑详情页",
+                "商品详情页",
+                "登入/注册页",
+                "个人中心页",
+                "订单详情页",
+                "文章页面",
+                "博客页面",
+                "支付结果页",
+                "404页面",
+                "其他页面"
+              ],
+              "description": "页面组件必填；用于页面组件入口的类型筛选，不控制路由或业务权限。"
+            },
+            "functions": {
+              "description": "组件实际承担的功能，可组合。MCP 据此返回功能验收清单；页面类型为其他页面时须声明主体功能。",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 12,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "display", "header", "footer", "currency", "catalog-list", "catalog-section", "search",
+                  "product-detail", "product-purchase", "product-variants", "reviews", "discount-activities",
+                  "cart", "cart-drawer", "checkout", "checkout-insurance", "checkout-recovery", "payment-result",
+                  "auth", "account", "order-detail", "article", "blog", "editorial-list", "subscription",
+                  "not-found", "maintenance"
+                ]
+              }
+            },
+            "sticky": {
+              "$ref": "#/$defs/stickyBinding"
+            },
+            "loadingBox": {
+              "$ref": "#/$defs/loadingBox"
+            },
+            "sdkVersion": {
+              "type": "string",
+              "const": "2.26.0",
+              "description": "新交付必须与 minimumSdkVersion 一致，且使用当前统一运行版本。"
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "category": {
+                    "const": "页面组件"
+                  }
+                },
+                "required": [
+                  "category"
+                ]
+              },
+              "then": {
+                "required": [
+                  "pageType"
+                ]
+              },
+              "else": {
+                "not": {
+                  "required": [
+                    "pageType"
+                  ]
+                }
+              }
+            }
+          ],
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "libraryType": {
+      "type": "integer",
+      "enum": [
+        0,
+        1,
+        2
+      ],
+      "description": "Optional library classification: 0 default, 1 extension, 2 template component. New components default to extension. Template eligibility is assigned by authorized platform management."
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "thumbnail": {
+      "type": "string",
+      "maxLength": 2048
+    }
+  },
+  "$defs": {
+    "stickyBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabledField",
+        "offsetField"
+      ],
+      "properties": {
+        "enabledField": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+          "description": "Name of a root boolean property controlling host sticky positioning."
+        },
+        "offsetField": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+          "description": "Name of a distinct root integer property specifying a 0-1000 pixel top offset."
+        }
+      }
+    },
+    "parameter": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "$ref"
+            ]
+          },
+          {
+            "required": [
+              "oneOf"
+            ]
+          },
+          {
+            "required": [
+              "anyOf"
+            ]
+          },
+          {
+            "required": [
+              "allOf"
+            ]
+          }
+        ]
+      },
+      "properties": {
+        "type": {
+          "enum": [
+            "object",
+            "array",
+            "string",
+            "number",
+            "integer",
+            "boolean",
+            "null",
+            ["string", "null"],
+            ["null", "string"]
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "properties": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/parameter"
+          }
+        },
+        "items": {
+          "$ref": "#/$defs/parameter"
+        },
+        "required": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "enum": {
+          "type": "array"
+        },
+        "minimum": {
+          "type": "number"
+        },
+        "maximum": {
+          "type": "number"
+        },
+        "multipleOf": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "minLength": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxLength": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "minItems": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxItems": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "x-control": {
+          "$ref": "#/$defs/control"
+        },
+        "x-editor": {
+          "type": "object",
+          "properties": {
+            "control": {
+              "$ref": "#/$defs/control"
+            },
+            "unit": {
+              "type": "string",
+              "maxLength": 16,
+              "description": "Display-only unit for number and integer inputs, such as px, %, rem or 件. An empty string suppresses the unit inferred from the field title. Values remain numeric."
+            },
+            "inputWidth": {
+              "enum": [
+                "narrow",
+                "half",
+                "full"
+              ],
+              "description": "Layout preset for number and integer inputs. narrow uses a compact control, half uses equal label and control columns, and full places the label above a full-width control. Selects, sliders and other controls ignore this setting."
+            },
+            "propertyOrder": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "choices": {
+              "type": "array",
+              "description": "Image-select choices are author-owned: label is display/search text, value is the saved identifier, image is a deployed image URL or complete SVG encoded as a data:image/svg+xml URI. The preview image appears in the editor. Render the selected icon in the component using its stored value. See [the inline SVG example](examples/v2-open-author-svg-trust.json)."
+            },
+            "options": {
+              "enum": [
+                "getProducts",
+                "getCollections",
+                "getCollectionRoutes",
+                "getArticles",
+                "getBlogs",
+                "getMenuNavigations",
+                "getEmailTemplates",
+                "getDiscountActivities",
+                "pages",
+                "media"
+              ]
+            },
+            "multiple": {
+              "type": "boolean"
+            },
+            "allowCustom": {
+              "type": "boolean"
+            },
+            "collapsible": {
+              "type": "boolean"
+            },
+            "defaultExpanded": {
+              "type": "boolean"
+            },
+            "itemTitleField": {
+              "type": "string"
+            },
+            "itemLabel": {
+              "type": "string",
+              "description": "Optional title prefix followed by a sequence number in workbench 32 and newer; existing itemTitleField remains the fallback."
+            },
+            "unlimitedItems": {
+              "type": "boolean",
+              "description": "Opt out of the workbench fallback limit when this array has no explicit maxItems."
+            },
+            "countUnit": {
+              "type": "string",
+              "description": "Optional unit shown by the workbench 32 numeric range display; it does not change the numeric parameter."
+            },
+            "showWhen": {
+              "type": "object"
+            },
+            "hiddenWhenSet": {
+              "type": "string"
+            },
+            "marginTop": {
+              "type": "number"
+            },
+            "step": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "object"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "properties"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "array"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "items"
+            ]
+          }
+        }
+      ],
+      "additionalProperties": true
+    },
+    "control": {
+      "description": "Importer allowlist, not a guarantee of a distinct visual widget. Prefer the documented control/type combinations; radio/checkbox/url have no dedicated group/URL validator.",
+      "enum": [
+        "text",
+        "textarea",
+        "string",
+        "number",
+        "integer",
+        "boolean",
+        "object",
+        "array",
+        "select",
+        "radio",
+        "checkbox",
+        "color",
+        "image",
+        "image-multiselect",
+        "image-select",
+        "product-picker",
+        "link",
+        "richtext",
+        "range",
+        "code",
+        "gradient",
+        "spacing",
+        "tag-chips",
+        "time",
+        "tags",
+        "url"
+      ]
+    },
+    "loadingBox": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "desktop",
+        "tablet",
+        "mobile"
+      ],
+      "description": "首屏加载占位包围盒：桌面≥1024px，平板≥768px且<1024px，手机<768px（含缩放的小数像素）；新交付必填，旧组件运行时允许缺省。",
+      "properties": {
+        "desktop": {
+          "$ref": "#/$defs/loadingDimensions"
+        },
+        "tablet": {
+          "$ref": "#/$defs/loadingDimensions"
+        },
+        "mobile": {
+          "$ref": "#/$defs/loadingDimensions"
+        }
+      }
+    },
+    "loadingDimensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "height"
+      ],
+      "properties": {
+        "width": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3840
+            },
+            {
+              "type": "string",
+              "pattern": "^(?:[1-9]|[1-9][0-9]|100)%$"
+            }
+          ],
+          "description": "整数像素或1%到100%，宿主限制不超过可用宽度。"
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000,
+          "description": "占位高度（CSS px），应贴近该档位首屏内容，含组件内边距；隐藏组件可用0。"
+        }
+      }
+    }
+  }
+}

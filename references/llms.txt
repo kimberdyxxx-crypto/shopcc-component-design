@@ -1,0 +1,97 @@
+# ShopCC V2 组件制作指南
+
+适用于生成、修改、转换和审查商城组件。组件文件统一交付可导入的 `<componentKey>.json`，并附验证记录。通过 Admin2 导入或获授权的 MCP 装修草稿工具使用组件 JSON。每个商城文档使用一份宿主 SDK 2.26.0，组件共享 `context.sdk`。
+
+## 选择导入入口
+
+| 要做什么 | 给工作台什么 |
+|---|---|
+| 上传到组件库，供以后复用 | 上传或粘贴单个标准组件 JSON，文件最多 1 MiB。用 `paramsSchema.properties` 声明可编辑字段，完成检查并预览后保存。 |
+| 在当前页面使用「自定义代码」 | 粘贴同一份标准 JSON，或粘贴实际 HTML，用 `shopcc:config` 或 `data-edit` 声明可编辑字段。 |
+| 在外部工具校验交付文件 | 使用公开 Schema 校验。交付前仍须在目标工作台核对右侧控件和预览交互。 |
+
+见[两种导入方式、可复制示例及故障定位](export-conversion-guide.md)。
+
+## 确定交付范围
+
+接入 ShopCC MCP 的 Agent 可用 `list_decoration_workflows` 和带 `scenario` 的预检获取常用任务的制作步骤、输入缺口和验收要求。可直接生成常规主图、结账保障文案、商品与搜索价格、空购物车优惠和赠品规格选择的标准组件候选。组件运行时继续调用本文所述公开商城 SDK 方法。
+
+已发布的共享组件可用店铺运营操作按指定 ID 和版本预检及发布。一次性确认只对应预检中的线上跟随页面，各页面的独立草稿继续保留。见[组件试稿与工作台预览](trial-preview-guide.md)。
+
+从需求和原稿确定安装位置、组件类型、数据来源、用户动作及验收条件。修改时核对现有 Key、参数、默认值、插槽与交互。只追问会改变实现或验收的缺项。公开契约没有定义的方法、字段、事件或路由，由项目方确认。
+
+- 整站交付查[商城建站页面与组件验收指南](storefront-acceptance.md)。[逐页验收](storefront-acceptance.md#page-checklist)列出路由、必备组件和五项约束，[逐组件验收](storefront-acceptance.md#component-checklist)列出各组件及可嵌入能力的必做或选做、SDK、交互、插槽、钩子和生命周期。制作约束摘要与可上传对照包状态见[组件实现清单](component-implementation-checklist.md)。按清单全新实现的 62 个可上传 JSON 见[ai-checklist-bundle](ai-checklist-bundle/README.md)（不覆盖系统 Key；对照包已知缺口见清单 §5，**新制组件禁止复现那些硬缺口**，见下方[硬缺口禁止](#agent-hard-gap-bans)）。
+- **公开系统金样板（A+①）**：经 MCP `search_design_components(publicOnly:true)` + `inspect_public_design_component` 可读到的公开系统组件已对齐硬约束；验收表「必做」公开 Key 补齐五列。新制优先对照：页头 `v2-default-header`、页脚 `v2-default-footer`、列表 `v2-default-product-list`、详情 `v2-default-product-detail`、购物车 `v2-default-cart`、结账 `classic-checkout-one`、支付结果 `v2-default-payment-result`、订阅 `v2-default-subscribe`、账户 `v2-default-account`、登录 `v2-default-login`。`ai-checklist-*` 仍只是平行对照包，不是系统样板。
+- 从设计稿、HTML 或框架组件移植时读[转换指南](export-conversion-guide.md)；需要可操作试稿时读[试稿与预览](trial-preview-guide.md)。
+- 经 ShopCC MCP 的 `generate_component` / `validate_component` 新制或改造时，必须遵守[硬缺口禁止](#agent-hard-gap-bans)；`acceptancePlan.requiredChecks` 与 Schema 通过不等于契约完成。
+
+## 硬缺口禁止
+
+<a id="agent-hard-gap-bans"></a>
+
+以下项曾在对照包中出现，**新制、改造、MCP 生成时一律禁止**。交付前自检；缺口未补不得宣称验收通过。
+
+1. **禁止空事件桩。** 订阅了 `cart:open`、`cart:changed`、`auth:changed`、`auth:expired`、`currency:changed` 时，处理器必须完成真实业务（开抽屉/刷新角标/清会话界面/改价），不得写空函数或只打日志。
+2. **页头组合能力必须闭环。** 启用购物车角标则订 `cart:changed` 并读 `cart.get` 或 `snapshot`；声明抽屉或响应加购开抽屉时，`cart:open` 必须打开真实抽屉（本组件或同页抽屉主体），不得空订阅。启用账户入口则订 `auth:changed` 与 `auth:expired` 并更新入口状态。启用币种控件则订 `currency:changed`。
+3. **SKU 选择必须按公开索引映射。** 用 `attr[].values` 的下标匹配 `skus[].specs` 的索引映射；规格组标识兼容组名或组索引。禁止凭规格显示名拼 SKU，禁止假定所有组合都存在；无效组合、售罄、超库存时禁用购买。见[商品详情契约](component-catalog.md#product-detail-contract)。
+4. **结账主体不得省略进阶契约。** 必留 `checkout-summary-after`、`checkout-payment-after`；返回购物车/继续购物走 `sdk.navigation.requestExit`。启用邮包险时声明 `checkout-insurance`，保留 `data-checkout-insurance` 或等价挂载并接入 `mountInsurance`/投保态报价。需要地区联想时接 `states`/`cities`；有效邮箱可防抖 `captureLead`。承担活动联动时用 `createActivitySource`；需要 `orderItemsAfter` 区域时按结账指南声明并渲染。见[结账流程](component-payment.md#checkout-flow)与[结账进阶](checkout-integration.md)。
+5. **商品询问含上传时必须接图片接口。** 启用访客询问且支持附件时，同时实现 `sdk.guestMessage.submit` 与 `sdk.guestMessage.image`，并覆盖文件限制、失败与防重复。
+6. **购物车抽屉必须可关可恢复焦点。** 支持手动与 `cart:open` 打开、`cart:changed` 刷新、Escape/遮罩关闭，关闭后恢复打开前焦点；槽为 `cart-drawer-items-after`、`cart-drawer-summary-after`。
+7. **插槽与 functions 一致。** `acceptancePlan.requiredSlots` 中的槽必须出现在稳定 DOM 位置；刷新/切步/切 SKU 时保留槽节点。`functions` 只声明实际实现的能力，声明了就要验收对应检查项。
+8. **syntax-check 不是契约完成。** Admin2 / `validate_component` 的 `valid: true` 只证明 Schema；须按 `requiredChecks` 做模拟宿主与适用的业务交互，并分别记录通过/失败/未执行。
+- 重新导入旧版 V2 组件 JSON 时，按[旧 JSON 升级指引](export-conversion-guide.md#upgrade-legacy-component-json)保留组件契约、核对 SDK 调用，再更新两处版本声明并验收。已有装修继续运行与旧文件重新导入适用各自的验证流程。
+- 正式平台发布所需的候选文件及验证记录见[冻结组件交付](component-basics.md#frozen-release-artifacts)。
+- 含图片的组件必须按[图片展示规格](component-basics.md#image-width-contract)为 ShopCC 受管公开位图的展示 URL 设置 `width`，按图片在组件内的实际用途和尺寸选档。CDN 尚未缩放时也要带参数。
+
+## 按功能选读契约
+
+先读[组件 Schema](component.schema.json)、[通用交付规则](component-basics.md)和[插槽表](component-shared.md#component-plugin-slots)。按 [SDK 2.26.0 公开方法速查](storefront-v2-sdk-api-reference.md)找调用形状、返回值和业务契约。组合组件须满足其承担的每项功能。
+
+| 组件实际承担的功能 | 专用指南 |
+| --- | --- |
+| 首页静态展示、公告、主图、图文、媒体、轮播、FAQ、静态信任标识、404、维护 | [展示组件](component-display.md) |
+| 页头、页脚、导航菜单、搜索入口、站内和外部链接 | [导航](component-navigation.md)、[共享页头](component-navigation.md#header-contract)、[共享页脚](component-navigation.md#footer-links) |
+| 商品或专辑卡片、动态区块、列表主体、搜索结果、专辑详情 | [商品与专辑列表](component-catalog.md#catalog-lists) |
+| 商品详情主体、独立规格或购买区、真实评价 | [商品详情](component-catalog.md#product-detail-contract)、[真实评价](component-catalog.md#catalog-reviews)。涉及购买时加读[购物车](component-cart.md)。 |
+| 购物车页面、独立加购、迷你购物车或页头抽屉 | [购物车与加购](component-cart.md)。页头组合加读[共享页头](component-navigation.md#header-contract)。 |
+| 文章或博客的详情、列表和独立内容卡片 | [文章与博客](component-editorial.md)。博客详情主体读[专用契约](component-editorial.md#blog-detail-contract)。 |
+| 隐私、交易条款、配送与退换货等政策正文 | [政策正文组件](component-editorial.md#policy-content)，入口可通过[共享页脚](component-navigation.md#footer-links)绑定商店菜单或手动配置。 |
+| 普通、单页或多步结账、弃单恢复、代客结账、支付结果页 | [结账流程](component-payment.md#checkout-flow)、[支付结果页](component-payment.md#payment-result)、[结账进阶](checkout-integration.md) |
+| 离开结账、关闭店铺、弹窗或打开 App | [离开请求、插件和 App 链接](component-payment.md#storefront-interactions)、[支付成功和失败](component-payment.md#payment-result) |
+| 邮箱登录注册、个人中心、订单列表和详情、物流 | [账户与订单](component-account.md) |
+| 邮件订阅、带订阅的页脚 | [订阅组件](component-subscription.md)。页脚组合加读[页脚导航](component-navigation.md#footer-links)。 |
+| 可编辑字段、链接和媒体控件、动态选择器、吸顶和实时预览 | [编辑器与运行约束](component-editor.md) |
+| 价格、币种、翻译、优惠、地区地址、邮包险、单商品配置 | [公共能力](component-shared.md)、[优惠活动](discount-activities-guide.md)、[地区字典](address-regions-guide.md)、[邮包险](checkout-integration.md#checkout-insurance-slot)、[单商品配置](product-component-config-guide.md)，按功能选读 |
+| 自定义或多业务组合 | 按实际承担的功能选读，缺少公开契约时向项目方确认。 |
+
+常见接入问题可直接查看[购物车 APPLY 与赠品链接](component-cart.md#cart-discount-apply)及[CSP 与加载骨架](component-basics.md#csp-safe-markup)。
+
+## 常用 JSON 示例
+
+- [静态图文区块](examples/v2-open-feature-grid.json)展示可编辑内容、完整 JSON 结构和三档 `loadingBox`。
+- [菜单页脚](examples/v2-open-menu-footer.json)展示店铺菜单读取、子级链接和页脚定位。
+- [数字参数](examples/v2-open-number-field.json)展示数值控件的声明、单位与预览更新。
+- [结账表单](examples/v2-open-checkout-sdk.json)展示适配层接入和结账扩展槽位。
+- [支付结果页](examples/v2-open-payment-result-page.json)展示 `sdk.paymentResult.read`、状态渲染、稳定插槽和隔离预览。
+
+按当前需求套用示例片段，最后核对相应业务契约及验收项。
+
+## 实现与验收
+
+1. **文件与运行**。把 HTML、CSS、JS 写入同一 JSON。两个 SDK 声明均填 `2.26.0`，按实际布局填写三档 `loadingBox`。业务只走宿主 SDK 公开方法。站内链接走 SDK 导航，商品和专辑使用 `routeName`，文章和博客使用 `slug`。
+2. **等待与交互**。首屏关键异步使用顶层 `await`。未就绪或已失效的内容区域使用空白、无字骨架或图形占位。耗时操作立即提供等待反馈，实际拦截重复提交和依赖未决数据的操作。切换输入、销毁及迟到响应按[等待态规则](component-basics.md#content-and-pending-states)处理。
+3. **校验最终文件**。把命令中的 `component.json` 换成最终 UTF-8 文件名。核对 HTTP 200、`valid: true` 和与本地文件一致的 `sha256`。记录 `warnings` 中的版本差异，警告不阻断这项检查。文件任何字节变化后重新校验。见[命令及错误处理](component-basics.md#admin2-syntax-check)。
+
+   ```sh
+   curl --silent --show-error --write-out '\nHTTP %{http_code}\n' -H 'Content-Type: application/json' --data-binary '@component.json' https://admin2.shopcc.top/llm/component-syntax-check
+   ```
+
+4. **逐项回报验收**。对同一最终文件分别填写「通过」「失败」或「未执行」，附实测证据、失败项或阻塞原因。
+
+   | 验收项 | 记为通过的条件 |
+   | --- | --- |
+   | Admin2 Schema 校验 | HTTP 200、`valid: true`，返回 `sha256` 与最终文件一致 |
+   | 模拟宿主与业务验收 | 真实 DOM 中执行初始化，并通过适用的业务、等待态、参数变更和销毁检查 |
+   | 真实工作台导入与预览 | 在目标工作台导入同一文件，核对编辑参数和 iframe 内的适用交互 |
+
+   前两项有一项失败或未执行时，交付状态为「候选」。没有目标工作台访问权限时，第三项填「未执行」。发布和真实交易分别按实测结果记录。见[完整验收与回报规则](component-basics.md#delivery-validation)。

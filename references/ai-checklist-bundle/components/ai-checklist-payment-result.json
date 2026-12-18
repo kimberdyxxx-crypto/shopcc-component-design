@@ -1,0 +1,98 @@
+{
+  "format": "shopcc-v2-component",
+  "formatVersion": 1,
+  "componentKey": "ai-checklist-payment-result",
+  "componentName": "AI-基础支付结果",
+  "sdkMajor": 2,
+  "minimumSdkVersion": "2.26.0",
+  "description": "支付结果主体：sdk.paymentResult.read 查单与轮询，槽 payment-result-status-after。",
+  "thumbnail": "",
+  "htmlCode": "<section class=\"ai-pr\">\n  <h1 class=\"ai-pr__title\" data-title>Payment</h1>\n  <div class=\"ai-pr__status\" data-status role=\"status\" aria-live=\"polite\"></div>\n  <p class=\"ai-pr__msg\" data-msg></p>\n  <div class=\"ai-pr__amount\" data-amount hidden></div>\n  <div data-plugin-slot=\"payment-result-status-after\"></div>\n  <div class=\"ai-pr__actions\">\n    <button type=\"button\" data-refresh hidden>Refresh status</button>\n    <a data-retry hidden href=\"/checkout\">Return to checkout</a>\n    <a data-orders hidden href=\"/account/orders\">View orders</a>\n    <a data-home href=\"/\">Continue shopping</a>\n  </div>\n</section>",
+  "cssCode": "\n.ai-pr{padding:24px 16px;font-family:system-ui,sans-serif;color:#0f172a;max-width:640px;margin:0 auto;text-align:center}\n.ai-pr__title{margin:0 0 8px;font-size:28px}\n.ai-pr__status{min-height:1.4em;font-size:16px;color:#334155;margin:8px 0}\n.ai-pr__msg{font-size:13px;color:#64748b;margin:0 0 12px}\n.ai-pr__amount{font-size:20px;margin:8px 0 16px}\n.ai-pr__actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}\n.ai-pr__actions a,.ai-pr__actions button{padding:10px 14px;border-radius:8px;border:0;cursor:pointer;font:inherit;text-decoration:none}\n.ai-pr__actions [data-home],.ai-pr__actions [data-orders]{background:#0f172a;color:#fff}\n.ai-pr__actions [data-refresh],.ai-pr__actions [data-retry]{background:#e2e8f0;color:#0f172a}\n.ai-pr__actions button:disabled{opacity:.5;cursor:not-allowed}\n.ai-pr .skel{height:72px;border-radius:10px;background:linear-gradient(90deg,#eee,#f7f7f7,#eee);background-size:200% 100%;margin:12px auto;max-width:280px}\n",
+  "jsCode": "// --- ai-checklist shared kit ---\nconst __kit = (() => {\n  /** 仅允许 http(s) 外链，站内路由交给 SDK。 */\n  function externalUrl(value) {\n    const text = String(value || '').trim();\n    if (!text) return '';\n    try {\n      const url = new URL(text, location.href);\n      return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : '';\n    } catch {\n      return '';\n    }\n  }\n\n  /** 判断是否像站内路径（以 / 开头且非 //）。 */\n  function isStorePath(value) {\n    const text = String(value || '').trim();\n    return text.startsWith('/') && !text.startsWith('//');\n  }\n\n  /**\n   * 绑定链接：站内走 sdk.navigation.bindLink；外链写 href。\n   * @returns {() => void} 解绑函数（外链无操作）\n   */\n  function bindAnyLink(sdk, anchor, href, signal) {\n    if (!anchor) return () => {};\n    const text = String(href || '').trim();\n    anchor.removeAttribute('href');\n    if (!text) {\n      anchor.setAttribute('aria-disabled', 'true');\n      return () => {};\n    }\n    anchor.removeAttribute('aria-disabled');\n    if (isStorePath(text) && sdk?.navigation?.bindLink) {\n      sdk.navigation.bindLink(anchor, text, {}, {}, signal);\n      return () => {};\n    }\n    const abs = externalUrl(text);\n    if (abs) {\n      anchor.setAttribute('href', abs);\n      anchor.setAttribute('target', '_blank');\n      anchor.setAttribute('rel', 'noopener noreferrer');\n    }\n    return () => {};\n  }\n\n  /** 受管图展示 URL 追加 width 档。 */\n  function withImageWidth(url, width) {\n    const text = String(url || '').trim();\n    if (!text || !width) return text;\n    try {\n      const u = new URL(text, location.href);\n      if (!/\\/media\\//i.test(u.pathname) && !/shopcc|cdn/i.test(u.hostname)) return text;\n      u.searchParams.set('width', String(width));\n      return u.pathname.startsWith('http') ? u.href : u.pathname + u.search + u.hash;\n    } catch {\n      const join = text.includes('?') ? '&' : '?';\n      return text.includes('width=') ? text.replace(/width=\\d+/, 'width=' + width) : text + join + 'width=' + width;\n    }\n  }\n\n  /** 空插件槽：无布局占位。 */\n  function pluginSlot(name) {\n    const el = document.createElement('div');\n    el.setAttribute('data-plugin-slot', name);\n    el.setAttribute('aria-hidden', 'true');\n    return el;\n  }\n\n  /** 无字骨架块。 */\n  function skeleton(className) {\n    const el = document.createElement('div');\n    el.className = className || 'ai-kit-skel';\n    el.setAttribute('aria-hidden', 'true');\n    return el;\n  }\n\n  function setText(el, value) {\n    if (el) el.textContent = value == null ? '' : String(value);\n  }\n\n  /** 清理子节点但保留具名槽。 */\n  function clearKeepSlots(parent) {\n    if (!parent) return;\n    [...parent.childNodes].forEach((node) => {\n      if (node.nodeType === 1 && node.hasAttribute?.('data-plugin-slot')) return;\n      node.remove();\n    });\n  }\n\n  /** 商品主图 URL。 */\n  function productImage(product) {\n    const images = product?.images;\n    if (Array.isArray(images) && images.length) {\n      const first = images[0];\n      return typeof first === 'string' ? first : first?.url || first?.src || '';\n    }\n    return product?.image || product?.coverImage || '';\n  }\n\n  /** 用当前币种格式化主币分价；失败则回退数字。 */\n  async function moneyText(sdk, cents, signal) {\n    const base = Number(cents);\n    if (!Number.isFinite(base)) return '';\n    try {\n      const currency = await sdk.currency.getCurrent();\n      const converted = sdk.currency.convertMinorUnits(base, currency);\n      return sdk.currency.formatMoney(converted, currency);\n    } catch {\n      return (base / 100).toFixed(2);\n    }\n  }\n\n  /** 监听币种变化并返回取消函数。 */\n  function onCurrency(sdk, fn) {\n    if (!sdk?.events?.on) return () => {};\n    const off = sdk.events.on('currency:changed', fn);\n    return typeof off === 'function' ? off : () => {};\n  }\n\n  /**\n   * 按 attr 选择映射匹配 SKU。\n   * selected: { [groupIndex]: valueIndex }\n   */\n  function findSku(product, selected) {\n    const skus = Array.isArray(product?.skus) ? product.skus : [];\n    if (!skus.length) return null;\n    const hit = skus.find((sku) => {\n      const specs = sku.specs || {};\n      return Object.keys(selected || {}).every((g) => String(specs[g]) === String(selected[g]));\n    });\n    return hit || skus[0] || null;\n  }\n\n  /**\n   * 轻量富文本净化：去掉脚本/事件与危险 URL；无 DOMParser 时降级为纯文本。\n   * 返回 DocumentFragment，由调用方 append。\n   */\n  function safeHtmlFragment(html) {\n    const raw = String(html || '');\n    const frag = document.createDocumentFragment();\n    if (!raw) return frag;\n    if (typeof DOMParser === 'undefined') {\n      frag.append(document.createTextNode(raw.replace(/<[^>]+>/g, '')));\n      return frag;\n    }\n    const doc = new DOMParser().parseFromString('<div>' + raw + '</div>', 'text/html');\n    const wrap = doc.body.firstElementChild || doc.body;\n    const banned = /^(script|iframe|object|embed|link|meta|base)$/i;\n    const walk = (node, target) => {\n      [...node.childNodes].forEach((child) => {\n        if (child.nodeType === 3) {\n          target.append(document.createTextNode(child.textContent || ''));\n          return;\n        }\n        if (child.nodeType !== 1) return;\n        const tag = child.tagName;\n        if (banned.test(tag)) return;\n        const el = document.createElement(tag.toLowerCase());\n        [...child.attributes].forEach((attr) => {\n          const name = attr.name.toLowerCase();\n          const value = attr.value || '';\n          if (name.startsWith('on')) return;\n          if ((name === 'href' || name === 'src') && /^\\s*javascript:/i.test(value)) return;\n          try { el.setAttribute(attr.name, value); } catch { /* 忽略非法属性名 */ }\n        });\n        walk(child, el);\n        target.append(el);\n      });\n    };\n    walk(wrap, frag);\n    return frag;\n  }\n\n  /** 把净化后的正文放入容器，并尝试把站内 a[href] 交给 SDK。 */\n  function renderSafeHtml(sdk, container, html, signal) {\n    if (!container) return;\n    container.replaceChildren();\n    container.append(safeHtmlFragment(html));\n    container.querySelectorAll('a[href]').forEach((a) => {\n      const href = a.getAttribute('href') || '';\n      if (isStorePath(href)) {\n        a.removeAttribute('href');\n        bindAnyLink(sdk, a, href, signal);\n      }\n    });\n  }\n\n  return {\n    externalUrl,\n    isStorePath,\n    bindAnyLink,\n    withImageWidth,\n    pluginSlot,\n    skeleton,\n    setText,\n    clearKeepSlots,\n    productImage,\n    moneyText,\n    onCurrency,\n    findSku,\n    safeHtmlFragment,\n    renderSafeHtml,\n  };\n})();\nconst {\n  externalUrl,\n  isStorePath,\n  bindAnyLink,\n  withImageWidth,\n  pluginSlot,\n  skeleton,\n  setText,\n  clearKeepSlots,\n  productImage,\n  moneyText,\n  onCurrency,\n  findSku,\n  safeHtmlFragment,\n  renderSafeHtml,\n} = __kit;\nconst root=context.root, sdk=context.sdk, signal=context.signal;\nconst cfg=()=>context.params||{};\nconst SUCCESS=new Set(['paid','shipped','delivered','completed']);\nconst FAIL=new Set(['payment_failed']);\nconst END=new Set(['paid','shipped','delivered','completed','payment_failed','expired','cancelled','canceled','refunded','voided','abandoned']);\n\nlet pollTimer=0;\nlet startedAt=Date.now();\nlet locked=false;\nlet lastStatus='';\nlet visible=document.visibilityState!=='hidden';\n\nfunction intervalMs(){\n  const n=Number(cfg().pollIntervalSec);\n  return Math.min(30, Math.max(1, Number.isFinite(n)?n:3))*1000;\n}\nfunction limitMs(){\n  const n=Number(cfg().pollLimitSec);\n  return Math.min(300, Math.max(10, Number.isFinite(n)?n:120))*1000;\n}\n\nfunction setStatus(text){ setText(root.querySelector('[data-status]'), text||''); }\nfunction setMsg(text){ setText(root.querySelector('[data-msg]'), text||''); }\n\nfunction money(amount, currency){\n  if(amount==null || !currency) return '';\n  try{ return sdk.currency.formatMoney(Number(amount), currency); }\n  catch{ return String(amount); }\n}\n\nfunction stopPoll(){\n  clearTimeout(pollTimer);\n  pollTimer=0;\n}\n\nfunction schedulePoll(){\n  stopPoll();\n  if(!visible) return;\n  if(Date.now()-startedAt >= limitMs()){\n    setMsg('Still confirming. Use refresh or check later.');\n    root.querySelector('[data-refresh]').hidden=false;\n    return;\n  }\n  pollTimer=setTimeout(()=>query(false), intervalMs());\n}\n\nfunction paint(result){\n  const status=String(result?.status||'').toLowerCase();\n  lastStatus=status;\n  const title=root.querySelector('[data-title]');\n  const amountEl=root.querySelector('[data-amount]');\n  const refresh=root.querySelector('[data-refresh]');\n  const retry=root.querySelector('[data-retry]');\n  const orders=root.querySelector('[data-orders]');\n\n  let heading='Payment';\n  let body='';\n  let showRefresh=false;\n  let showRetry=false;\n  let showOrders=false;\n\n  if(SUCCESS.has(status)){\n    heading=cfg().successTitle || 'Payment successful';\n    body=result?.msg || ('Order '+ (result?.orderNo||'') +' is confirmed.');\n    showOrders=true;\n  }else if(FAIL.has(status)){\n    heading=cfg().failTitle || 'Payment failed';\n    body=result?.msg || 'The payment attempt failed.';\n    showRetry=!!result?.checkoutRetryable;\n    showRefresh=true;\n  }else if(status==='expired'){\n    heading='Payment expired';\n    body=result?.msg || 'This payment session expired.';\n  }else if(status==='cancelled' || status==='canceled'){\n    heading='Order cancelled';\n    body=result?.msg || 'This order was cancelled.';\n  }else if(status==='refunded'){\n    heading='Refunded';\n    body=result?.msg || 'This order was refunded.';\n  }else if(status==='voided'){\n    heading='Voided';\n    body=result?.msg || 'This order was voided.';\n  }else if(status==='abandoned'){\n    heading='Abandoned';\n    body=result?.msg || 'This checkout was abandoned.';\n  }else if(status==='draft' || status==='lead'){\n    heading='Not paid yet';\n    body=result?.msg || 'Payment has not been submitted.';\n    showRetry=!!result?.checkoutRetryable;\n    showRefresh=true;\n  }else if(status==='pending' || status){\n    heading=cfg().pendingTitle || 'Confirming payment';\n    body=result?.msg || 'We are confirming your payment.';\n    showRefresh=true;\n  }else{\n    heading='Unable to load result';\n    body=result?.msg || 'Payment result is unavailable.';\n    showRefresh=true;\n  }\n\n  if(title) title.textContent=heading;\n  setStatus(status ? status.replace(/_/g,' ') : 'unknown');\n  setMsg(body);\n\n  const amountText=money(result?.payAmount, result?.currency);\n  if(amountEl){\n    amountEl.hidden=!amountText;\n    amountEl.textContent=amountText ? amountText + (result?.orderNo ? ' · '+result.orderNo : '') : '';\n  }\n  if(refresh) refresh.hidden=!showRefresh;\n  if(retry){\n    retry.hidden=!showRetry;\n    bindAnyLink(sdk, retry, '/checkout', signal);\n  }\n  if(orders){\n    orders.hidden=!showOrders;\n    bindAnyLink(sdk, orders, cfg().ordersPath || '/account/orders', signal);\n  }\n  bindAnyLink(sdk, root.querySelector('[data-home]'), '/', signal);\n\n  if(SUCCESS.has(status) || FAIL.has(status) || (END.has(status) && status!=='pending')) stopPoll();\n  else if(status==='pending' || (!END.has(status) && status)) schedulePoll();\n}\n\nasync function query(manual){\n  if(locked) return;\n  locked=true;\n  if(manual) setMsg('');\n  // 首查无字：仅在金额区前放骨架，不拆除插槽\n  if(!lastStatus && !root.querySelector('.skel')){\n    root.querySelector('[data-amount]')?.before(skeleton('skel'));\n  }\n  try{\n    if(sdk.runtime?.preview){\n      const demo={\n        orderNo:'PREVIEW-ORDER',\n        status: cfg().previewStatus || 'paid',\n        currency: { code:'USD', symbol:'$' },\n        payAmount: 2599,\n        msg: 'Preview sample result',\n        checkoutRetryable: true,\n      };\n      root.querySelector('.skel')?.remove();\n      paint(demo);\n      return;\n    }\n    await sdk.paymentResult.read((result)=>{\n      root.querySelector('.skel')?.remove();\n      paint(result||{});\n    }, {signal});\n  }catch(err){\n    root.querySelector('.skel')?.remove();\n    paint({ status:'', msg: err?.message || 'Query failed.' });\n    root.querySelector('[data-refresh]').hidden=false;\n  }finally{\n    locked=false;\n  }\n}\n\nroot.querySelector('[data-refresh]')?.addEventListener('click', ()=>query(true), {signal});\ndocument.addEventListener('visibilitychange', ()=>{\n  visible=document.visibilityState!=='hidden';\n  if(visible && lastStatus==='pending') query(false);\n  if(!visible) stopPoll();\n}, {signal});\n\ncontext.onCleanup(()=>stopPoll());\nstartedAt=Date.now();\nawait query(false);\nif(typeof context.onParamsChange==='function'){\n  context.onParamsChange(()=>{ /* 轮询参数下次生效 */ });\n}\n// variant 标记便于抽检区分，不改变契约\nvoid \"basic\";\n",
+  "defaultParams": {
+    "successTitle": "Payment successful",
+    "failTitle": "Payment failed",
+    "pendingTitle": "Confirming payment",
+    "pollIntervalSec": 3,
+    "pollLimitSec": 120,
+    "ordersPath": "/account/orders",
+    "previewStatus": "paid"
+  },
+  "paramsSchema": {
+    "type": "object",
+    "x-editor": {
+      "category": "页面组件",
+      "sdkVersion": "2.26.0",
+      "functions": [
+        "payment-result"
+      ],
+      "loadingBox": {
+        "desktop": {
+          "width": "100%",
+          "height": 420
+        },
+        "tablet": {
+          "width": "100%",
+          "height": 460
+        },
+        "mobile": {
+          "width": "100%",
+          "height": 520
+        }
+      },
+      "pageType": "支付结果页",
+      "propertyOrder": [
+        "successTitle",
+        "failTitle",
+        "pendingTitle",
+        "pollIntervalSec",
+        "pollLimitSec",
+        "ordersPath",
+        "previewStatus"
+      ]
+    },
+    "properties": {
+      "successTitle": {
+        "type": "string",
+        "title": "成功标题",
+        "default": "Payment successful"
+      },
+      "failTitle": {
+        "type": "string",
+        "title": "失败标题",
+        "default": "Payment failed"
+      },
+      "pendingTitle": {
+        "type": "string",
+        "title": "待确认标题",
+        "default": "Confirming payment"
+      },
+      "pollIntervalSec": {
+        "type": "number",
+        "title": "轮询间隔(秒)",
+        "default": 3
+      },
+      "pollLimitSec": {
+        "type": "number",
+        "title": "轮询时限(秒)",
+        "default": 120
+      },
+      "ordersPath": {
+        "type": "string",
+        "title": "订单列表路径",
+        "default": "/account/orders"
+      },
+      "previewStatus": {
+        "type": "string",
+        "title": "预览演示状态",
+        "enum": [
+          "paid",
+          "payment_failed",
+          "pending"
+        ],
+        "default": "paid"
+      }
+    }
+  }
+}

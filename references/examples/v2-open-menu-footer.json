@@ -1,0 +1,70 @@
+{
+  "format": "shopcc-v2-component",
+  "formatVersion": 1,
+  "componentKey": "v2-open-menu-footer",
+  "componentName": "系统菜单页脚接入示例",
+  "sdkMajor": 2,
+  "minimumSdkVersion": "2.26.0",
+  "libraryType": 1,
+  "description": "沿用页脚（默认）r2 的菜单导航契约：getMenuNavigations 选择器、菜单读取、栏目分组、链接解析和空态。示例不复制订阅能力，也不代表任何第三方视觉已完整还原。",
+  "thumbnail": "",
+  "htmlCode": "<footer class=\"menu-footer\" data-storefront-footer>\n  <div class=\"menu-footer__brand\"><h2 data-title>品牌介绍</h2><p data-about>保留品牌设计，栏目内容由目标商店的菜单导航提供。</p></div>\n  <nav class=\"menu-footer__columns\" data-menu-columns aria-label=\"页脚导航\"></nav>\n  <p class=\"menu-footer__status\" data-menu-status role=\"status\">请选择本店菜单以显示导航栏目。</p>\n</footer>",
+  "cssCode": "[data-component-key=\"v2-open-menu-footer\"] .menu-footer{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,3fr);gap:32px;padding:40px 24px;background:#faf8f4;color:#292524;font-family:system-ui,sans-serif}\n[data-component-key=\"v2-open-menu-footer\"] .menu-footer__brand h2{margin:0 0 12px;font-size:22px;line-height:1.4}\n[data-component-key=\"v2-open-menu-footer\"] .menu-footer__brand p{max-width:35ch;margin:0;color:#78716c;font-size:14px;line-height:1.8}\n[data-component-key=\"v2-open-menu-footer\"] .menu-footer__columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:24px;min-width:0}\n[data-component-key=\"v2-open-menu-footer\"] .menu-footer__column h3{margin:0 0 14px;font-size:14px;line-height:1.5}\n[data-component-key=\"v2-open-menu-footer\"] .menu-footer__list{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}\n[data-component-key=\"v2-open-menu-footer\"] .menu-footer__list a{font-size:14px;line-height:1.6;color:inherit;text-decoration:none;overflow-wrap:anywhere}\n[data-component-key=\"v2-open-menu-footer\"] .menu-footer__list a:hover{text-decoration:underline}\n[data-component-key=\"v2-open-menu-footer\"] .menu-footer__list a:focus-visible{outline:2px solid currentColor;outline-offset:3px}\n[data-component-key=\"v2-open-menu-footer\"] .menu-footer__status{grid-column:1/-1;margin:0;color:#78716c;font-size:13px;line-height:1.8}\n[data-component-key=\"v2-open-menu-footer\"] [hidden]{display:none!important}\n@media(max-width:600px){[data-component-key=\"v2-open-menu-footer\"] .menu-footer{grid-template-columns:1fr;gap:24px;padding:28px 20px}[data-component-key=\"v2-open-menu-footer\"] .menu-footer__columns{grid-template-columns:repeat(2,minmax(0,1fr))}}",
+  "jsCode": "const { root, sdk, signal } = context;\nconst params = context.params || {};\nconst arr = value => Array.isArray(value) ? value : [];\nconst routeTables = new Map();\nconst columns = root.querySelector('[data-menu-columns]');\nconst status = root.querySelector('[data-menu-status]');\nroot.querySelector('[data-title]').textContent = String(params.title || '');\nroot.querySelector('[data-about]').textContent = String(params.about || '');\nfunction safeHref(value){\r\n const href=String(value||'').trim();\r\n if(!href||href.startsWith('//')||/[\\u0000-\\u0020\\\\]/.test(href))return '';\r\n return /^(?:\\/(?!\\/)|https?:\\/\\/|mailto:|tel:|#)/i.test(href)?href:'';\r\n}\r\nasync function menuHref(value){\r\n if(typeof value==='string')return safeHref(value);\r\n if(!value)return '';\r\n if(value.resolvedLink)return safeHref(String(value.resolvedLink).replace(/^\\/product\\//,'/products/').replace(/^\\/collection\\//,'/collections/'));\r\n const type=String(value.linkType||value.link||(value.href?'custom':'none'));\r\n const simple={'2':'/','3':'/collections/all','4':'/collections','13':'/account','17':'/account','14':'/account/login'};\r\n if(simple[type])return simple[type];\r\n if(['none','0','9'].includes(type))return '';\r\n if(type==='11')return safeHref(value.typeValue||value.href);\r\n if(type==='25'||type==='page')return safeHref(value.pagePath||value.typeValue||value.id);\r\n const kind=['6','product'].includes(type)?'product':['5','collection'].includes(type)?'collection':['10','article'].includes(type)?'article':['20','blog'].includes(type)?'blog':'';\r\n if(kind){\r\n  const id=String(value[kind+'Id']||value.id||''),prefix=kind==='product'?'/products/':kind==='collection'?'/collections/':'/'+kind+'/';\r\n  let name=value.routeName||value[kind+'RouteName']||value.slug||value[kind+'Slug']||(!/^\\d+$/.test(id)?id:'');\r\n  if(!name&&id){\r\n   const operation=kind==='collection'?'CollectionController.list':kind[0].toUpperCase()+kind.slice(1)+'Controller.titles';\r\n   if(!routeTables.has(operation))routeTables.set(operation,sdk.api.call(operation,{}, {signal}).catch(error=>{routeTables.delete(operation);throw error;}));\r\n   const result=await routeTables.get(operation),row=arr(result?.records||result).find(row=>String(row.id)===id);\r\n   name=row?.routeName||row?.slug;\r\n  }\r\n  return name?prefix+encodeURIComponent(name):'';\r\n }\r\n return safeHref(value.href||value.path||value.link);\r\n}\r\nfunction bind(anchor,href,linkSignal){\r\n const safe=safeHref(href);if(!safe)return;\r\n const url=new URL(safe,location.origin);\r\n if(url.origin===location.origin)sdk.navigation.bindLink(anchor,safe,undefined,undefined,linkSignal);\r\n else{\r\n  anchor.setAttribute('href',safe);\r\n  if(/^https?:/i.test(safe)){anchor.target='_blank';anchor.rel='noopener noreferrer';}\r\n }\r\n}\r\nfunction flatten(items,depth=0){return depth>8?[]:arr(items).flatMap(item=>[item,...flatten(item.children,depth+1)]);}\r\n\n// 未绑定菜单时不请求假 ID，也不把来源店铺的导航复制成正式数据。\nconst id = String(params.menuNavigationId || '').trim();\nif (!id) {\n  status.textContent = '请选择本店菜单以显示导航栏目。';\n  return;\n}\nstatus.textContent = '正在读取菜单…';\ntry {\n  const result = await sdk.api.call('MenuNavigationController.get', { query: { id } }, { signal });\n  if (signal.aborted) return;\n  // 顶层分组变成栏目；有 children 时按 r2 规则展平为该栏链接。\n  const groups = arr(result?.menu).map(item => ({ title: item.name || item.label || '', links: arr(item.children).length ? flatten(item.children) : [item] }));\n  const fragment = document.createDocumentFragment();\n  for (const group of groups) {\n    const col = document.createElement('section'); col.className = 'menu-footer__column';\n    const heading = document.createElement('h3'); heading.textContent = String(group.title);\n    const list = document.createElement('ul'); list.className = 'menu-footer__list';\n    for (const item of group.links) {\n      const li = document.createElement('li'); const link = document.createElement('a');\n      link.textContent = String(item.name || item.label || '');\n      try {\n        const href = await menuHref(item);\n        if (signal.aborted) return;\n        bind(link, href, signal);\n        if (!href) link.title = '此菜单项未配置可访问链接';\n      } catch { link.title = '菜单链接暂不可用'; }\n      li.append(link); list.append(li);\n    }\n    col.append(heading, list); fragment.append(col);\n  }\n  if (signal.aborted) return;\n  columns.replaceChildren(fragment);\n  status.textContent = groups.length ? '' : '该菜单暂无内容。';\n  status.hidden = groups.length > 0;\n} catch (error) {\n  if (!signal.aborted) status.textContent = '菜单暂时无法读取；请在目标商店工作台检查绑定与接口能力。';\n}\n// 菜单读取为异步操作；未注册伪同步热更新，参数变化由宿主完整预览应用。\n",
+  "defaultParams": {
+    "title": "品牌介绍",
+    "about": "保留品牌设计，栏目内容由目标商店的菜单导航提供。",
+    "menuNavigationId": ""
+  },
+  "paramsSchema": {
+    "type": "object",
+    "x-editor": {
+      "category": "页脚",
+      "sdkVersion": "2.26.0",
+      "propertyOrder": [
+        "title",
+        "about",
+        "menuNavigationId"
+      ],
+      "loadingBox": {
+        "desktop": {
+          "width": "100%",
+          "height": 360
+        },
+        "tablet": {
+          "width": "100%",
+          "height": 420
+        },
+        "mobile": {
+          "width": "100%",
+          "height": 720
+        }
+      }
+    },
+    "properties": {
+      "title": {
+        "type": "string",
+        "title": "品牌标题",
+        "default": "品牌介绍"
+      },
+      "about": {
+        "type": "string",
+        "title": "品牌介绍",
+        "default": "保留品牌设计，栏目内容由目标商店的菜单导航提供。",
+        "x-editor": {
+          "control": "textarea"
+        }
+      },
+      "menuNavigationId": {
+        "type": "string",
+        "title": "商店菜单",
+        "description": "在菜单导航管理中维护栏目与链接，此处选择本店菜单。",
+        "default": "",
+        "x-editor": {
+          "control": "select",
+          "options": "getMenuNavigations"
+        }
+      }
+    }
+  }
+}

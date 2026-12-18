@@ -1,0 +1,137 @@
+---
+name: shopcc-component-design
+description: "生成、修改、转换和审查 ShopCC V2 原生组件导入 JSON（format=shopcc-v2-component）。当用户要求制作或改造 ShopCC V2 商城的模块 / 组件 / 区块 / 页头页脚 / 商品卡片 / 购物车 / 结账 / 支付结果 / 账户 / 文章博客等组件，或需要产出可导入后台组件库的 .json 文件时使用。基于 2026-12-15 官方资料包：SDK 2.26.0、component.schema.json、逐页逐组件验收表、62 个可导入对照组件与 14 个示例。"
+---
+
+# ShopCC V2 组件设计规范（AI Skill）
+
+交付物是能上传到 ShopCC V2 后台组件库的原生组件 JSON：**一个文件 = 一个组件**，UTF-8，顶层直接是对象（不带 Markdown 围栏、注释、尾逗号、SQL、Vue/React 源码）。
+
+资料包版本：**2026-12-15**（external-ai-component-kit 第 5 版含同日二次修订）｜SDK **2.26.0**。所有细节以 `references/` 原文为准，本文件只做入口、索引与硬约束摘要。
+
+## 0. 开工顺序
+
+1. 先读 `references/llms.txt`（官方入口页：按「要做什么」给分册链接 + 硬缺口禁止八条）。
+2. 按 §4 的分册表读对应契约，不要凭记忆写 SDK 方法或字段；SDK 签名以 `references/sdk/2.26.0/shopcc-sdk-v2.d.ts` 为准。
+3. 交付前按 §5 自检，并把最终文件跑一遍 Admin2 syntax-check。
+
+## 1. 硬约束（不可破）
+
+- **单一 SDK**：`minimumSdkVersion` 与 `paramsSchema.x-editor.sdkVersion` 都填 `2.26.0`（Schema enum 仅此一项）。业务只走 `context.sdk`，禁止 `fetch` / XHR / axios / 硬编码接口地址。同页所有组件共享一份 SDK 实例。
+- **根字段**：必填 11 个 —— `format`=`shopcc-v2-component`、`formatVersion`=1、`componentKey`、`componentName`、`sdkMajor`=2、`minimumSdkVersion`、`htmlCode`、`cssCode`、`jsCode`、`defaultParams`、`paramsSchema`；可选仅 `description`（≤1000）、`thumbnail`（≤2048）、`libraryType`（0 默认 / 1 扩展）。不写数据库 ID、revision、发布/上架状态、排序、权限、shopId。
+- **命名**：`componentKey` 小写字母开头，`^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$`，≤96 字符；新制 `componentName` 以 `AI-` 开头；不得占用系统 Key（`classic-*` / `v2-default-*` / `payment-result` 等）。
+- **体积**：单文件 ≤ 1 MiB；输入总大小 ≤ 2 MiB；单字段 ≤ 500000 字符；JSON 深度 ≤ 16、节点 ≤ 10000。
+- **x-editor 必填**：`category`、`sdkVersion`、`loadingBox` 三档（`desktop` / `tablet` / `mobile`，每档 `{width, height}`，按组件真实首屏占位高度填，不是随手写 400；桌面 ≥1024、平板 768–1023、手机 <768，媒体查询写 `width < 768px` / `width < 1024px`）。
+- **分类与页面类型**：分类只认 `paramsSchema` 根级 `x-editor.category`（不是文件顶层、字段级 x-editor 或 componentName）。
+  - 普通组件 11 项：`公告栏` / `页头` / `页脚` / `主图` / `多媒体` / `专辑` / `商品` / `邮件订阅` / `店铺信任` / `文本` / `自定义`；不写 `pageType`。
+  - 页面组件：`category:"页面组件"` ＋必填 `pageType`（`专辑列表页` / `全部商品页` / `专辑详情页` / `商品详情页` / `登入/注册页` / `个人中心页` / `订单详情页` / `文章页面` / `博客页面` / `支付结果页` / `404页面` / `其他页面`）。
+  - 旧编号 `01-navigation`…`09-utility`、`uncategorized`、旧 `客户评价` 已 deprecated，新交付不用；`全部组件`、`全部类型` 只是筛选入口，不能当值。
+- **functions**：`paramsSchema.x-editor.functions` 按实际承担的能力声明（27 项，见 `component.schema.json`）；页面类型为「其他页面」时必须声明主体功能（`cart`、`checkout`、`not-found`、`maintenance` 等）。
+- **图片 width**：ShopCC 受管公开位图 URL 的展示位必须补 `?width=档位`（缩略图 64/96/128/192、商品卡 256–960、详情主图 640–1600、主图轮播桌面 960–2560）；按容器有效宽度 × DPR 选不小于目标的最小档；已有查询串用 `&`，已有 `width` 则替换；外部源、签名地址、`blob:`、`data:`、SVG 保留原址。见 `component-basics.md#image-width-contract`。
+- **代码**：`htmlCode` 只放组件正文片段（不含 doctype/html/head/body），用户文字用 `textContent` 写入；`cssCode` 选择器限定在组件作用域（`[data-component-key="<componentKey>"]` 或导入器补根的 `__ROOT__` 写法），不写 `body/html/*` 全局规则、不用固定 DOM ID；`jsCode` 是**函数体**，宿主注入 `context`（`root` / `params` / `sdk` / `signal` / `onCleanup`），不写 import / export / script 标签 / Vue·React 生命周期 / `ShopCC.register`；只从 `context.root` 查询 DOM；事件用 `{signal}`，定时器、观察器、`sdk.events.on` 返回值交给 `onCleanup`；异步回来先查 `context.signal.aborted` 和请求序号；多实例不共享可变全局状态；不调 `sdk.dispose()`。
+- **首屏等待**：首屏关键数据在 `jsCode` 顶层 `await`（或 await 首次加载函数 / 异步 IIFE），不得 `void load()` 或脱离等待链；空数据、错误态也算初始化完成。
+- **站内链接**：一律走 `sdk.navigation.navigate` / `bindLink` / `buildLink`；商品和专辑用 `routeName`，文章和博客用 `slug`，禁止用数字 ID 拼访客链接；不要把旧域名固化进组件或默认值。
+- **金额**：整数分（最小货币单位）+ 币种；主币整数分才 `convertMinorUnits`，snapshot / 订单金额只 `formatMoney`、不再换算；历史订单保留 `order.currency`。
+- **生命周期**：用 `context.signal` 取消请求；计时器、订阅、弹层、媒体在 `context.onCleanup` 或 signal 中释放。
+
+## 2. 硬缺口禁止（官方点名，新制与改造一律不许复现）
+
+1. **禁止空事件桩**：订了 `cart:open` / `cart:changed` / `auth:changed` / `auth:expired` / `currency:changed` 就必须真业务（开抽屉、刷角标、清会话、改价），不许空函数或只打日志。
+2. **页头组合要闭环**：有购物车角标就订 `cart:changed` 并读 `cart.get` / `snapshot`；声明抽屉或响应加购开抽屉时，`cart:open` 必须打开真抽屉；有账户入口就订 `auth:changed` + `auth:expired`；有币种控件就订 `currency:changed`。
+3. **SKU 按索引映射**：用 `attr[].values` 下标匹配 `skus[].specs` 索引（兼容组名/组索引），禁止用规格显示名拼 SKU、禁止假定组合都存在；无效组合、售罄、超库存都禁用购买。
+4. **结账不许省进阶契约**：必留 `checkout-summary-after`、`checkout-payment-after`；返回购物车/继续购物走 `sdk.navigation.requestExit`；启用邮包险要 `data-checkout-insurance` + `mountInsurance`；要地区联想接 `states` / `cities`；承担活动联动用 `createActivitySource`。
+5. **商品询问带附件**：启用访客询问且支持附件时，`sdk.guestMessage.submit` 与 `sdk.guestMessage.image` 都要实现，覆盖文件限制、失败与防重复。
+6. **购物车抽屉可关可恢复焦点**：手动与 `cart:open` 都能开，`cart:changed` 刷新，Escape/遮罩可关，关闭后焦点回原位；槽用 `cart-drawer-items-after`、`cart-drawer-summary-after`。
+7. **插槽与 functions 一致**：验收表要求的槽必须落在稳定 DOM 位置，刷新/切步/切 SKU 时保留节点；`functions` 只声明真正实现的能力。
+8. **`valid: true` ≠ 契约完成**：Admin2 / `validate_component` 只证明 Schema，必须另做模拟宿主与业务交互，三项验收（Schema / 模拟宿主 / 真实工作台）分别记录通过、失败或未执行。
+
+## 3. 关键契约速记
+
+- **菜单**：`menuNavigationId`（`type:"string"`，`title` 固定「商店菜单」，`x-editor.control:"select"`，`x-editor.options:"getMenuNavigations"`，默认空串）→ `await sdk.navigationData.get({id}, {signal})` 返回 `{id, name, menu}`，从 `result.menu` 取条目，按 `children` 递归，链接优先 `resolvedLink`；未选、为空或失败时保留独立入口并给配置提示；切换菜单时旧结果不能覆盖当前选择。页头主元素 `<header data-storefront-header>`，页脚主元素 `<footer data-storefront-footer>`。
+- **加购 / 购物车**：`await sdk.cart.add(skuId, quantity)`；成功后需要时 `sdk.cart.open()`；订阅 `cart:open` / `cart:changed`（`sdk.events.on` + `onCleanup`）；`sdk.cart.snapshot({signal})` 返回 `{items, currency, subtotalCents}`。
+- **价格 / 币种**：`sdk.currency.list` / `getCurrent` / `setSelected` / `convertMinorUnits` / `formatMoney`；依赖币种的组件响应 `currency:changed`。
+- **地址 / 国家地区**：`sdk.country.list({signal})`（显示 `name`、提交 `code`），州省城市用 `sdk.country.states({country, query, limit}, {signal})` / `sdk.country.cities({country, stateId, query, limit}, {signal})`；必须保留手填，国家变化清空旧州/城市、州变化清空旧城市 ID，防抖并隔离迟到响应。
+- **商品与专辑**：`sdk.product.detail({routeName}, {signal})`、`sdk.product.page({keyword, page, size}, {signal})`、`sdk.collection.list` / `detail({routeName, page, size}, {signal})`（分页在 `products.records`）。
+- **真实评价**：公开列表用 `sdk.review.summary` / `page` / `allPage`；`sdk.review.v2.summary` / `v2.page` 多出 `source`、`verified`、`auditStatus`、`skuName` 与商家回复，`rating` 是 1–5 的分组上界（5 表示 4.5–5 星，支持半星）。只有服务端校验过的购买评价才能显示「已购买 / Verified」标识。订单内评价：默认订单详情用 `sdk.review.mountOrder(context, order)`；自有布局用 `sdk.review.v2.order({orderId}, {signal})` 取资格与稳定 `itemKey`，再 `sdk.review.v2.submit({orderId, itemKey, rating, content?, uploadIds?}, {signal})`；图片 `sdk.review.uploadPhoto(file, orderId, {signal})` 最多 5 张；账户页待评价数 `sdk.review.v2.orders({orderIds}, {signal})`。`orderItemIndexes` 是原订单商品数组的零起始下标，据此绑定行，不得用数字商品 ID / 大编号 SKU 反推。提交后为待审核，不得直接插进公开列表。
+- **结账**：单页/多步结账按 `checkout-integration.md`，把 `checkout/shopcc-checkout.js` **全文放在 `jsCode` 最前面**，再 `window.ShopCCCheckout.create(context)` 取对象；没有 `context.sdk.checkout.createSession`，不要编造。返回购物车 / 继续购物 / 离开结账走 `sdk.navigation.requestExit`。`sdk.checkout.paymentTarget(result)` 解析支付动作（`iframe` / `redirect` / `result`）；拉单模式用 `sdk.checkout.assisted.enabled()` / `get()` / `deliveryOptions()` / `quote(shippingMethodId, insured)` / `submit(paymentId, selection)`。
+- **支付结果页**：新制/改造用 `sdk.paymentResult.read(renderResult, {signal: context.signal})`（SDK 从 `/payment-result/{orderNo}` 自取单号并校验归属）；存量未改造组件才用 `sdk.order.paymentResult({orderNo}, {signal})`。插槽 `payment-result-status-after` 必留在状态说明后、操作组前；局部钩子 `sdk.paymentResult.onPaymentSuccess` / `onPaymentFailure(handler, {consumerId, signal})`，`consumerId` 用组件 Key + 行为名。
+- **账户 / 订单**：`sdk.auth.sendCode({email}, {signal})`、`verifyCode({email, code}, {signal})`、`me({signal})`、`logout()`；`sdk.order.list({page, size}, {signal})`、`detail({id}, {signal})`、`shipment({orderId}, {signal})`。
+- **文章 / 博客**：`sdk.article.detail({slug}, {signal})`、`sdk.blog.detail({slug}, {signal})`，列表用各自 `page({page, size}, {signal})`。正文用 `renderSafeHtml`。
+- **邮件订阅**：`await sdk.newsletter.subscribe({email}, {signal})` 返回 `{status}`，区分 `subscribed` / `already_subscribed`。
+- **优惠活动**：`sdk.discount.apply({currency, items, discountCodes}, {signal})` 做购物车/抽屉优惠码试算；活动查询用 `discount.activity` / `productActivities` / `pageActivities` / `checkoutActivities`（见 `discount-activities-guide.md`）。
+- **访客偏好**：`sdk.preferences.get('theme')` / `set` / `onChange`（键小写字母开头，≤64 字符；值 ≤1024 字符，只存非敏感展示偏好）。
+- **吸顶（宿主协议）**：只在 `paramsSchema` 根级 `x-editor.sticky = {enabledField, offsetField}` 绑定根级布尔与 `0–1000` 整数偏移字段；由宿主设置 position/top/z-index，组件不写 position/sticky 或滚动监听。参考 `examples/v2-open-host-sticky-bar.json`。
+- **数字控件**：`number` / `integer` 原生声明，配 `minimum` / `maximum` / `multipleOf`；字段级 `x-editor` 可加 `unit`（≤16 字，纯展示）与 `inputWidth`（`narrow` / `half` / `full`）；带 enum 的数字字段仍是 select。
+- **色板**：颜色与渐变起止色用 `type:"string"` + 字段级 `x-editor.control:"color"`，宿主提供统一色板，作者不自建取色器。
+- **控件与动态来源**：可用 control —— `text`、`textarea`、`string`、`code`、`number` / `integer`、`range`、`boolean`、`select`（+`enum` / `choices`，多选 `multiple:true`）、`color`、`gradient`、`time`、`richtext`、`image`（多图用 `array` + `multiple:true`）、`link`、`product-picker`、`spacing`、`tag-chips`、`tags`、`array`、`object`、`image-select`、`image-multiselect`。`x-editor.options` 动态来源白名单：`getProducts`、`getCollections`、`getCollectionRoutes`、`getArticles`、`getBlogs`、`getMenuNavigations`、`getEmailTemplates`、`pages`、`media`、`getDiscountActivities`；ID 一律字符串。禁止 `$ref` / `oneOf` / `anyOf` / `allOf`；枚举默认值在 `defaultParams`、字段 `default`、数组 `items.default` 三处保持一致；编辑器最多递归 8 层。
+- **插件插槽**：在价格后、规格后、主要操作区后等语义位置放 `data-plugin-slot="槽名"` 空容器；只预留、不搬运现有插件；空槽不得有占位、边距或最小高度；同名槽每页只取第一个。
+- **翻译**：组件不逐个调翻译接口；异步渲染的文案必须落到可观察的普通 DOM，供全局翻译接走。
+- **商品专属配置**：`paramsSchema` 根级 `x-product-config`（`configKey` / `schemaVersion` / `fields`），`defaultParams` 设 `productConfigMode:"uniform"`；JS 用 `context.sdk.product.componentConfig.resolve({routeName, configKey, schemaVersion, mode, defaults: context.params}, {signal})` 读 `result.values`；自建编辑界面用 `get` / `save` / `remove`（`save` 整份替换 values，先合并 `get` 的原始 values 并用最新 `version`）。
+- **预览与健壮性**：先画静态骨架再请求数据；无数据 / 失败 / 不支持都不能白屏；但不得因为预览统一禁用加购或塞「Preview only」提示。普通参数变化用 `context.onParamsChange` 原位更新并返回 `true`。禁止无限重试、未处理 rejection、`eval/new Function`、内联 onclick。
+- **能力不足**：缺少对应控件 / SDK / 授权时，明确说明缺什么、目前支持什么、需要项目方补充什么，给替代方案，不静默降级；缺接口资料就说「缺少接口契约，暂时无法确认」。
+
+## 4. 分册索引（按任务选读）
+
+| 场景 | 必读 |
+|---|---|
+| 任何组件 | `references/component-basics.md`、`references/component.schema.json`、`references/component-implementation-checklist.md` |
+| 查逐页 / 逐组件验收表 | `references/storefront-acceptance.md`（`#page-checklist` 9 必做 + 8 选做 + 8 扩展入口；`#component-checklist` 五项约束） |
+| 想看别人怎么接 | `references/ai-checklist-bundle/README.md` 与 `components/ai-checklist-*.json`（62 个，只作结构参照，禁止复现其硬缺口） |
+| 参数、控件、试稿 | `references/component-editor.md`、`references/trial-preview-guide.md` |
+| 页头、页脚、导航、搜索入口 | `references/component-navigation.md`、`examples/v2-open-menu-footer.json` |
+| 购物车、加购、迷你购物车、页头抽屉、赠品 | `references/component-cart.md`、`component-navigation.md#header-contract` |
+| 商品卡片 / 列表 / 搜索 / 专辑、商品详情、真实评价 | `references/component-catalog.md`、`references/product-component-config-guide.md` |
+| 结账、支付结果 | `references/component-payment.md`、`references/checkout-integration.md`、`references/checkout/shopcc-checkout.js`、`examples/v2-open-checkout-sdk.json`、`examples/v2-open-payment-result-page.json` |
+| 登录注册、个人中心、订单、物流 | `references/component-account.md` |
+| 文章、博客、政策正文 | `references/component-editorial.md` |
+| 公告、主图、图文、媒体、轮播、FAQ、404、维护 | `references/component-display.md` |
+| 邮件订阅、带订阅的页脚 | `references/component-subscription.md` |
+| 价格、币种、翻译、插件插槽 | `references/component-shared.md` |
+| 优惠活动 | `references/discount-activities-guide.md` |
+| 地址、国家地区、州省城市 | `references/address-regions-guide.md`、`examples/v2-open-country-fields.json`、`examples/v2-open-region-fields.json` |
+| 吸顶 / 数字尺寸参数 | `references/component-editor.md`、`examples/v2-open-host-sticky-bar.json`、`examples/v2-open-number-field.json` |
+| 把已有设计 / 源码 / 截图转成组件 | `references/export-conversion-guide.md` |
+| 查 SDK 方法与接口契约 | `references/sdk-quick-reference.md`、`references/sdk/2.26.0/shopcc-sdk-v2.d.ts`、`references/storefront-v2-sdk-api-reference.md`、`references/api-controllers.ts` |
+| 不确定从哪开始 | `references/llms.txt` |
+
+其他要点：`references/ai-guide.md` 是完整长指南（含 4.5 分类、5.x 业务章节），与分册冲突时以分册和 Schema 为准；`references/sdk-version-history.md` 看 SDK 演进与同版替换记录；`references/component.schema.json` 是机器格式校验（根字段 `additionalProperties:false`，`minimumSdkVersion` 仅 `2.26.0`）。
+
+## 5. 交付前自检
+
+1. JSON 可解析；只用标准根字段；代码转义正确。
+2. Key 与 CSS 作用域一致；无全局样式、外链脚本、`eval/new Function`、内联 onclick。
+3. 每个参数都有 `type` / `title` / `default` 且与 `defaultParams` 一致；每项参数真实生效；空数组 / 未配置不报错。
+4. 每个 control 在白名单内、值形状正确；动态来源没有把 `getCollections` 的 ID 当 `routeName`。
+5. `jsCode` 是函数体；资源可清理；有加载 / 空态 / 错误 / 取消态；首屏顶层 `await`。
+6. `minimumSdkVersion` 与 `x-editor.sdkVersion` 都是 `2.26.0`；没有编造的 SDK 方法或接口字段。
+7. `x-editor.loadingBox` 三档齐全、`width` / `height` 合法且与真实首屏高度相符。
+8. `x-editor.category` 用中文分类；页面组件必须带 `pageType`，普通组件不带；不写旧编号或 `全部组件` / `全部类型`。
+9. 页面组件（尤其「其他页面」）已按实际能力声明 `x-editor.functions`，与实现和插槽一致。
+10. 图片展示位都带 `width` 档位；外链 / 签名 / `blob:` / `data:` / SVG 未被误加参数。
+11. 涉及评价：「已购买」只认 `verified`；订单内评价走 `mountOrder` 或 `review.v2.order` + 稳定 `itemKey`；提交后不直接插进公开列表。
+12. 上线必接项按 `references/storefront-acceptance.md` 自查；回报时三项验收（Admin2 Schema / 模拟宿主与业务 / 真实工作台）分别写「通过 / 失败 / 未执行」。
+
+**Admin2 syntax-check**（把 `component.json` 换成最终文件名；文件任何字节变化后重跑，并核对 HTTP 200、`valid: true` 与 `sha256` 与本地一致）：
+
+```sh
+curl --silent --show-error --write-out '\nHTTP %{http_code}\n' \
+  -H 'Content-Type: application/json' \
+  --data-binary '@component.json' \
+  https://admin2.shopcc.top/llm/component-syntax-check
+```
+
+## 6. 文件清单
+
+- `references/llms.txt` — 官方入口页
+- `references/component-*.md` — 按功能拆分的分册（basics / shared / navigation / cart / catalog / payment / account / editorial / display / subscription / editor）
+- `references/storefront-acceptance.md` — 逐页逐组件验收表
+- `references/component-implementation-checklist.md` — 制作约束摘要与已知硬缺口
+- `references/component.schema.json` — JSON Schema
+- `references/sdk/` — SDK 各版本 `.d.ts`，当前只用 `2.26.0/`
+- `references/sdk/releases.json`、`sdk-version-history.md`、`sdk-quick-reference.md`
+- `references/storefront-v2-sdk-api-reference.md`、`api-controllers.ts`、`shopcc-sdk-v2.ts` — operation 级接口契约
+- `references/checkout-integration.md`、`checkout/shopcc-checkout.js|.d.ts` — 结账适配层（1.0.0）
+- `references/address-regions-guide.md`、`discount-activities-guide.md`、`product-component-config-guide.md`、`export-conversion-guide.md`、`trial-preview-guide.md`
+- `references/examples/` — 14 个可导入示例（已带 `loadingBox` 与 2.26.0 声明）
+- `references/ai-checklist-bundle/` — 62 个可导入对照组件与 `_shared` 构建脚本
+- `references/ai-guide.md` — 完整长指南

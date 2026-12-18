@@ -1,0 +1,118 @@
+{
+  "format": "shopcc-v2-component",
+  "formatVersion": 1,
+  "componentKey": "v2-open-color-card",
+  "componentName": "颜色选择器完整示例",
+  "sdkMajor": 2,
+  "minimumSdkVersion": "2.26.0",
+  "description": "文档示例：五个颜色字段均使用现有颜色选择器，展示参数到局部 CSS 变量的应用。无业务接口或外部素材依赖。",
+  "htmlCode": "<section class=\"color-card\" data-shopcc-live-params>\n  <h2 data-color-title>颜色选择器示例</h2>\n  <p class=\"color-card__description\" data-color-description>点击右侧色板选择颜色，也可以输入十六进制色值。</p>\n  <button class=\"color-card__button\" type=\"button\" data-color-button>查看配色</button>\n  <p class=\"color-card__status\" data-color-status role=\"status\" aria-live=\"polite\"></p>\n</section>",
+  "cssCode": "[data-component-key=\"v2-open-color-card\"] .color-card { --cc-background:#f5f8f7; --cc-text:#203831; --cc-border:#d2e2dc; --cc-button:#087f67; --cc-button-text:#ffffff; box-sizing:border-box; width:100%; max-width:680px; margin:0 auto; padding:32px; border:1px solid var(--cc-border); border-radius:16px; background:var(--cc-background); color:var(--cc-text); font-family:system-ui,sans-serif; }\n[data-component-key=\"v2-open-color-card\"] .color-card h2 { margin:0 0 12px; font-size:28px; line-height:1.3; color:var(--cc-text); }\n[data-component-key=\"v2-open-color-card\"] .color-card__description { margin:0 0 24px; line-height:1.7; color:var(--cc-text); }\n[data-component-key=\"v2-open-color-card\"] .color-card__button { padding:12px 20px; border:1px solid var(--cc-border); border-radius:8px; background:var(--cc-button); color:var(--cc-button-text); font:inherit; cursor:pointer; }\n[data-component-key=\"v2-open-color-card\"] .color-card__button:focus-visible { outline:2px solid var(--cc-text); outline-offset:3px; }\n[data-component-key=\"v2-open-color-card\"] .color-card__status { min-height:1.5em; margin:16px 0 0; line-height:1.5; overflow-wrap:anywhere; }\n@media(max-width:640px) { [data-component-key=\"v2-open-color-card\"] .color-card { padding:24px 20px; } [data-component-key=\"v2-open-color-card\"] .color-card h2 { font-size:24px; } }",
+  "jsCode": "const {root, signal} = context;\nconst section = root.querySelector('.color-card');\nif (!section) return;\nconst initial = {\"title\": \"颜色选择器示例\", \"description\": \"点击右侧色板选择颜色，也可以输入十六进制色值。\", \"buttonText\": \"查看配色\", \"backgroundColor\": \"#f5f8f7\", \"textColor\": \"#203831\", \"borderColor\": \"#d2e2dc\", \"buttonBackground\": \"#087f67\", \"buttonTextColor\": \"#ffffff\"};\nconst colorVariables = {\n  backgroundColor: '--cc-background', textColor: '--cc-text',\n  borderColor: '--cc-border', buttonBackground: '--cc-button',\n  buttonTextColor: '--cc-button-text'\n};\nlet currentColors = {};\n// 色板决定参数如何输入；组件仍须把参数写入自己的样式，不能只声明 Schema。\nfunction safeColor(value, fallback) {\n  const text = typeof value === 'string' ? value.trim() : '';\n  return /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(text) ? text : fallback;\n}\nfunction render(params = {}) {\n  root.querySelector('[data-color-title]').textContent = String(params.title ?? initial.title);\n  root.querySelector('[data-color-description]').textContent = String(params.description ?? initial.description);\n  root.querySelector('[data-color-button]').textContent = String(params.buttonText ?? initial.buttonText);\n  for (const [field, variable] of Object.entries(colorVariables)) {\n    const color = safeColor(params[field], initial[field]);\n    currentColors[field] = color;\n    section.style.setProperty(variable, color);\n  }\n  // 清掉上一配色状态文字；用户点击时读取更新后的颜色，不保留首次闭包旧值。\n  root.querySelector('[data-color-status]').textContent = '';\n  return true;\n}\nrender(context.params);\nroot.querySelector('[data-color-button]').addEventListener('click', () => {\n  root.querySelector('[data-color-status]').textContent = '当前按钮背景颜色：' + currentColors.buttonBackground;\n}, {signal});\n// 只在宿主提供局部更新能力时注册；普通页面首次渲染不依赖它。\nif (typeof context.onParamsChange === 'function') context.onParamsChange(render);",
+  "defaultParams": {
+    "title": "颜色选择器示例",
+    "description": "点击右侧色板选择颜色，也可以输入十六进制色值。",
+    "buttonText": "查看配色",
+    "backgroundColor": "#f5f8f7",
+    "textColor": "#203831",
+    "borderColor": "#d2e2dc",
+    "buttonBackground": "#087f67",
+    "buttonTextColor": "#ffffff"
+  },
+  "paramsSchema": {
+    "type": "object",
+    "x-editor": {
+      "category": "文本",
+      "sdkVersion": "2.26.0",
+      "propertyOrder": [
+        "title",
+        "description",
+        "buttonText",
+        "backgroundColor",
+        "textColor",
+        "borderColor",
+        "buttonBackground",
+        "buttonTextColor"
+      ],
+      "loadingBox": {
+        "desktop": {
+          "width": "100%",
+          "height": 240
+        },
+        "tablet": {
+          "width": "100%",
+          "height": 240
+        },
+        "mobile": {
+          "width": "100%",
+          "height": 280
+        }
+      }
+    },
+    "properties": {
+      "title": {
+        "type": "string",
+        "title": "标题",
+        "default": "颜色选择器示例"
+      },
+      "description": {
+        "type": "string",
+        "title": "说明",
+        "default": "点击右侧色板选择颜色，也可以输入十六进制色值。",
+        "x-editor": {
+          "control": "textarea"
+        }
+      },
+      "buttonText": {
+        "type": "string",
+        "title": "按钮文字",
+        "default": "查看配色"
+      },
+      "backgroundColor": {
+        "type": "string",
+        "title": "卡片背景颜色",
+        "default": "#f5f8f7",
+        "description": "点击色板选择；支持 #RGB / #RRGGBB，清空或无效时使用本组件默认颜色。",
+        "x-editor": {
+          "control": "color"
+        }
+      },
+      "textColor": {
+        "type": "string",
+        "title": "正文颜色",
+        "default": "#203831",
+        "description": "点击色板选择；支持 #RGB / #RRGGBB，清空或无效时使用本组件默认颜色。",
+        "x-editor": {
+          "control": "color"
+        }
+      },
+      "borderColor": {
+        "type": "string",
+        "title": "边框颜色",
+        "default": "#d2e2dc",
+        "description": "点击色板选择；支持 #RGB / #RRGGBB，清空或无效时使用本组件默认颜色。",
+        "x-editor": {
+          "control": "color"
+        }
+      },
+      "buttonBackground": {
+        "type": "string",
+        "title": "按钮背景颜色",
+        "default": "#087f67",
+        "description": "点击色板选择；支持 #RGB / #RRGGBB，清空或无效时使用本组件默认颜色。",
+        "x-editor": {
+          "control": "color"
+        }
+      },
+      "buttonTextColor": {
+        "type": "string",
+        "title": "按钮文字颜色",
+        "default": "#ffffff",
+        "description": "点击色板选择；支持 #RGB / #RRGGBB，清空或无效时使用本组件默认颜色。",
+        "x-editor": {
+          "control": "color"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "format": "shopcc-v2-component",
+  "formatVersion": 1,
+  "componentKey": "v2-open-host-sticky-bar",
+  "componentName": "宿主吸顶开关示例",
+  "sdkMajor": 2,
+  "minimumSdkVersion": "2.26.0",
+  "htmlCode": "<aside data-shopcc-live-params class=\"sticky-bar\"><span data-sticky-title></span></aside>",
+  "cssCode": "[data-component-key=\"v2-open-host-sticky-bar\"]{display:block;background:#fff;color:#172033}[data-component-key=\"v2-open-host-sticky-bar\"] .sticky-bar{padding:16px 24px;border-bottom:1px solid #e5e7eb;font:14px/1.5 system-ui}",
+  "jsCode": "const title=context.root.querySelector('[data-sticky-title]');\nfunction render(params){title.textContent=String(params?.title??'Sticky announcement');}\nrender(context.params);\nif(typeof context.onParamsChange==='function')context.onParamsChange(render);\n// 吸顶交由宿主执行，作者不再设置position/top或添加滚动监听。\n",
+  "defaultParams": {
+    "title": "Sticky announcement",
+    "stickyEnabled": true,
+    "stickyOffset": 0
+  },
+  "paramsSchema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "title": "公告文字",
+        "default": "Sticky announcement"
+      },
+      "stickyEnabled": {
+        "type": "boolean",
+        "title": "开启吸顶",
+        "default": true
+      },
+      "stickyOffset": {
+        "type": "integer",
+        "title": "顶部偏移（px）",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 1000
+      }
+    },
+    "x-editor": {
+      "category": "公告栏",
+      "propertyOrder": [
+        "title",
+        "stickyEnabled",
+        "stickyOffset"
+      ],
+      "sticky": {
+        "enabledField": "stickyEnabled",
+        "offsetField": "stickyOffset"
+      },
+      "sdkVersion": "2.26.0",
+      "loadingBox": {
+        "desktop": {
+          "width": "100%",
+          "height": 56
+        },
+        "tablet": {
+          "width": "100%",
+          "height": 56
+        },
+        "mobile": {
+          "width": "100%",
+          "height": 72
+        }
+      }
+    }
+  }
+}

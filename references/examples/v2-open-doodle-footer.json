@@ -1,0 +1,111 @@
+{
+  "format": "shopcc-v2-component",
+  "formatVersion": 1,
+  "componentKey": "v2-open-doodle-footer",
+  "componentName": "手绘装饰页脚示例",
+  "sdkMajor": 2,
+  "minimumSdkVersion": "2.26.0",
+  "description": "保真转换说明配套示例：手绘曲线、星形和Instagram图标为内联SVG，主题和装饰开关可编辑。示例不代表已还原任何第三方原图。",
+  "libraryType": 1,
+  "thumbnail": "",
+  "htmlCode": "<footer class=\"doodle-footer\" data-shopcc-live-params>\n  <div class=\"doodle-footer__decoration\" data-doodle aria-hidden=\"true\">\n    <svg viewBox=\"0 0 150 75\" xmlns=\"http://www.w3.org/2000/svg\">\n      <path d=\"M8 54 C29 28 55 25 91 40 C106 46 119 44 137 34\" />\n      <path d=\"M108 8 L113 21 L127 23 L116 31 L118 45 L107 36 L94 42 L98 28 L88 18 L102 18 Z\" />\n      <path d=\"M15 20 L22 13 M31 14 L31 5 M41 21 L49 18\" />\n    </svg>\n  </div>\n  <h2 class=\"doodle-footer__title\" data-title>认真制作，也留一点童趣</h2>\n  <p class=\"doodle-footer__about\" data-about>手绘线条、品牌介绍和社交入口都保留在组件中。</p>\n  <a class=\"doodle-footer__social\" data-social href=\"https://www.instagram.com/\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Instagram\">\n    <svg viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"5\" /><circle cx=\"12\" cy=\"12\" r=\"4\" /><circle cx=\"17.5\" cy=\"6.5\" r=\"1\" fill=\"currentColor\" stroke=\"none\" /></svg>\n    <span>Instagram</span>\n  </a>\n</footer>",
+  "cssCode": "[data-component-key=\"v2-open-doodle-footer\"] .doodle-footer{--doodle-bg:#fff2da;--doodle-ink:#30221f;--doodle-accent:#c75a35;--doodle-padding:40px;position:relative;box-sizing:border-box;overflow:hidden;padding:var(--doodle-padding);border-radius:18px;background:var(--doodle-bg);color:var(--doodle-ink);font-family:system-ui,sans-serif}\n[data-component-key=\"v2-open-doodle-footer\"] [hidden]{display:none!important}\n[data-component-key=\"v2-open-doodle-footer\"] .doodle-footer__title{position:relative;max-width:calc(100% - 130px);margin:0 0 16px;font-size:28px;line-height:1.35;letter-spacing:-.02em}\n[data-component-key=\"v2-open-doodle-footer\"] .doodle-footer__about{position:relative;max-width:55ch;margin:0 0 24px;font-size:15px;line-height:1.8}\n[data-component-key=\"v2-open-doodle-footer\"] .doodle-footer__decoration{position:absolute;top:14px;right:18px;width:140px;height:75px;pointer-events:none;color:var(--doodle-accent)}\n[data-component-key=\"v2-open-doodle-footer\"] .doodle-footer__decoration svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}\n[data-component-key=\"v2-open-doodle-footer\"] .doodle-footer__social{display:inline-flex;align-items:center;gap:9px;color:var(--doodle-ink);font-size:14px;font-weight:600;text-decoration:none}\n[data-component-key=\"v2-open-doodle-footer\"] .doodle-footer__social svg{display:block;flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8}\n[data-component-key=\"v2-open-doodle-footer\"] .doodle-footer__social:hover{color:var(--doodle-accent)}\n[data-component-key=\"v2-open-doodle-footer\"] .doodle-footer__social:focus-visible{outline:2px solid currentColor;outline-offset:5px;border-radius:4px}\n@media (max-width:560px){[data-component-key=\"v2-open-doodle-footer\"] .doodle-footer{padding-top:80px}[data-component-key=\"v2-open-doodle-footer\"] .doodle-footer__title{max-width:100%;font-size:24px}[data-component-key=\"v2-open-doodle-footer\"] .doodle-footer__decoration{width:115px;height:62px;top:8px;right:12px}}",
+  "jsCode": "const root = context.root;\nconst section = root.querySelector('.doodle-footer');\nconst title = root.querySelector('[data-title]');\nconst about = root.querySelector('[data-about]');\nconst doodle = root.querySelector('[data-doodle]');\nconst social = root.querySelector('[data-social]');\nif (!section || !title || !about || !doodle || !social) return;\n\nfunction render(params) {\n  // 文字和主题真正写入当前实例；只声明 Schema 不会自动应用到画面。\n  title.textContent = String(params.title ?? '');\n  about.textContent = String(params.about ?? '');\n  section.style.setProperty('--doodle-bg', String(params.background || '#fff2da'));\n  section.style.setProperty('--doodle-accent', String(params.accent || '#c75a35'));\n  const padding = Number(params.padding);\n  section.style.setProperty('--doodle-padding', `${Number.isFinite(padding) ? Math.max(16, Math.min(80, padding)) : 40}px`);\n  doodle.hidden = params.showDoodle === false;\n  // 社媒图标的 SVG 已在 HTML 中；这里只更新链接，不清空整块正文或装饰。\n  let url;\n  try { url = new URL(String(params.socialUrl || '')); } catch {}\n  const usable = !!url && ['http:', 'https:'].includes(url.protocol);\n  social.hidden = !usable;\n  if (usable) social.href = url.href;\n  else social.removeAttribute('href');\n  return true;\n}\nrender(context.params);\n// 局部参数刷新是可选能力，首次渲染不依赖它。\nif (typeof context.onParamsChange === 'function') context.onParamsChange(render);",
+  "defaultParams": {
+    "title": "认真制作，也留一点童趣",
+    "about": "手绘线条、品牌介绍和社交入口都保留在组件中。",
+    "showDoodle": true,
+    "background": "#fff2da",
+    "accent": "#c75a35",
+    "padding": 40,
+    "socialUrl": "https://www.instagram.com/"
+  },
+  "paramsSchema": {
+    "type": "object",
+    "x-editor": {
+      "category": "页脚",
+      "sdkVersion": "2.26.0",
+      "propertyOrder": [
+        "title",
+        "about",
+        "showDoodle",
+        "background",
+        "accent",
+        "padding",
+        "socialUrl"
+      ],
+      "loadingBox": {
+        "desktop": {
+          "width": "100%",
+          "height": 520
+        },
+        "tablet": {
+          "width": "100%",
+          "height": 600
+        },
+        "mobile": {
+          "width": "100%",
+          "height": 760
+        }
+      }
+    },
+    "properties": {
+      "title": {
+        "type": "string",
+        "title": "品牌标题",
+        "default": "认真制作，也留一点童趣",
+        "x-editor": {
+          "control": "text"
+        }
+      },
+      "about": {
+        "type": "string",
+        "title": "品牌介绍",
+        "default": "手绘线条、品牌介绍和社交入口都保留在组件中。",
+        "x-editor": {
+          "control": "textarea"
+        }
+      },
+      "showDoodle": {
+        "type": "boolean",
+        "title": "显示手绘装饰",
+        "default": true
+      },
+      "background": {
+        "type": "string",
+        "title": "背景颜色",
+        "default": "#fff2da",
+        "x-editor": {
+          "control": "color"
+        }
+      },
+      "accent": {
+        "type": "string",
+        "title": "装饰颜色",
+        "default": "#c75a35",
+        "x-editor": {
+          "control": "color"
+        }
+      },
+      "padding": {
+        "type": "integer",
+        "title": "内容间距（像素）",
+        "default": 40,
+        "minimum": 16,
+        "maximum": 80,
+        "x-editor": {
+          "control": "range",
+          "step": 1
+        }
+      },
+      "socialUrl": {
+        "type": "string",
+        "title": "Instagram链接",
+        "default": "https://www.instagram.com/",
+        "x-editor": {
+          "control": "link"
+        }
+      }
+    }
+  }
+}

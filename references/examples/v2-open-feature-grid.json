@@ -1,0 +1,250 @@
+{
+  "format": "shopcc-v2-component",
+  "formatVersion": 1,
+  "componentKey": "v2-open-feature-grid",
+  "componentName": "品牌特色卡片",
+  "sdkMajor": 2,
+  "minimumSdkVersion": "2.26.0",
+  "description": "原生组件与右侧表单示例：媒体、链接、颜色、间距、条件显示及可折叠数组，不请求真实业务数据。",
+  "thumbnail": "",
+  "htmlCode": "<section class=\"feature-grid\" data-shopcc-live-params><header><h2 data-title></h2><p data-description></p></header><div class=\"feature-grid__list\" data-cards></div><a class=\"feature-grid__button\" data-button hidden></a></section>",
+  "cssCode": "[data-component-key=\"v2-open-feature-grid\"] .feature-grid{box-sizing:border-box;padding:32px 24px;background:var(--feature-background,#f6f8fa);color:#172326;border-radius:12px} [data-component-key=\"v2-open-feature-grid\"] .feature-grid h2{margin:0 0 12px;font-size:28px} [data-component-key=\"v2-open-feature-grid\"] .feature-grid p{margin:0;line-height:1.7;color:#647278} [data-component-key=\"v2-open-feature-grid\"] .feature-grid__list{display:grid;grid-template-columns:repeat(var(--feature-columns,3),minmax(0,1fr));gap:20px;margin-top:24px} [data-component-key=\"v2-open-feature-grid\"] .feature-grid__card{overflow:hidden;border-radius:10px;background:#fff;padding:18px;min-width:0} [data-component-key=\"v2-open-feature-grid\"] .feature-grid__card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;margin-bottom:16px} [data-component-key=\"v2-open-feature-grid\"] .feature-grid__card h3{margin:0 0 8px;font-size:18px} [data-component-key=\"v2-open-feature-grid\"] .feature-grid__button{display:inline-block;margin-top:24px;padding:10px 18px;background:#087f67;border-radius:6px;color:#fff;text-decoration:none} [data-component-key=\"v2-open-feature-grid\"] .feature-grid__button[hidden]{display:none} @media(max-width:640px){[data-component-key=\"v2-open-feature-grid\"] .feature-grid__list{grid-template-columns:1fr}}",
+  "jsCode": "const root=context.root;\nconst section=root.querySelector('.feature-grid');\nif(!section)return;\n// 只接收站内路径或 HTTP(S)，不让配置成为脚本地址。\nfunction safeUrl(value){const text=String(value||'').trim();if(!text)return '';try{const url=new URL(text,location.href);return ['http:','https:'].includes(url.protocol)?url.href:'';}catch{return '';}}\nfunction render(params){\n  root.querySelector('[data-title]').textContent=String(params.title??'');\n  root.querySelector('[data-description]').textContent=String(params.description??'');\n  const background=String(params.background||'');\n  section.style.setProperty('--feature-background',/^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(background)?background:'#f6f8fa');\n  section.style.setProperty('--feature-columns',String(Math.max(1,Math.min(3,Number(params.columns)||3))));\n  const spacing=params.spacing||{};\n  section.style.padding=['top','right','bottom','left'].map(key=>Math.max(0,Math.min(120,Number(spacing[key])||0))+'px').join(' ');\n  const list=root.querySelector('[data-cards]');list.replaceChildren();\n  // 每次参数更新重建内容，不叠加事件或共享其他实例的 DOM。\n  for(const card of (Array.isArray(params.cards)?params.cards:[])){\n    const article=document.createElement('article');article.className='feature-grid__card';\n    const imageUrl=safeUrl(card.image);\n    if(imageUrl){const image=document.createElement('img');image.src=imageUrl;image.alt=String(card.title??'');image.loading='lazy';article.append(image);}\n    const title=document.createElement('h3');title.textContent=String(card.title??'');\n    const description=document.createElement('p');description.textContent=String(card.description??'');article.append(title,description);list.append(article);\n  }\n  const button=root.querySelector('[data-button]');const href=safeUrl(params.buttonLink);\n  button.hidden=!params.showButton||!href;button.textContent=String(params.buttonText??'');\n  if(href)button.setAttribute('href',href);else button.removeAttribute('href');\n  return true;\n}\nrender(context.params);\n// 只有预览宿主提供此扩展时才注册，真实页面首次初始化不依赖它。\nif(typeof context.onParamsChange==='function')context.onParamsChange(render);",
+  "defaultParams": {
+    "title": "发现我们的特色",
+    "description": "从设计、品质到服务，介绍你的品牌。",
+    "columns": 3,
+    "background": "#f6f8fa",
+    "spacing": {
+      "top": 32,
+      "right": 24,
+      "bottom": 32,
+      "left": 24
+    },
+    "showButton": true,
+    "buttonText": "查看全部商品",
+    "buttonLink": "/collections/all",
+    "cards": [
+      {
+        "title": "用心设计",
+        "description": "填写你的设计理念。",
+        "image": ""
+      },
+      {
+        "title": "品质细节",
+        "description": "介绍产品的工艺与材质。",
+        "image": ""
+      },
+      {
+        "title": "贴心服务",
+        "description": "展示让顾客放心的服务。",
+        "image": ""
+      }
+    ]
+  },
+  "paramsSchema": {
+    "type": "object",
+    "x-editor": {
+      "category": "多媒体",
+      "sdkVersion": "2.26.0",
+      "propertyOrder": [
+        "title",
+        "description",
+        "columns",
+        "background",
+        "spacing",
+        "showButton",
+        "buttonText",
+        "buttonLink",
+        "cards"
+      ],
+      "loadingBox": {
+        "desktop": {
+          "width": "100%",
+          "height": 400
+        },
+        "tablet": {
+          "width": "100%",
+          "height": 460
+        },
+        "mobile": {
+          "width": "100%",
+          "height": 900
+        }
+      }
+    },
+    "properties": {
+      "title": {
+        "type": "string",
+        "title": "标题",
+        "default": "发现我们的特色",
+        "maxLength": 80
+      },
+      "description": {
+        "type": "string",
+        "title": "介绍",
+        "default": "从设计、品质到服务，介绍你的品牌。",
+        "x-editor": {
+          "control": "textarea"
+        }
+      },
+      "columns": {
+        "type": "integer",
+        "title": "电脑端列数",
+        "default": 3,
+        "enum": [
+          1,
+          2,
+          3
+        ],
+        "x-editor": {
+          "control": "select",
+          "choices": [
+            {
+              "label": "一列",
+              "value": 1
+            },
+            {
+              "label": "两列",
+              "value": 2
+            },
+            {
+              "label": "三列",
+              "value": 3
+            }
+          ]
+        }
+      },
+      "background": {
+        "type": "string",
+        "title": "背景颜色",
+        "default": "#f6f8fa",
+        "x-editor": {
+          "control": "color"
+        }
+      },
+      "spacing": {
+        "type": "object",
+        "title": "内边距（px）",
+        "default": {
+          "top": 32,
+          "right": 24,
+          "bottom": 32,
+          "left": 24
+        },
+        "x-editor": {
+          "control": "spacing"
+        },
+        "properties": {
+          "top": {
+            "type": "integer",
+            "title": "上",
+            "default": 32,
+            "minimum": 0,
+            "maximum": 120
+          },
+          "right": {
+            "type": "integer",
+            "title": "右",
+            "default": 24,
+            "minimum": 0,
+            "maximum": 120
+          },
+          "bottom": {
+            "type": "integer",
+            "title": "下",
+            "default": 32,
+            "minimum": 0,
+            "maximum": 120
+          },
+          "left": {
+            "type": "integer",
+            "title": "左",
+            "default": 24,
+            "minimum": 0,
+            "maximum": 120
+          }
+        }
+      },
+      "showButton": {
+        "type": "boolean",
+        "title": "显示按钮",
+        "default": true
+      },
+      "buttonText": {
+        "type": "string",
+        "title": "按钮文字",
+        "default": "查看全部商品",
+        "x-editor": {
+          "showWhen": {
+            "field": "showButton",
+            "value": true
+          }
+        }
+      },
+      "buttonLink": {
+        "type": "string",
+        "title": "按钮链接",
+        "default": "/collections/all",
+        "x-editor": {
+          "control": "link",
+          "showWhen": {
+            "field": "showButton",
+            "value": true
+          }
+        }
+      },
+      "cards": {
+        "type": "array",
+        "title": "特色卡片",
+        "minItems": 1,
+        "maxItems": 6,
+        "x-editor": {
+          "control": "array",
+          "collapsible": true,
+          "defaultExpanded": false,
+          "itemTitleField": "title"
+        },
+        "items": {
+          "type": "object",
+          "default": {
+            "title": "新卡片",
+            "description": "填写特色介绍。",
+            "image": ""
+          },
+          "x-editor": {
+            "propertyOrder": [
+              "title",
+              "description",
+              "image"
+            ]
+          },
+          "properties": {
+            "title": {
+              "type": "string",
+              "title": "标题",
+              "default": "新卡片",
+              "maxLength": 60
+            },
+            "description": {
+              "type": "string",
+              "title": "说明",
+              "default": "填写特色介绍。",
+              "x-editor": {
+                "control": "textarea"
+              }
+            },
+            "image": {
+              "type": "string",
+              "title": "图片",
+              "default": "",
+              "x-editor": {
+                "control": "image"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

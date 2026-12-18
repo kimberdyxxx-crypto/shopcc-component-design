@@ -1,0 +1,191 @@
+{
+  "format": "shopcc-v2-component",
+  "formatVersion": 1,
+  "componentKey": "v2-open-social-links",
+  "componentName": "社交媒体链接",
+  "description": "复用ShopCC已有11种社媒图标，支持编辑名称/链接/图标及增减排序，不调用业务接口。",
+  "sdkMajor": 2,
+  "minimumSdkVersion": "2.26.0",
+  "htmlCode": "<nav class=\"social-links\" aria-label=\"Social media\"><ul data-social-links></ul></nav>",
+  "cssCode": "[data-component-key=\"v2-open-social-links\"] .social-links ul{display:flex;flex-wrap:wrap;gap:16px;margin:0;padding:20px;list-style:none}[data-component-key=\"v2-open-social-links\"] .social-links a{display:inline-flex;align-items:center;gap:8px;color:inherit;text-decoration:none;font:14px/1.5 system-ui}[data-component-key=\"v2-open-social-links\"] .social-links img{display:block;width:24px;height:24px;object-fit:contain;flex:none}[data-component-key=\"v2-open-social-links\"] .social-links a:hover{text-decoration:underline}[data-component-key=\"v2-open-social-links\"] .social-links a:focus-visible{outline:2px solid currentColor;outline-offset:4px}",
+  "jsCode": "const icons={\"facebook\":\"/storefront-v2/assets/classics/footer/social-icons/facebook-48.png\",\"facebook-messenger\":\"/storefront-v2/assets/classics/footer/social-icons/facebook-messenger-48.png\",\"instagram\":\"/storefront-v2/assets/classics/footer/social-icons/instagram-48.png\",\"linkedin\":\"/storefront-v2/assets/classics/footer/social-icons/linkedin-48.png\",\"linkedin-circled\":\"/storefront-v2/assets/classics/footer/social-icons/linkedin-circled-48.png\",\"reddit\":\"/storefront-v2/assets/classics/footer/social-icons/reddit-48.png\",\"share\":\"/storefront-v2/assets/classics/footer/social-icons/share-48.png\",\"tiktok\":\"/storefront-v2/assets/classics/footer/social-icons/tiktok-48.png\",\"whatsapp\":\"/storefront-v2/assets/classics/footer/social-icons/whatsapp-48.png\",\"x\":\"/storefront-v2/assets/classics/footer/social-icons/x-48.png\",\"youtube\":\"/storefront-v2/assets/classics/footer/social-icons/youtube-48.png\"};\nconst list=context.root.querySelector('[data-social-links]');\nif(!list)return;\nfunction render(params){\n list.replaceChildren();\n for(const item of (Array.isArray(params.socialLinks)?params.socialLinks:[])){\n  // 只使用已确认的平台图标和HTTP(S)链接，不拼接未知素材地址。\n  const image=icons[item.icon];if(!image)continue;\n  let url;try{url=new URL(String(item.href||'').trim());}catch{continue;}\n  if(!['http:','https:'].includes(url.protocol))continue;\n  const li=document.createElement('li'),a=document.createElement('a'),img=document.createElement('img'),label=document.createElement('span');\n  a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';\n  const title=String(item.label||item.icon);a.setAttribute('aria-label',title);\n  img.src=image;img.alt='';img.width=24;img.height=24;label.textContent=title;\n  a.append(img,label);li.append(a);list.append(li);\n }\n return true;\n}\nrender(context.params);\nif(typeof context.onParamsChange==='function')context.onParamsChange(render);",
+  "defaultParams": {
+    "socialLinks": [
+      {
+        "label": "Instagram",
+        "href": "https://www.instagram.com/",
+        "icon": "instagram"
+      },
+      {
+        "label": "Facebook",
+        "href": "https://www.facebook.com/",
+        "icon": "facebook"
+      },
+      {
+        "label": "YouTube",
+        "href": "https://www.youtube.com/",
+        "icon": "youtube"
+      }
+    ]
+  },
+  "paramsSchema": {
+    "type": "object",
+    "x-editor": {
+      "category": "店铺信任",
+      "sdkVersion": "2.26.0",
+      "propertyOrder": [
+        "socialLinks"
+      ],
+      "loadingBox": {
+        "desktop": {
+          "width": "100%",
+          "height": 64
+        },
+        "tablet": {
+          "width": "100%",
+          "height": 64
+        },
+        "mobile": {
+          "width": "100%",
+          "height": 112
+        }
+      }
+    },
+    "properties": {
+      "socialLinks": {
+        "type": "array",
+        "title": "社交媒体",
+        "default": [
+          {
+            "label": "Instagram",
+            "href": "https://www.instagram.com/",
+            "icon": "instagram"
+          },
+          {
+            "label": "Facebook",
+            "href": "https://www.facebook.com/",
+            "icon": "facebook"
+          },
+          {
+            "label": "YouTube",
+            "href": "https://www.youtube.com/",
+            "icon": "youtube"
+          }
+        ],
+        "maxItems": 12,
+        "x-editor": {
+          "collapsible": true,
+          "itemTitleField": "label"
+        },
+        "items": {
+          "type": "object",
+          "default": {
+            "label": "Instagram",
+            "href": "https://www.instagram.com/",
+            "icon": "instagram"
+          },
+          "x-editor": {
+            "propertyOrder": [
+              "label",
+              "href",
+              "icon"
+            ]
+          },
+          "properties": {
+            "label": {
+              "type": "string",
+              "title": "显示名称",
+              "default": "Instagram"
+            },
+            "href": {
+              "type": "string",
+              "title": "社交主页链接",
+              "default": "https://www.instagram.com/",
+              "x-editor": {
+                "control": "link"
+              }
+            },
+            "icon": {
+              "type": "string",
+              "title": "图标",
+              "default": "facebook",
+              "enum": [
+                "facebook",
+                "facebook-messenger",
+                "instagram",
+                "linkedin",
+                "linkedin-circled",
+                "reddit",
+                "share",
+                "tiktok",
+                "whatsapp",
+                "x",
+                "youtube"
+              ],
+              "x-editor": {
+                "control": "image-select",
+                "choices": [
+                  {
+                    "label": "Facebook",
+                    "value": "facebook",
+                    "image": "/storefront-v2/assets/classics/footer/social-icons/facebook-48.png"
+                  },
+                  {
+                    "label": "Messenger",
+                    "value": "facebook-messenger",
+                    "image": "/storefront-v2/assets/classics/footer/social-icons/facebook-messenger-48.png"
+                  },
+                  {
+                    "label": "Instagram",
+                    "value": "instagram",
+                    "image": "/storefront-v2/assets/classics/footer/social-icons/instagram-48.png"
+                  },
+                  {
+                    "label": "LinkedIn",
+                    "value": "linkedin",
+                    "image": "/storefront-v2/assets/classics/footer/social-icons/linkedin-48.png"
+                  },
+                  {
+                    "label": "LinkedIn 圆标",
+                    "value": "linkedin-circled",
+                    "image": "/storefront-v2/assets/classics/footer/social-icons/linkedin-circled-48.png"
+                  },
+                  {
+                    "label": "Reddit",
+                    "value": "reddit",
+                    "image": "/storefront-v2/assets/classics/footer/social-icons/reddit-48.png"
+                  },
+                  {
+                    "label": "分享",
+                    "value": "share",
+                    "image": "/storefront-v2/assets/classics/footer/social-icons/share-48.png"
+                  },
+                  {
+                    "label": "TikTok",
+                    "value": "tiktok",
+                    "image": "/storefront-v2/assets/classics/footer/social-icons/tiktok-48.png"
+                  },
+                  {
+                    "label": "WhatsApp",
+                    "value": "whatsapp",
+                    "image": "/storefront-v2/assets/classics/footer/social-icons/whatsapp-48.png"
+                  },
+                  {
+                    "label": "X",
+                    "value": "x",
+                    "image": "/storefront-v2/assets/classics/footer/social-icons/x-48.png"
+                  },
+                  {
+                    "label": "YouTube",
+                    "value": "youtube",
+                    "image": "/storefront-v2/assets/classics/footer/social-icons/youtube-48.png"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
