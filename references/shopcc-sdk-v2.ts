@@ -1406,6 +1406,8 @@ declare namespace ShopccV2 {
         id: string;
         name: string;
         routeName: string;
+        /** 商品副标题（商家在商品编辑中填写）；商品详情接口返回，未填写时为空字符串。 */
+        subtitle?: string;
         [key: string]: unknown;
     }
     /** 商品列表价格为店铺主币种最小单位；划线价只对应最低售价所取的同一规格。 */

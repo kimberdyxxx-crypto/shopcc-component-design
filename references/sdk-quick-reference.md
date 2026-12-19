@@ -48,7 +48,7 @@
 
 | 用途 | 调用与结果 |
 | --- | --- |
-| 商品详情 | `await sdk.product.detail({routeName}, {signal})` 返回商品详情。按实际规格、SKU 和库存决定购买能力。 |
+| 商品详情 | `await sdk.product.detail({routeName}, {signal})` 返回商品详情（含 `subtitle` 商品副标题）。按实际规格、SKU 和库存决定购买能力。 |
 | 商品搜索与分页 | `await sdk.product.page({keyword,page,size}, {signal})` 返回 `{records,total}`，空数组表示当前条件无记录。 |
 | 专辑列表与详情 | `await sdk.collection.list({}, {signal})` 读取专辑列表。详情用 `await sdk.collection.detail({routeName,page,size}, {signal})`，分页商品位于 `products.records`。 |
 | 真实评价 | 评分摘要用 `sdk.review.summary`，商品评价用 `sdk.review.page`，全店评价用 `sdk.review.allPage`。参数和返回字段见[评价契约](component-catalog.md#catalog-reviews)。 |

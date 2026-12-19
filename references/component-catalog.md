@@ -56,11 +56,11 @@ SDK 成功时直接返回商品对象；缺失商品抛业务错误。缺少有�
 
 | 详情需要的数据 | 实际字段 |
 |---|---|
-| 商品基础 | id（字符串）、name、routeName、description、images、minPrice |
+| 商品基础 | id（字符串）、name、routeName、subtitle（商品副标题）、description、images、minPrice |
 | 规格与组合 | attr 描述规格组和可选值；skus 是已存在的规格组合，行字段 id（SKU 字符串）、name、specs（索引映射）、stock、price、originalPrice、image；另有 tag、tagColor |
 | 其他可选内容 | tags、collections 等。评价由独立接口读取，仅在模块展示评价时调用 |
 
-组合以实际 SKU 记录为准，不能靠规格名拼出 SKU，也不能假定所有组合都存在。默认商品详情读取 attr[].values，以值在数组中的位置匹配 skus[].specs 的索引；规格组标识兼容组名或组索引。可选值可以是字符串或带 value／name／label 的对象。选不到组合、库存缺失／售罄或数量超库存时禁用购买操作。详情不保证返回 skus[].available 字段；需要独立可售性时使用已有校验，提交结果仍以 SDK 为准。SKU 图片为空回退 images[0]，画廊为空给占位。description 按富文本安全规则渲染，标题用 textContent。
+组合以实际 SKU 记录为准，不能靠规格名拼出 SKU，也不能假定所有组合都存在。默认商品详情读取 attr[].values，以值在数组中的位置匹配 skus[].specs 的索引；规格组标识兼容组名或组索引。可选值可以是字符串或带 value／name／label 的对象。选不到组合、库存缺失／售罄或数量超库存时禁用购买操作。详情不保证返回 skus[].available 字段；需要独立可售性时使用已有校验，提交结果仍以 SDK 为准。SKU 图片为空回退 images[0]，画廊为空给占位。description 按富文本安全规则渲染，标题用 textContent。`subtitle` 是商家在商品编辑中填写的副标题，详情接口以字符串返回，未填写时为空字符串；展示用 textContent，空值按业务约定兜底（例如回退自定义简介文案），接口失败时也保留兜底显示。
 
 如需立即购买，默认商品详情先等待同一加购成功，再通过 sdk.navigation.navigate 进入已配置的 /checkout，失败留在详情页。选中规格后使用 SKU 的整数分价格；划线原价只在有效且高于现价时显示，并跟随币种变化。[价格调用](component-shared.md#storefront-price-contract) · [加购和预览边界](component-cart.md)
 
@@ -73,7 +73,7 @@ SDK 成功时直接返回商品对象；缺失商品抛业务错误。缺少有�
 | 用途 | 签名或调用形状 | 约束 |
 | --- | --- | --- |
 | 解析商品路由 | `sdk.navigation.segment('/products'): string` | 返回已解码的 `routeName`。缺失时显示不可用，不发请求 |
-| 查询详情 | `sdk.product.detail({routeName}, {signal}): Promise<Product>` | 从真实商品对象读取 `attr`、`skus`、`images` 等字段。读取失败由 SDK 抛出 |
+| 查询详情 | `sdk.product.detail({routeName}, {signal}): Promise<Product>` | 从真实商品对象读取 `subtitle`、`attr`、`skus`、`images` 等字段。读取失败由 SDK 抛出 |
 | 取得当前币种 | `sdk.currency.getCurrent(): Promise<Currency>` | 首次加载等待币种就绪。`currency:changed` 后更新当前 SKU 的价格 |
 | 金额换算和展示 | `sdk.currency.convertMinorUnits(base, currency): number`；`sdk.currency.formatMoney(amount, currency, locale?): string` | `base` 是当前 SKU 的主币最小单位整数，`amount` 是已换算的整数。备选使用 `sdk.currency.bindPrice(element, base, {signal})`，切 SKU 时调用其 `update(base)`，销毁时清理 |
 | 普通加购 | `sdk.cart.add(String(sku.id), quantity): Promise<unknown>` | 第一个参数是 SKU 字符串，第二个是正整数数量。提交前校验库存。不传 `{productId,skuId,quantity}` 或第二个 `{signal}` |

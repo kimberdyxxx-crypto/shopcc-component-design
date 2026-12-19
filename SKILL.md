@@ -1,13 +1,13 @@
 ---
 name: shopcc-component-design
-description: "生成、修改、转换和审查 ShopCC V2 原生组件导入 JSON（format=shopcc-v2-component）。当用户要求制作或改造 ShopCC V2 商城的模块 / 组件 / 区块 / 页头页脚 / 商品卡片 / 购物车 / 结账 / 支付结果 / 账户 / 文章博客等组件，或需要产出可导入后台组件库的 .json 文件时使用。基于 2026-12-15 官方资料包：SDK 2.26.0、component.schema.json、逐页逐组件验收表、62 个可导入对照组件与 14 个示例。"
+description: "生成、修改、转换和审查 ShopCC V2 原生组件导入 JSON（format=shopcc-v2-component）。当用户要求制作或改造 ShopCC V2 商城的模块 / 组件 / 区块 / 页头页脚 / 商品卡片 / 购物车 / 结账 / 支付结果 / 账户 / 文章博客等组件，或需要产出可导入后台组件库的 .json 文件时使用。基于 2026-12-19 官方资料包（第 7 版，新增商品详情 subtitle 副标题接口）：SDK 2.26.0、component.schema.json、逐页逐组件验收表、62 个可导入对照组件与 14 个示例。"
 ---
 
 # ShopCC V2 组件设计规范（AI Skill）
 
 交付物是能上传到 ShopCC V2 后台组件库的原生组件 JSON：**一个文件 = 一个组件**，UTF-8，顶层直接是对象（不带 Markdown 围栏、注释、尾逗号、SQL、Vue/React 源码）。
 
-资料包版本：**2026-12-15**（external-ai-component-kit 第 5 版含同日二次修订）｜SDK **2.26.0**。所有细节以 `references/` 原文为准，本文件只做入口、索引与硬约束摘要。
+资料包版本：**2026-12-19**（external-ai-component-kit 第 7 版，新增商品详情 `subtitle` 副标题接口）｜SDK **2.26.0**。所有细节以 `references/` 原文为准，本文件只做入口、索引与硬约束摘要。
 
 ## 0. 开工顺序
 
@@ -51,7 +51,7 @@ description: "生成、修改、转换和审查 ShopCC V2 原生组件导入 JSO
 - **加购 / 购物车**：`await sdk.cart.add(skuId, quantity)`；成功后需要时 `sdk.cart.open()`；订阅 `cart:open` / `cart:changed`（`sdk.events.on` + `onCleanup`）；`sdk.cart.snapshot({signal})` 返回 `{items, currency, subtotalCents}`。
 - **价格 / 币种**：`sdk.currency.list` / `getCurrent` / `setSelected` / `convertMinorUnits` / `formatMoney`；依赖币种的组件响应 `currency:changed`。
 - **地址 / 国家地区**：`sdk.country.list({signal})`（显示 `name`、提交 `code`），州省城市用 `sdk.country.states({country, query, limit}, {signal})` / `sdk.country.cities({country, stateId, query, limit}, {signal})`；必须保留手填，国家变化清空旧州/城市、州变化清空旧城市 ID，防抖并隔离迟到响应。
-- **商品与专辑**：`sdk.product.detail({routeName}, {signal})`、`sdk.product.page({keyword, page, size}, {signal})`、`sdk.collection.list` / `detail({routeName, page, size}, {signal})`（分页在 `products.records`）。
+- **商品与专辑**：`sdk.product.detail({routeName}, {signal})` 返回商品对象含 `subtitle`（商家填写的副标题字符串，未填写为空串；展示用 `textContent`，空值按业务兜底）；`sdk.product.page({keyword, page, size}, {signal})`、`sdk.collection.list` / `detail({routeName, page, size}, {signal})`（分页在 `products.records`）。
 - **真实评价**：公开列表用 `sdk.review.summary` / `page` / `allPage`；`sdk.review.v2.summary` / `v2.page` 多出 `source`、`verified`、`auditStatus`、`skuName` 与商家回复，`rating` 是 1–5 的分组上界（5 表示 4.5–5 星，支持半星）。只有服务端校验过的购买评价才能显示「已购买 / Verified」标识。订单内评价：默认订单详情用 `sdk.review.mountOrder(context, order)`；自有布局用 `sdk.review.v2.order({orderId}, {signal})` 取资格与稳定 `itemKey`，再 `sdk.review.v2.submit({orderId, itemKey, rating, content?, uploadIds?}, {signal})`；图片 `sdk.review.uploadPhoto(file, orderId, {signal})` 最多 5 张；账户页待评价数 `sdk.review.v2.orders({orderIds}, {signal})`。`orderItemIndexes` 是原订单商品数组的零起始下标，据此绑定行，不得用数字商品 ID / 大编号 SKU 反推。提交后为待审核，不得直接插进公开列表。
 - **结账**：单页/多步结账按 `checkout-integration.md`，把 `checkout/shopcc-checkout.js` **全文放在 `jsCode` 最前面**，再 `window.ShopCCCheckout.create(context)` 取对象；没有 `context.sdk.checkout.createSession`，不要编造。返回购物车 / 继续购物 / 离开结账走 `sdk.navigation.requestExit`。`sdk.checkout.paymentTarget(result)` 解析支付动作（`iframe` / `redirect` / `result`）；拉单模式用 `sdk.checkout.assisted.enabled()` / `get()` / `deliveryOptions()` / `quote(shippingMethodId, insured)` / `submit(paymentId, selection)`。
 - **支付结果页**：新制/改造用 `sdk.paymentResult.read(renderResult, {signal: context.signal})`（SDK 从 `/payment-result/{orderNo}` 自取单号并校验归属）；存量未改造组件才用 `sdk.order.paymentResult({orderNo}, {signal})`。插槽 `payment-result-status-after` 必留在状态说明后、操作组前；局部钩子 `sdk.paymentResult.onPaymentSuccess` / `onPaymentFailure(handler, {consumerId, signal})`，`consumerId` 用组件 Key + 行为名。

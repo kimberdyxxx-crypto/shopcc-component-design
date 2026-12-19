@@ -73,9 +73,9 @@ curl --silent --show-error --write-out '\nHTTP %{http_code}\n' \
 
 ## 版本
 
-- 规范来源：`external-ai-component-kit` 2026-12-15 版（第 5 版含同日二次修订）
+- 规范来源：`external-ai-component-kit` 2026-12-19 版（第 7 版，新增商品详情 `subtitle` 副标题接口）
 - SDK：2.26.0
-- 更新日期：2026-12-18
+- 更新日期：2026-12-19
 
 ## License
 
