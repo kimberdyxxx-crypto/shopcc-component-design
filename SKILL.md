@@ -20,6 +20,7 @@ description: "生成、修改、转换和审查 ShopCC V2 原生组件导入 JSO
 - **单一 SDK**：`minimumSdkVersion` 与 `paramsSchema.x-editor.sdkVersion` 都填 `2.26.0`（Schema enum 仅此一项）。业务只走 `context.sdk`，禁止 `fetch` / XHR / axios / 硬编码接口地址。同页所有组件共享一份 SDK 实例。
 - **根字段**：必填 11 个 —— `format`=`shopcc-v2-component`、`formatVersion`=1、`componentKey`、`componentName`、`sdkMajor`=2、`minimumSdkVersion`、`htmlCode`、`cssCode`、`jsCode`、`defaultParams`、`paramsSchema`；可选仅 `description`（≤1000）、`thumbnail`（≤2048）、`libraryType`（0 默认 / 1 扩展）。不写数据库 ID、revision、发布/上架状态、排序、权限、shopId。
 - **命名**：`componentKey` 小写字母开头，`^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$`，≤96 字符；新制 `componentName` 以 `AI-` 开头；不得占用系统 Key（`classic-*` / `v2-default-*` / `payment-result` 等）。
+- **语言分工**：组件面向顾客的前台展示文案一律用英文（标题、正文、按钮、标签、空态 / 错误提示、默认值等）；后台配置面板上面向配置人员的文字一律用中文——`componentName`、`description`、所有字段的 `title` / `label`、选项显示文案、分组标题与操作提示都用中文。参数 Key、`componentKey`、枚举 `value` 与保存值保持英文原名，不翻译商城真实内容（商品 / 专辑 / 菜单名称、商家填写的文案与 URL）。
 - **体积**：单文件 ≤ 1 MiB；输入总大小 ≤ 2 MiB；单字段 ≤ 500000 字符；JSON 深度 ≤ 16、节点 ≤ 10000。
 - **x-editor 必填**：`category`、`sdkVersion`、`loadingBox` 三档（`desktop` / `tablet` / `mobile`，每档 `{width, height}`，按组件真实首屏占位高度填，不是随手写 400；桌面 ≥1024、平板 768–1023、手机 <768，媒体查询写 `width < 768px` / `width < 1024px`）。
 - **分类与页面类型**：分类只认 `paramsSchema` 根级 `x-editor.category`（不是文件顶层、字段级 x-editor 或 componentName）。
@@ -110,6 +111,7 @@ description: "生成、修改、转换和审查 ShopCC V2 原生组件导入 JSO
 10. 图片展示位都带 `width` 档位；外链 / 签名 / `blob:` / `data:` / SVG 未被误加参数。
 11. 涉及评价：「已购买」只认 `verified`；订单内评价走 `mountOrder` 或 `review.v2.order` + 稳定 `itemKey`；提交后不直接插进公开列表。
 12. 上线必接项按 `references/storefront-acceptance.md` 自查；回报时三项验收（Admin2 Schema / 模拟宿主与业务 / 真实工作台）分别写「通过 / 失败 / 未执行」。
+13. 语言分工：组件前台展示文案全英文；后台配置面板的 `componentName`、字段 `title` / `label`、选项显示文案与分组 / 操作提示全中文；参数 Key、枚举 `value` 保持英文原名。
 
 **Admin2 syntax-check**（把 `component.json` 换成最终文件名；文件任何字节变化后重跑，并核对 HTTP 200、`valid: true` 与 `sha256` 与本地一致）：
 
