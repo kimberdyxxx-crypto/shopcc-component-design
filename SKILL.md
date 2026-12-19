@@ -21,6 +21,7 @@ description: "生成、修改、转换和审查 ShopCC V2 原生组件导入 JSO
 - **根字段**：必填 11 个 —— `format`=`shopcc-v2-component`、`formatVersion`=1、`componentKey`、`componentName`、`sdkMajor`=2、`minimumSdkVersion`、`htmlCode`、`cssCode`、`jsCode`、`defaultParams`、`paramsSchema`；可选仅 `description`（≤1000）、`thumbnail`（≤2048）、`libraryType`（0 默认 / 1 扩展）。不写数据库 ID、revision、发布/上架状态、排序、权限、shopId。
 - **命名**：`componentKey` 小写字母开头，`^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$`，≤96 字符；新制 `componentName` 以 `AI-` 开头；不得占用系统 Key（`classic-*` / `v2-default-*` / `payment-result` 等）。
 - **语言分工**：组件面向顾客的前台展示文案一律用英文（标题、正文、按钮、标签、空态 / 错误提示、默认值等）；后台配置面板上面向配置人员的文字一律用中文——`componentName`、`description`、所有字段的 `title` / `label`、选项显示文案、分组标题与操作提示都用中文。参数 Key、`componentKey`、枚举 `value` 与保存值保持英文原名，不翻译商城真实内容（商品 / 专辑 / 菜单名称、商家填写的文案与 URL）。
+- **图标与下拉**：组件前台界面里的指示性图标（下拉箭头、勾选、关闭、加减、展开收起、分页箭头等）必须用内联 **SVG 图标**（`currentColor` 跟随文字颜色），禁止使用浏览器 / 系统自带图标、Emoji、图标字体或字符符号（`▾`、`×` 等）。下拉选择必须自建**自定义下拉面板**（`button` + `role="listbox"` / `role="option"` 列表）：配色、圆角、边框、阴影、字号、选中 / 悬停 / 聚焦态跟随组件与站点风格，支持键盘 ↑↓ / Enter / Esc、点击外部关闭、焦点归还与窄屏适配；禁止使用浏览器原生 `<select>` 弹层（确需无 JS 兜底时也必须 `appearance:none` 去掉系统箭头并叠加内联 SVG 箭头）。本条约束组件前台 UI；后台右侧配置面板的下拉由工作台统一生成，不在此列。
 - **体积**：单文件 ≤ 1 MiB；输入总大小 ≤ 2 MiB；单字段 ≤ 500000 字符；JSON 深度 ≤ 16、节点 ≤ 10000。
 - **x-editor 必填**：`category`、`sdkVersion`、`loadingBox` 三档（`desktop` / `tablet` / `mobile`，每档 `{width, height}`，按组件真实首屏占位高度填，不是随手写 400；桌面 ≥1024、平板 768–1023、手机 <768，媒体查询写 `width < 768px` / `width < 1024px`）。
 - **分类与页面类型**：分类只认 `paramsSchema` 根级 `x-editor.category`（不是文件顶层、字段级 x-editor 或 componentName）。
@@ -65,6 +66,7 @@ description: "生成、修改、转换和审查 ShopCC V2 原生组件导入 JSO
 - **数字控件**：`number` / `integer` 原生声明，配 `minimum` / `maximum` / `multipleOf`；字段级 `x-editor` 可加 `unit`（≤16 字，纯展示）与 `inputWidth`（`narrow` / `half` / `full`）；带 enum 的数字字段仍是 select。
 - **色板**：颜色与渐变起止色用 `type:"string"` + 字段级 `x-editor.control:"color"`，宿主提供统一色板，作者不自建取色器。
 - **控件与动态来源**：可用 control —— `text`、`textarea`、`string`、`code`、`number` / `integer`、`range`、`boolean`、`select`（+`enum` / `choices`，多选 `multiple:true`）、`color`、`gradient`、`time`、`richtext`、`image`（多图用 `array` + `multiple:true`）、`link`、`product-picker`、`spacing`、`tag-chips`、`tags`、`array`、`object`、`image-select`、`image-multiselect`。`x-editor.options` 动态来源白名单：`getProducts`、`getCollections`、`getCollectionRoutes`、`getArticles`、`getBlogs`、`getMenuNavigations`、`getEmailTemplates`、`pages`、`media`、`getDiscountActivities`；ID 一律字符串。禁止 `$ref` / `oneOf` / `anyOf` / `allOf`；枚举默认值在 `defaultParams`、字段 `default`、数组 `items.default` 三处保持一致；编辑器最多递归 8 层。
+- **前台图标与下拉面板**：指示性图标用内联 `<svg>`（`viewBox`、`fill="none"` / `currentColor`、`aria-hidden="true"`），不用系统字体符号 / Emoji / 图标字体；下拉面板用绝对定位的自定义列表（与触发按钮同宽或按内容、显式 `z-index`、`max-height` + 内部滚动），选中态、hover、focus-visible 按组件主题变量适配；不要使用原生 `<select>` 弹层，展开 / 收起同步更新 `aria-expanded`，选项用 `role="option"` 与 `aria-selected`。
 - **插件插槽**：在价格后、规格后、主要操作区后等语义位置放 `data-plugin-slot="槽名"` 空容器；只预留、不搬运现有插件；空槽不得有占位、边距或最小高度；同名槽每页只取第一个。
 - **翻译**：组件不逐个调翻译接口；异步渲染的文案必须落到可观察的普通 DOM，供全局翻译接走。
 - **商品专属配置**：`paramsSchema` 根级 `x-product-config`（`configKey` / `schemaVersion` / `fields`），`defaultParams` 设 `productConfigMode:"uniform"`；JS 用 `context.sdk.product.componentConfig.resolve({routeName, configKey, schemaVersion, mode, defaults: context.params}, {signal})` 读 `result.values`；自建编辑界面用 `get` / `save` / `remove`（`save` 整份替换 values，先合并 `get` 的原始 values 并用最新 `version`）。
@@ -112,6 +114,7 @@ description: "生成、修改、转换和审查 ShopCC V2 原生组件导入 JSO
 11. 涉及评价：「已购买」只认 `verified`；订单内评价走 `mountOrder` 或 `review.v2.order` + 稳定 `itemKey`；提交后不直接插进公开列表。
 12. 上线必接项按 `references/storefront-acceptance.md` 自查；回报时三项验收（Admin2 Schema / 模拟宿主与业务 / 真实工作台）分别写「通过 / 失败 / 未执行」。
 13. 语言分工：组件前台展示文案全英文；后台配置面板的 `componentName`、字段 `title` / `label`、选项显示文案与分组 / 操作提示全中文；参数 Key、枚举 `value` 保持英文原名。
+14. 前台指示性图标全部为内联 SVG（无 Emoji / 图标字体 / 字符箭头）；下拉框为自定义面板并适配组件风格（含 hover / 选中 / 聚焦、键盘与外部点击关闭），没有使用浏览器原生 `<select>` 弹层。
 
 **Admin2 syntax-check**（把 `component.json` 换成最终文件名；文件任何字节变化后重跑，并核对 HTTP 200、`valid: true` 与 `sha256` 与本地一致）：
 
