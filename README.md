@@ -4,6 +4,8 @@ ShopCC V2 storefront component development kit & **AI Skill** — SDK 2.26.0, co
 
 把这份仓库当作一个 **Agent Skill（技能）** 使用：根目录的 `SKILL.md` 是入口，`references/` 是官方 ShopCC V2 组件开发规范（2026-12-15 版 `external-ai-component-kit`）。任何支持读取本地文件 / Skill 的 AI 都能据此生成、修改和审查 **ShopCC V2 原生组件导入 JSON**（`format: "shopcc-v2-component"`）。
 
+> 仓库同时收录第二个 Skill：**`shopoem-shopcc-admin/`** —— SHOPOEM 与 ShopCC 商家后台的 Agent 操作手册（实测 API、登录态、装修/发布流程、踩坑铁律与验证清单）。详见下方「仓库内的 Skills」。
+
 ## 仓库结构
 
 ```
@@ -21,8 +23,25 @@ shopcc-component-design/
 │  ├─ ai-guide.md                       # 完整长指南
 │  ├─ examples/                         # 14 个完整可导入示例
 │  └─ ai-checklist-bundle/              # 62 个可导入对照组件
+├─ shopoem-shopcc-admin/ # 第二个 Skill：SHOPOEM / ShopCC 商家后台操作手册
+│  ├─ SKILL.md           # Skill 入口：开工顺序、系统速查、铁律、分册索引
+│  └─ references/        # shopoem-admin.md / shopcc-admin.md / common-workflow.md
 ├─ LICENSE               # MIT
 └─ README.md
+```
+
+## 仓库内的 Skills
+
+| Skill | 位置 | 用途 |
+|---|---|---|
+| `shopcc-component-design` | 根目录 `SKILL.md` + `references/` | 生成、修改和审查 ShopCC V2 原生组件导入 JSON（`format: "shopcc-v2-component"`） |
+| `shopoem-shopcc-admin` | `shopoem-shopcc-admin/`（`SKILL.md` + `references/`） | 操作 SHOPOEM（`*.zenshop.cn/admin`、theme/sections 积木、block_html、菜单、OSS 上传）与 ShopCC（`admin2.shopcc.top`、装修编辑器 `window.__shopccEditor.editor`、updateBlock/save/更新线上、导航、文章）两套商家后台 |
+
+安装 `shopoem-shopcc-admin`：把 `shopoem-shopcc-admin/` 整个目录复制到你的 skills 目录即可（例如 `~/.claude/skills/shoppoem-shopcc-admin` 或项目级 `.agents/skills/shoppoem-shopcc-admin`）：
+
+```bash
+git clone https://github.com/kimberdyxxx-crypto/shopcc-component-design.git /tmp/shopcc-kit
+cp -r /tmp/shopcc-kit/shoppoem-shopcc-admin ~/.claude/skills/shoppoem-shopcc-admin
 ```
 
 ## 让 AI 直接使用
@@ -75,7 +94,7 @@ curl --silent --show-error --write-out '\nHTTP %{http_code}\n' \
 
 - 规范来源：`external-ai-component-kit` 2026-12-19 版（第 7 版，新增商品详情 `subtitle` 副标题接口）
 - SDK：2.26.0
-- 更新日期：2026-12-19
+- 更新日期：2026-12-20（新增 `shopoem-shopcc-admin` skill；2026-12-19 更新组件规范至第 7 版）
 
 ## License
 
