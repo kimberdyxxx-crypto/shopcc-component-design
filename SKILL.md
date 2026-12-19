@@ -22,6 +22,9 @@ description: "生成、修改、转换和审查 ShopCC V2 原生组件导入 JSO
 - **命名**：`componentKey` 小写字母开头，`^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$`，≤96 字符；新制 `componentName` 以 `AI-` 开头；不得占用系统 Key（`classic-*` / `v2-default-*` / `payment-result` 等）。
 - **语言分工**：组件面向顾客的前台展示文案一律用英文（标题、正文、按钮、标签、空态 / 错误提示、默认值等）；后台配置面板上面向配置人员的文字一律用中文——`componentName`、`description`、所有字段的 `title` / `label`、选项显示文案、分组标题与操作提示都用中文。参数 Key、`componentKey`、枚举 `value` 与保存值保持英文原名，不翻译商城真实内容（商品 / 专辑 / 菜单名称、商家填写的文案与 URL）。
 - **图标与下拉**：组件前台界面里的指示性图标（下拉箭头、勾选、关闭、加减、展开收起、分页箭头等）必须用内联 **SVG 图标**（`currentColor` 跟随文字颜色），禁止使用浏览器 / 系统自带图标、Emoji、图标字体或字符符号（`▾`、`×` 等）。下拉选择必须自建**自定义下拉面板**（`button` + `role="listbox"` / `role="option"` 列表）：配色、圆角、边框、阴影、字号、选中 / 悬停 / 聚焦态跟随组件与站点风格，支持键盘 ↑↓ / Enter / Esc、点击外部关闭、焦点归还与窄屏适配；禁止使用浏览器原生 `<select>` 弹层（确需无 JS 兜底时也必须 `appearance:none` 去掉系统箭头并叠加内联 SVG 箭头）。本条约束组件前台 UI；后台右侧配置面板的下拉由工作台统一生成，不在此列。
+- **非详情页加购**：带加购功能且不是「页面组件 / 商品详情页」的组件，必须先读取真实商品与 SKU：单 SKU 校验库存 / 数量后可直接加购；多 SKU（多规格、组合销售 / 套餐）必须先弹出与组件风格适配的 SKU 选择弹窗，在弹窗内按 `attr` 值下标匹配 `skus[].specs` 完成规格选择、图片 / 价格 / 库存联动与数量校验，选到有效 SKU 并确认后才能调用 `sdk.cart.add(skuId, quantity)`，禁止跳过选择直接加购。弹窗支持关闭按钮、遮罩、Esc 与焦点归还，支持键盘操作和窄屏适配，图标与下拉遵循本规范（内联 SVG + 自定义面板）。
+- **商品详情页必备内容**：`category:"页面组件"` + `pageType:"商品详情页"` 的组件必须包含**星级**和**副标题**：星级用真实评价摘要（`sdk.review.summary` 或 `sdk.review.v2.summary` 的 `average` / `total`，支持半星；无评价显示 0 星或空态，不得编造），星形图标用内联 SVG；副标题读 `product.subtitle`（未填写为空串时按业务兜底），用 `textContent` 输出。
+- **组合销售 SKU 适配**：组合销售 / 套餐（bundle）或 SKU 选项较多的商品，SKU 选择区（详情页与加购弹窗都一样）必须做样式适配：用限高容器 + 内部滚动、分组折叠 / 展开或“更多”收起等方式收敛展示，弹窗 / 卡片高度受控、底部操作区始终可见；不能把 SKU 选项或套餐子项铺满整屏、撑破布局或把购买按钮挤出视口。
 - **体积**：单文件 ≤ 1 MiB；输入总大小 ≤ 2 MiB；单字段 ≤ 500000 字符；JSON 深度 ≤ 16、节点 ≤ 10000。
 - **x-editor 必填**：`category`、`sdkVersion`、`loadingBox` 三档（`desktop` / `tablet` / `mobile`，每档 `{width, height}`，按组件真实首屏占位高度填，不是随手写 400；桌面 ≥1024、平板 768–1023、手机 <768，媒体查询写 `width < 768px` / `width < 1024px`）。
 - **分类与页面类型**：分类只认 `paramsSchema` 根级 `x-editor.category`（不是文件顶层、字段级 x-editor 或 componentName）。
@@ -50,10 +53,10 @@ description: "生成、修改、转换和审查 ShopCC V2 原生组件导入 JSO
 ## 3. 关键契约速记
 
 - **菜单**：`menuNavigationId`（`type:"string"`，`title` 固定「商店菜单」，`x-editor.control:"select"`，`x-editor.options:"getMenuNavigations"`，默认空串）→ `await sdk.navigationData.get({id}, {signal})` 返回 `{id, name, menu}`，从 `result.menu` 取条目，按 `children` 递归，链接优先 `resolvedLink`；未选、为空或失败时保留独立入口并给配置提示；切换菜单时旧结果不能覆盖当前选择。页头主元素 `<header data-storefront-header>`，页脚主元素 `<footer data-storefront-footer>`。
-- **加购 / 购物车**：`await sdk.cart.add(skuId, quantity)`；成功后需要时 `sdk.cart.open()`；订阅 `cart:open` / `cart:changed`（`sdk.events.on` + `onCleanup`）；`sdk.cart.snapshot({signal})` 返回 `{items, currency, subtotalCents}`。
+- **加购 / 购物车**：`await sdk.cart.add(skuId, quantity)`；成功后需要时 `sdk.cart.open()`；订阅 `cart:open` / `cart:changed`（`sdk.events.on` + `onCleanup`）；`sdk.cart.snapshot({signal})` 返回 `{items, currency, subtotalCents}`。非商品详情页组件的加购：多 SKU 商品先弹适配组件风格的 SKU 选择弹窗（可关闭、遮罩、Esc、焦点归还），完成规格映射与库存 / 数量校验后再 `sdk.cart.add`；单 SKU 才允许直接加购。
 - **价格 / 币种**：`sdk.currency.list` / `getCurrent` / `setSelected` / `convertMinorUnits` / `formatMoney`；依赖币种的组件响应 `currency:changed`。
 - **地址 / 国家地区**：`sdk.country.list({signal})`（显示 `name`、提交 `code`），州省城市用 `sdk.country.states({country, query, limit}, {signal})` / `sdk.country.cities({country, stateId, query, limit}, {signal})`；必须保留手填，国家变化清空旧州/城市、州变化清空旧城市 ID，防抖并隔离迟到响应。
-- **商品与专辑**：`sdk.product.detail({routeName}, {signal})` 返回商品对象含 `subtitle`（商家填写的副标题字符串，未填写为空串；展示用 `textContent`，空值按业务兜底）；`sdk.product.page({keyword, page, size}, {signal})`、`sdk.collection.list` / `detail({routeName, page, size}, {signal})`（分页在 `products.records`）。
+- **商品与专辑**：`sdk.product.detail({routeName}, {signal})` 返回商品对象含 `subtitle`（商家填写的副标题字符串，未填写为空串；展示用 `textContent`，空值按业务兜底）；商品详情页组件必须展示 `subtitle` 副标题与真实星级（`sdk.review.summary` / `sdk.review.v2.summary`），组合销售或多 SKU 时规格区限高滚动或折叠收纳，不能满屏铺开；`sdk.product.page({keyword, page, size}, {signal})`、`sdk.collection.list` / `detail({routeName, page, size}, {signal})`（分页在 `products.records`）。
 - **真实评价**：公开列表用 `sdk.review.summary` / `page` / `allPage`；`sdk.review.v2.summary` / `v2.page` 多出 `source`、`verified`、`auditStatus`、`skuName` 与商家回复，`rating` 是 1–5 的分组上界（5 表示 4.5–5 星，支持半星）。只有服务端校验过的购买评价才能显示「已购买 / Verified」标识。订单内评价：默认订单详情用 `sdk.review.mountOrder(context, order)`；自有布局用 `sdk.review.v2.order({orderId}, {signal})` 取资格与稳定 `itemKey`，再 `sdk.review.v2.submit({orderId, itemKey, rating, content?, uploadIds?}, {signal})`；图片 `sdk.review.uploadPhoto(file, orderId, {signal})` 最多 5 张；账户页待评价数 `sdk.review.v2.orders({orderIds}, {signal})`。`orderItemIndexes` 是原订单商品数组的零起始下标，据此绑定行，不得用数字商品 ID / 大编号 SKU 反推。提交后为待审核，不得直接插进公开列表。
 - **结账**：单页/多步结账按 `checkout-integration.md`，把 `checkout/shopcc-checkout.js` **全文放在 `jsCode` 最前面**，再 `window.ShopCCCheckout.create(context)` 取对象；没有 `context.sdk.checkout.createSession`，不要编造。返回购物车 / 继续购物 / 离开结账走 `sdk.navigation.requestExit`。`sdk.checkout.paymentTarget(result)` 解析支付动作（`iframe` / `redirect` / `result`）；拉单模式用 `sdk.checkout.assisted.enabled()` / `get()` / `deliveryOptions()` / `quote(shippingMethodId, insured)` / `submit(paymentId, selection)`。
 - **支付结果页**：新制/改造用 `sdk.paymentResult.read(renderResult, {signal: context.signal})`（SDK 从 `/payment-result/{orderNo}` 自取单号并校验归属）；存量未改造组件才用 `sdk.order.paymentResult({orderNo}, {signal})`。插槽 `payment-result-status-after` 必留在状态说明后、操作组前；局部钩子 `sdk.paymentResult.onPaymentSuccess` / `onPaymentFailure(handler, {consumerId, signal})`，`consumerId` 用组件 Key + 行为名。
@@ -115,6 +118,8 @@ description: "生成、修改、转换和审查 ShopCC V2 原生组件导入 JSO
 12. 上线必接项按 `references/storefront-acceptance.md` 自查；回报时三项验收（Admin2 Schema / 模拟宿主与业务 / 真实工作台）分别写「通过 / 失败 / 未执行」。
 13. 语言分工：组件前台展示文案全英文；后台配置面板的 `componentName`、字段 `title` / `label`、选项显示文案与分组 / 操作提示全中文；参数 Key、枚举 `value` 保持英文原名。
 14. 前台指示性图标全部为内联 SVG（无 Emoji / 图标字体 / 字符箭头）；下拉框为自定义面板并适配组件风格（含 hover / 选中 / 聚焦、键盘与外部点击关闭），没有使用浏览器原生 `<select>` 弹层。
+15. 非商品详情页组件的加购：多 SKU 商品先弹出适配组件风格的 SKU 选择弹窗（可关闭、焦点归还、键盘与窄屏可用），选到有效 SKU 后才调用 `sdk.cart.add`；只有单 SKU 才允许直接加购。
+16. 商品详情页组件已包含真实星级与副标题（空值有兜底）；组合销售 / 多 SKU 的 SKU 区已做限高滚动或折叠收纳，没有铺满整屏或把购买操作挤出视口。
 
 **Admin2 syntax-check**（把 `component.json` 换成最终文件名；文件任何字节变化后重跑，并核对 HTTP 200、`valid: true` 与 `sha256` 与本地一致）：
 
