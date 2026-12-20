@@ -114,7 +114,7 @@
       ],
       "category": "页面组件",
       "status": "generated",
-      "bytes": 18768
+      "bytes": 19020
     },
     {
       "componentKey": "ai-checklist-cart-drawer",
@@ -127,7 +127,7 @@
       ],
       "category": "自定义",
       "status": "generated",
-      "bytes": 21033
+      "bytes": 21285
     },
     {
       "componentKey": "ai-checklist-checkout",
@@ -848,5 +848,5 @@
       "bytes": 9303
     }
   ],
-  "updatedAt": "2026-12-20T10:16:07.991Z"
+  "updatedAt": "2026-12-20T10:35:33.473Z"
 }

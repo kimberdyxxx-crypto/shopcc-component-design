@@ -173,15 +173,19 @@ async function paint(){
       const next=Math.max(0, Number(qty.value)||0);
       busySku=String(it.skuId);
       qty.disabled=true;
+      let ok=false;
       try{
         if(next<=0) await sdk.cart.remove(it.skuId, {signal});
         else await sdk.cart.update(it.skuId, next, {signal});
+        ok=true;
       }catch{
         setStatus('Update failed. Retry.');
         qty.value=String(it.quantity||1);
       }finally{
         busySku='';
       }
+      // 数量变更成功后重新读取快照并重绘，行金额与小计同步更新。
+      if(ok) await load(true);
     }, {signal});
     const rm=document.createElement('button');
     rm.type='button';
@@ -190,9 +194,11 @@ async function paint(){
     rm.addEventListener('click', async ()=>{
       busySku=String(it.skuId);
       rm.disabled=true;
-      try{ await sdk.cart.remove(it.skuId, {signal}); }
+      let ok=false;
+      try{ await sdk.cart.remove(it.skuId, {signal}); ok=true; }
       catch{ setStatus('Remove failed. Retry.'); }
       finally{ busySku=''; }
+      if(ok) await load(true);
     }, {signal});
     ops.append(qty, rm);
     mid.append(h, meta, ops);
@@ -214,9 +220,9 @@ async function paint(){
   }
 }
 
-async function load(){
+async function load(silent){
   const my=++seq;
-  showSkeleton();
+  if(silent!==true) showSkeleton();
   try{
     snapshot=await sdk.cart.snapshot({signal});
     if(my!==seq) return;

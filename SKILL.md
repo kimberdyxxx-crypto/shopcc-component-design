@@ -62,6 +62,7 @@ description: "生成、修改、转换和审查 ShopCC V2 原生组件导入 JSO
 
 - **菜单**：`menuNavigationId`（`type:"string"`，`title` 固定「商店菜单」，`x-editor.control:"select"`，`x-editor.options:"getMenuNavigations"`，默认空串）→ `await sdk.navigationData.get({id}, {signal})` 返回 `{id, name, menu}`，从 `result.menu` 取条目，按 `children` 递归，链接优先 `resolvedLink`；未选、为空或失败时保留独立入口并给配置提示；切换菜单时旧结果不能覆盖当前选择。页头主元素 `<header data-storefront-header>`，页脚主元素 `<footer data-storefront-footer>`。
 - **加购 / 购物车**：`await sdk.cart.add(skuId, quantity)`；成功后需要时 `sdk.cart.open()`；订阅 `cart:open` / `cart:changed`（`sdk.events.on` + `onCleanup`）；`sdk.cart.snapshot({signal})` 返回 `{items, currency, subtotalCents}`。非商品详情页组件的加购：多 SKU 商品先弹适配组件风格的 SKU 选择弹窗（可关闭、遮罩、Esc、焦点归还），完成规格映射与库存 / 数量校验后再 `sdk.cart.add`；单 SKU 才允许直接加购。
+- **购物车改数量价格同步**：购物车页面与购物车抽屉里修改商品数量时，价格必须同步增加 / 减少，不能只改数量输入框或角标。数量控件变化（`change` 或步进按钮）调用 `await sdk.cart.update(skuId, quantity)`（数量为 0 或点移除用 `await sdk.cart.remove(skuId)`）；**成功后必须重新读取 `sdk.cart.snapshot({signal})` 并重绘**：单行金额 = `unitPriceCents × quantity`、小计 = `subtotalCents`（或勾选时有效选中行 `unitPriceCents × quantity` 之和），用 `sdk.currency.formatMoney` 格式化一次、不再 `convertMinorUnits`；不能只用旧快照的 `unitPriceCents` 或旧 `subtotalCents`，也不能只依赖 `cart:changed` 事件（事件到达时同样刷新，成功后主动刷新与事件刷新共用请求序号，旧结果忽略）。更新期间禁用该行控件防重复，失败回滚数量显示并保留原价格与可重试提示；勾选结算时改数量后同步重算已选小计。
 - **价格 / 币种**：`sdk.currency.list` / `getCurrent` / `setSelected` / `convertMinorUnits` / `formatMoney`；依赖币种的组件响应 `currency:changed`。
 - **地址 / 国家地区**：`sdk.country.list({signal})`（显示 `name`、提交 `code`），州省城市用 `sdk.country.states({country, query, limit}, {signal})` / `sdk.country.cities({country, stateId, query, limit}, {signal})`；必须保留手填，国家变化清空旧州/城市、州变化清空旧城市 ID，防抖并隔离迟到响应。
 - **商品与专辑**：`sdk.product.detail({routeName}, {signal})` 返回商品对象含 `subtitle`（商家填写的副标题字符串，未填写为空串；展示用 `textContent`，空值按业务兜底）；商品详情页组件必须展示 `subtitle` 副标题与真实星级（`sdk.review.summary` / `sdk.review.v2.summary`），组合销售或多 SKU 时规格区限高滚动或折叠收纳，不能满屏铺开；`sdk.product.page({keyword, page, size}, {signal})`、`sdk.collection.list` / `detail({routeName, page, size}, {signal})`（分页在 `products.records`）。商品详情组件不内嵌客户评价列表；客户评价由独立的客户评价组件承担。商品详情顶部价格 = 当前 SKU 单价 × 数量（现价与划线原价都乘数量），SKU 切换、数量 `input`/`change`、币种变化都要重算，`bindPrice` 用 `binding.update(sku.price * count)`。
@@ -142,6 +143,7 @@ description: "生成、修改、转换和审查 ShopCC V2 原生组件导入 JSO
 24. 制作了商品详情页组件时已同步交付独立的客户评价组件（`category:"店铺信任"`、`functions:["reviews"]`）；商品详情组件内没有客户评价列表 / 评价图片 / 查看全部评价按钮或弹窗。
 25. 客户评价组件：接口有评价显示真实评价、空评价显示虚拟评价（虚拟评价不标 Verified）；电脑端 4 列最多 4 条、手机端 1 列最多 4 条；有 View all reviews 按钮，弹窗模式带关闭按钮（含 Esc / 遮罩 / 焦点归还），平铺模式带 Collapse reviews 收起按钮，全部评价含图片与星级。
 26. 商品详情顶部价格已按数量计算（当前 SKU 单价 × 数量，划线原价同样 × 数量）：`update()` / 价格渲染函数读取数量控件，数量 `input` / `change` 事件触发重算，切换 SKU 与币种变化也按当前数量重算，不会只显示单价。
+27. 购物车页面 / 抽屉改数量后价格已同步：调用 `sdk.cart.update` / `remove` 成功后重新读取 `sdk.cart.snapshot` 并重绘，单行金额 = `unitPriceCents × quantity`、小计用新 `subtotalCents`（勾选时用有效选中行合计），只 `formatMoney` 不二次换算；更新中禁用控件、失败回滚数量并提示重试。
 
 **Admin2 syntax-check**（把 `component.json` 换成最终文件名；文件任何字节变化后重跑，并核对 HTTP 200、`valid: true` 与 `sha256` 与本地一致）：
 

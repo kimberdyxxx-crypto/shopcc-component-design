@@ -1149,6 +1149,7 @@ try {
 | 连点重复加购 | pending必须在await之前置true并禁用按钮，错误后恢复，不只改变按钮文案 |
 | 换规格后仍加旧SKU | 点击时重新读取当前SKU与数量，不能固定第一次初始化的闭包值 |
 | 顶部价格不随数量变化 / 加购金额没同步 | 价格渲染是否只取 `sku.price` 而没乘数量；数量控件的 `input` / `change` 是否触发价格重算；现价与划线原价都应按 `单价 × 数量` 计算 |
+| 购物车改数量后金额 / 小计不变 | `sdk.cart.update` / `remove` 成功后是否重新读取 `sdk.cart.snapshot` 并重绘；是否只改了数量输入框或只等 `cart:changed` 事件；行金额应为 `unitPriceCents × quantity`、小计用新 `subtotalCents`，不能沿用旧快照金额 |
 | 组件删除后仍刷新或弹出 | events.on返回函数是否onCleanup，定时器/请求是否随signal销毁 |
 
 验收至少覆盖：绑定/取消菜单、多层菜单、错误/空菜单、同一页两份组件、游客及登录、加购成功/失败/连点、赠品、抽屉关闭与Escape、SKU切换及库存不足、预览不写真实数据、后台演示不可用提示。只有浏览器/导入器真实跑过的项目才写“已验证”，不能以文档声明代替验收。
@@ -1276,7 +1277,7 @@ try {
 | 商品卡片、商品轮播、列表、详情、推荐商品 | SKU price/originalPrice、minPrice等主币整数分 | 用bindPrice自动更新；或者在currency:changed时用convertMinorUnits＋formatMoney重绘 |
 | 商品最低/最高价、划线原价 | 多个主币金额 | 每个独立价格节点分别绑定，保留原始金额，不只更新现价符号 |
 | 本地主币商品行小计 | 原始单价×数量 | 组件校验整数运算，更新binding.update(baseUnitPrice*quantity) |
-| 页头购物车、购物车页的snapshot | unitPriceCents/subtotalCents已是选择币种整数分 | 变化后重新snapshot，然后只formatMoney；不能再次convertMinorUnits |
+| 页头购物车、购物车页的snapshot | unitPriceCents/subtotalCents已是选择币种整数分 | 变化后重新snapshot，然后只formatMoney；不能再次convertMinorUnits；改数量后必须重新 snapshot 重绘行金额（unitPriceCents × quantity）与小计，不能沿用旧金额 |
 | 商品价格筛选条件 | 接口约定的价格单位和币种 | 不把显示币种金额直接当主币参数发送；先明确筛选接口契约，SDK没有现成反向换算方法 |
 | 服务器结账quote | 当前quote.currency下的已报价金额 | 显示该币种金额；币种变化必须使报价失效、阻止下单并重新按服务端规则计算 |
 | 运费、优惠金额、税、邮包险 | 取决于业务接口；通常属报价上下文 | 核对接口单位和币种，不独立把旧报价乘汇率后冒充新报价 |
