@@ -196,7 +196,7 @@
       ],
       "category": "专辑",
       "status": "generated",
-      "bytes": 9643
+      "bytes": 10411
     },
     {
       "componentKey": "ai-checklist-collection-list-page",
@@ -209,7 +209,7 @@
       ],
       "category": "页面组件",
       "status": "generated",
-      "bytes": 9526
+      "bytes": 11405
     },
     {
       "componentKey": "ai-checklist-collection-orbit",
@@ -235,7 +235,7 @@
       ],
       "category": "页面组件",
       "status": "generated",
-      "bytes": 11420
+      "bytes": 12028
     },
     {
       "componentKey": "ai-checklist-collections",
@@ -248,7 +248,7 @@
       ],
       "category": "专辑",
       "status": "generated",
-      "bytes": 9574
+      "bytes": 9993
     },
     {
       "componentKey": "ai-checklist-content-list",
@@ -436,7 +436,7 @@
       ],
       "category": "多媒体",
       "status": "generated",
-      "bytes": 9658
+      "bytes": 10266
     },
     {
       "componentKey": "ai-checklist-header",
@@ -633,7 +633,7 @@
       ],
       "category": "商品",
       "status": "generated",
-      "bytes": 12009
+      "bytes": 12724
     },
     {
       "componentKey": "ai-checklist-product-carousel",
@@ -704,7 +704,7 @@
       ],
       "category": "页面组件",
       "status": "generated",
-      "bytes": 15379
+      "bytes": 17596
     },
     {
       "componentKey": "ai-checklist-product-list-page",
@@ -718,7 +718,7 @@
       ],
       "category": "页面组件",
       "status": "generated",
-      "bytes": 12596
+      "bytes": 13091
     },
     {
       "componentKey": "ai-checklist-product-reviews",
@@ -744,7 +744,7 @@
       ],
       "category": "商品",
       "status": "generated",
-      "bytes": 11573
+      "bytes": 12160
     },
     {
       "componentKey": "ai-checklist-single-product",
@@ -852,5 +852,5 @@
       "bytes": 9303
     }
   ],
-  "updatedAt": "2026-12-20T14:53:17.884Z"
+  "updatedAt": "2026-12-20T15:32:14.815Z"
 }

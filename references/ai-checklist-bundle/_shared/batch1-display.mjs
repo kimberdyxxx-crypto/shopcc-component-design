@@ -223,7 +223,7 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(render);
     acceptanceRef: 'classic-grid-box',
     componentKey: 'ai-checklist-grid-box',
     componentName: 'AI-网格盒子',
-    description: '图片/视频网格单元，移动端重排不遮挡操作。',
+    description: '图片/视频网格单元，移动端保持 2 列重排、不遮挡操作，单元带轻量过渡。',
     category: '多媒体',
     functions: ['display'],
     loadingBox: LB.mid,
@@ -246,7 +246,17 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(render);
       },
     },
     htmlCode: `<section class="ai-grid" data-grid></section>`,
-    cssCode: `.ai-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px}@media(max-width:767.98px){.ai-grid{grid-template-columns:1fr}}.ai-grid article{background:#f8fafc;border-radius:10px;overflow:hidden}.ai-grid img,.ai-grid video{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}.ai-grid h3{margin:0;padding:10px;font-size:14px;font-family:system-ui,sans-serif}`,
+    cssCode: `
+.ai-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px}
+.ai-grid article{background:#f8fafc;border-radius:10px;overflow:hidden;min-width:0;transition:transform .18s ease}
+.ai-grid article:active{transform:scale(.98)}
+@media(hover:hover){.ai-grid article:hover{transform:translateY(-2px)}}
+.ai-grid img,.ai-grid video{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;transition:transform .24s ease}
+@media(hover:hover){.ai-grid article:hover img{transform:scale(1.03)}}
+.ai-grid h3{margin:0;padding:10px;font-size:14px;font-family:system-ui,sans-serif;overflow-wrap:anywhere}
+@media (width < 768px){.ai-grid{gap:8px;padding:10px;grid-template-columns:repeat(2,minmax(0,1fr))}.ai-grid h3{padding:8px;font-size:13px}}
+@media (prefers-reduced-motion:reduce){.ai-grid article,.ai-grid img{transition:none}.ai-grid article:hover,.ai-grid article:active{transform:none}.ai-grid article:hover img{transform:none}}
+`,
     jsBody: `
 const root=context.root,sdk=context.sdk,signal=context.signal;
 function render(params){

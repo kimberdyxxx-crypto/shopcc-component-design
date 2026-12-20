@@ -46,7 +46,19 @@ export const batch2Collections = [
       },
     },
     htmlCode: `<section class="ai-ptabs"><div class="ai-ptabs__tabs" data-tabs role="tablist"></div><div class="ai-ptabs__panel" data-panel></div><div data-plugin-slot="catalog-section-after"></div><p data-status></p></section>`,
-    cssCode: `.ai-ptabs{padding:12px;font-family:system-ui,sans-serif}.ai-ptabs__tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.ai-ptabs__tabs button{border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer}.ai-ptabs__tabs button[aria-selected="true"]{background:#0f172a;color:#fff}.ai-ptabs__panel{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}.ai-ptabs a{text-decoration:none;color:#111;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden}.ai-ptabs img{width:100%;aspect-ratio:1;object-fit:cover;display:block}`,
+    cssCode: `
+.ai-ptabs{padding:12px;font-family:system-ui,sans-serif}
+.ai-ptabs__tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.ai-ptabs__tabs button{border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;transition:background-color .16s ease,color .16s ease,border-color .16s ease}
+.ai-ptabs__tabs button[aria-selected="true"]{background:#0f172a;color:#fff}
+.ai-ptabs__panel{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.ai-ptabs a{display:block;min-width:0;text-decoration:none;color:#111;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;transition:transform .18s ease,box-shadow .18s ease}
+.ai-ptabs a:active{transform:scale(.98)}
+@media(hover:hover){.ai-ptabs a:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(15,23,42,.08)}}
+.ai-ptabs img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+@media (width < 768px){.ai-ptabs{padding:10px}.ai-ptabs__panel{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+@media (prefers-reduced-motion:reduce){.ai-ptabs a,.ai-ptabs__tabs button{transition:none}.ai-ptabs a:hover,.ai-ptabs a:active{transform:none}}
+`,
     jsBody: `
 const root=context.root,sdk=context.sdk,signal=context.signal;
 let active=0, seq=0;
@@ -153,7 +165,18 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(load);
     defaultParams: { limit: 12 },
     properties: { limit: { type: 'number', title: '最多显示', default: 12 } },
     htmlCode: `<section class="ai-ccards"><div class="ai-ccards__grid" data-grid></div><div data-plugin-slot="catalog-section-after"></div><p data-status></p></section>`,
-    cssCode: `.ai-ccards{padding:12px;font-family:system-ui,sans-serif}.ai-ccards__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}.ai-ccards a{display:block;text-decoration:none;color:#111;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden}.ai-ccards img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#f8fafc}.ai-ccards .body{padding:8px;font-size:13px}`,
+    cssCode: `
+.ai-ccards{padding:12px;font-family:system-ui,sans-serif}
+.ai-ccards__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.ai-ccards a{display:block;min-width:0;text-decoration:none;color:#111;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;transition:transform .18s ease,box-shadow .18s ease}
+.ai-ccards a:active{transform:scale(.98)}
+@media(hover:hover){.ai-ccards a:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(15,23,42,.08)}}
+.ai-ccards img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#f8fafc;transition:transform .24s ease}
+@media(hover:hover){.ai-ccards a:hover img{transform:scale(1.03)}}
+.ai-ccards .body{padding:8px;font-size:13px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (width < 768px){.ai-ccards{padding:10px}.ai-ccards__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ai-ccards .body{font-size:12px}}
+@media (prefers-reduced-motion:reduce){.ai-ccards a,.ai-ccards img{transition:none}.ai-ccards a:hover,.ai-ccards a:active{transform:none}.ai-ccards a:hover img{transform:none}}
+`,
     jsBody: `
 const root=context.root,sdk=context.sdk,signal=context.signal;
 let seq=0;
@@ -185,18 +208,53 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(load);
     acceptanceRef: 'classic-collection-list-page',
     componentKey: 'ai-checklist-collection-list-page',
     componentName: 'AI-专辑列表页',
-    description: '专辑列表页主体：空态/失败/重试，catalog-results-after。',
+    description: '专辑列表页主体：空态/失败/重试，catalog-results-after；列数 2/3/4 可选（桌面默认 3 列，平板最多 3 列，手机 2 列）。',
     category: '页面组件',
     pageType: '专辑列表页',
     functions: ['catalog-list'],
     loadingBox: LB.page,
-    propertyOrder: [],
-    defaultParams: {},
-    properties: {},
+    propertyOrder: ['columns'],
+    defaultParams: { columns: '3' },
+    properties: {
+      columns: {
+        type: 'string',
+        title: '电脑端每行列数',
+        default: '3',
+        enum: ['2', '3', '4'],
+        'x-editor': {
+          control: 'select',
+          choices: [
+            { label: '2 列', value: '2' },
+            { label: '3 列（默认）', value: '3' },
+            { label: '4 列', value: '4' },
+          ],
+        },
+      },
+    },
     htmlCode: `<section class="ai-clp"><div data-status></div><div class="ai-clp__grid" data-grid></div><div data-plugin-slot="catalog-results-after"></div><button type="button" data-retry hidden>Retry</button></section>`,
-    cssCode: `.ai-clp{padding:16px;font-family:system-ui,sans-serif}.ai-clp__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}.ai-clp a{text-decoration:none;color:#0f172a;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;display:block}.ai-clp img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#f8fafc}.ai-clp .body{padding:10px}`,
+    cssCode: `
+.ai-clp{padding:16px;font-family:system-ui,sans-serif}
+.ai-clp__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ai-clp__grid[data-cols="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ai-clp__grid[data-cols="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ai-clp__grid[data-cols="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ai-clp a{text-decoration:none;color:#0f172a;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;display:block;min-width:0;transition:transform .18s ease,box-shadow .18s ease}
+.ai-clp a:active{transform:scale(.98)}
+@media(hover:hover){.ai-clp a:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(15,23,42,.08)}}
+.ai-clp img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#f8fafc;transition:transform .24s ease}
+@media(hover:hover){.ai-clp a:hover img{transform:scale(1.03)}}
+.ai-clp .body{padding:10px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (width < 1024px){.ai-clp__grid,.ai-clp__grid[data-cols="4"]{grid-template-columns:repeat(3,minmax(0,1fr))}.ai-clp__grid[data-cols="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (width < 768px){.ai-clp{padding:12px}.ai-clp__grid,.ai-clp__grid[data-cols="2"],.ai-clp__grid[data-cols="4"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ai-clp .body{padding:8px;font-size:13px}}
+@media (prefers-reduced-motion:reduce){.ai-clp a,.ai-clp img{transition:none}.ai-clp a:hover,.ai-clp a:active{transform:none}.ai-clp a:hover img{transform:none}}
+`,
     jsBody: `
 const root=context.root,sdk=context.sdk,signal=context.signal;
+function syncCols(){
+  const raw=String(context.params?.columns||'3');
+  const grid=root.querySelector('[data-grid]');
+  if(grid) grid.setAttribute('data-cols',['2','3','4'].includes(raw)?raw:'3');
+}
 async function load(){
   const grid=root.querySelector('[data-grid]'); const retry=root.querySelector('[data-retry]');
   if(retry) retry.hidden=true; setText(root.querySelector('[data-status]'),'');
@@ -213,7 +271,9 @@ async function load(){
   }catch{ setText(root.querySelector('[data-status]'),'Failed.'); if(retry) retry.hidden=false; }
 }
 root.querySelector('[data-retry]')?.addEventListener('click',()=>load(),{signal});
+syncCols();
 await load();
+if(typeof context.onParamsChange==='function') context.onParamsChange(()=>syncCols());
 `,
   },
 
@@ -233,7 +293,17 @@ await load();
       limit: { type: 'number', title: '数量', default: 8 },
     },
     htmlCode: `<section class="ai-col"><h2 data-title></h2><div class="ai-col__grid" data-grid></div><div data-plugin-slot="catalog-section-after"></div><p data-status></p></section>`,
-    cssCode: `.ai-col{padding:16px;font-family:system-ui,sans-serif}.ai-col h2{margin:0 0 12px;font-size:22px}.ai-col__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.ai-col a{display:block;text-decoration:none;color:#111}.ai-col img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#f1f5f9}`,
+    cssCode: `
+.ai-col{padding:16px;font-family:system-ui,sans-serif}
+.ai-col h2{margin:0 0 12px;font-size:22px}
+.ai-col__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.ai-col a{display:block;min-width:0;text-decoration:none;color:#111;transition:transform .18s ease}
+.ai-col a:active{transform:scale(.98)}
+@media(hover:hover){.ai-col a:hover{transform:translateY(-2px)}}
+.ai-col img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#f1f5f9}
+@media (width < 768px){.ai-col{padding:12px}.ai-col h2{font-size:18px}.ai-col__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+@media (prefers-reduced-motion:reduce){.ai-col a{transition:none}.ai-col a:hover,.ai-col a:active{transform:none}}
+`,
     jsBody: `
 const root=context.root,sdk=context.sdk,signal=context.signal;
 async function load(){
@@ -326,7 +396,19 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(load);
     defaultParams: { pageSize: 12 },
     properties: { pageSize: { type: 'number', title: '每页条数', default: 12 } },
     htmlCode: `<section class="ai-cpp"><header><h1 data-title></h1><p data-desc></p></header><div data-status></div><div class="ai-cpp__grid" data-grid></div><div data-plugin-slot="catalog-results-after"></div><div class="ai-cpp__pager"><button type="button" data-prev>Prev</button><span data-page></span><button type="button" data-next>Next</button><button type="button" data-retry hidden>Retry</button></div></section>`,
-    cssCode: `.ai-cpp{padding:16px;font-family:system-ui,sans-serif}.ai-cpp h1{margin:0 0 6px;font-size:28px}.ai-cpp__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}.ai-cpp a{display:block;text-decoration:none;color:#111;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;transition:transform .15s ease}.ai-cpp a:active{transform:scale(.97)}.ai-cpp img{width:100%;aspect-ratio:1;object-fit:cover;display:block}.ai-cpp .body{padding:8px;font-size:13px}.ai-cpp__pager{display:flex;gap:8px;align-items:center;margin-top:12px}@media(prefers-reduced-motion:reduce){.ai-cpp a{transition:none}}`,
+    cssCode: `
+.ai-cpp{padding:16px;font-family:system-ui,sans-serif}
+.ai-cpp h1{margin:0 0 6px;font-size:28px}
+.ai-cpp__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
+.ai-cpp a{display:block;min-width:0;text-decoration:none;color:#111;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;transition:transform .18s ease,box-shadow .18s ease}
+.ai-cpp a:active{transform:scale(.97)}
+@media(hover:hover){.ai-cpp a:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(15,23,42,.08)}.ai-cpp a:hover img{transform:scale(1.03)}}
+.ai-cpp img{width:100%;aspect-ratio:1;object-fit:cover;display:block;transition:transform .24s ease}
+.ai-cpp .body{padding:8px;font-size:13px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ai-cpp__pager{display:flex;gap:8px;align-items:center;margin-top:12px}
+@media (width < 768px){.ai-cpp{padding:12px}.ai-cpp h1{font-size:22px}.ai-cpp__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ai-cpp .body{font-size:12px}}
+@media (prefers-reduced-motion:reduce){.ai-cpp a,.ai-cpp img{transition:none}.ai-cpp a:hover,.ai-cpp a:active{transform:none}.ai-cpp a:hover img{transform:none}}
+`,
     jsBody: `
 const root=context.root,sdk=context.sdk,signal=context.signal;
 let page=1,total=0,seq=0,routeName='';

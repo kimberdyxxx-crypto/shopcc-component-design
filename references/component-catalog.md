@@ -19,6 +19,18 @@
 
 商品列表、专辑列表、专辑详情与搜索结果主体在整组结果后留 `catalog-results-after`。结果节点及分页更新时保留槽节点。独立商品卡片不声明页面结果槽，有真实商品或专辑列表的区块按[插槽表](component-shared.md#component-plugin-slots)确定区块槽。
 
+<a id="catalog-grid-mobile"></a>
+
+### 网格列数与手机端两列（商品 / 专辑卡片组件）
+
+- **列数选项必须覆盖全部取值（含桌面 3 列）**：商品列表 / 专辑列表类组件配置列数（例如 2 / 3 / 4 列，`columns` 参数，桌面默认 **3 列**）时，CSS 要为每个可选值写对应规则（`[data-cols="2"]`、`[data-cols="3"]`、`[data-cols="4"]` 或 `--cols-2 / --cols-3 / --cols-4` class），且桌面端（≥1024px）基础规则本身必须有 3 列默认定义 `grid-template-columns: repeat(3, minmax(0, 1fr))`。**常见错误是只写了 2 列和 4 列两套 class，把列数都放进平板 / 手机的媒体查询里，导致桌面端默认 3 列时没有任何规则匹配、网格退回单列，每张商品卡占满整行，4:5 的图片被拉得特别大。** JS 读取列数写入 `data-cols` / class，非法值回退默认 3 列；切换列数属于纯样式变化，只更新属性、不重新请求数据。平板（`768px ≤ width < 1024px`）与手机（`width < 768px`）在媒体查询里给出各档列数（平板最多 3 列、手机固定 2 列）。
+- **手机端（`width < 768px`）一排 2 个**：商品卡片、全部商品页、商品卡片横滑（每屏 2 张）、专辑卡片、专辑列表页、专辑商品网格、商品选项卡等卡片型组件默认 `grid-template-columns: repeat(2, minmax(0, 1fr))`，不要用 `auto-fill` + `minmax(160px, 1fr)` 或单列 `1fr` 让窄屏只剩 1 列、把页面拉得很长。手机端卡片信息收敛：图片统一比例（商品 1:1 / 4:5，专辑 4:3），标题最多 2 行（`-webkit-line-clamp:2` + `overflow:hidden`），次要信息单行省略或隐藏，内边距 / 间距 8–12px，`min-width:0` + `overflow-wrap:anywhere` 避免长词撑破；价格与按钮同排、触控目标 ≥ 40px。
+- **移动端不臃肿**：首屏 / 列表一屏尽量看到 2 排（约 4 张）卡片；筛选 / 排序在手机端折叠为抽屉或横向滚动条；弹层 / 抽屉在窄屏全宽或底部抽屉并内部滚动；`loadingBox.mobile` 按手机端真实首屏高估算；不写死超大 `min-height`。
+- **例外**：客户评价组件手机端保持 1 列 × 最多 4 条（见[客户评价组件](#customer-reviews-component)）；商品详情左右分栏、单个商品、表单 / 表格保持单列（见[前端实现约束](component-basics.md#mobile-grid)）。
+- **过渡动画**：卡片 hover 轻抬升 + 图片微缩放、按钮 hover / active 按压、Tab / 筛选切换与弹层进出场要有克制的过渡（内联 CSS，`prefers-reduced-motion` 降级），参考[动画与操作反馈](component-basics.md#animation)及 21st.dev 的 hover / transition 思路。
+
+验收：逐个切换 2 / 3 / 4 列，在桌面、平板、手机三档宽度确认实际列数（桌面 3 列就是 3 列）；手机端确认每排 2 张、无横向溢出、页面不过分拉长。
+
 <a id="catalog-reviews"></a>
 
 ## 真实评价
