@@ -89,6 +89,7 @@ curl --silent --show-error --write-out '\nHTTP %{http_code}\n' \
 - **页头 / 页脚**：Logo 必须提供电脑端与手机端两个大小参数（`logoDesktopSize` / `logoMobileSize`，`integer` + `unit:"px"`）；页尾社媒账号内置内联 SVG 图标（24 枚，见 `references/assets/social-icons/`）
 - **主图**：配置必须同时有电脑端图片与手机端图片；只填电脑端时手机端按手机端比例裁切电脑端图片显示
 - **专辑列表**：专辑列表页与专辑卡片不显示专辑内商品数量（不渲染 `productCount`）
+- **商品详情价格**：顶部价格与划线原价必须按「当前 SKU 单价 × 数量」计算，切换 SKU、修改数量（`input` / `change`）与币种变化时都重算，不能只显示单价
 - **模板复用**：优先使用接口返回内容（`sdk.shop.info`、`sdk.navigationData.get`、`sdk.collection.list` 等），静态参数仅作兜底
 - **硬缺口禁止**：8 条官方点名的常见缺失（空事件桩、SKU 按显示名拼接、结账省略进阶契约等）
 

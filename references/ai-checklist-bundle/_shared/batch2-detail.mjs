@@ -91,14 +91,17 @@ function currentSku(){ return findSku(product, selected); }
 
 async function paintPrice(){
   const sku=currentSku();
-  const price=sku?.price ?? product?.minPrice;
+  // 顶部价格与划线原价都按当前 SKU 单价 × 数量计算；数量变化时同步重算。
+  const count=qty();
+  const unit=Number(sku?.price ?? product?.minPrice);
+  const price=Number.isFinite(unit)?unit*count:unit;
   setText(root.querySelector('[data-price]'), await moneyText(sdk, price, signal));
   const compare=root.querySelector('[data-compare]');
-  const original=sku?.originalPrice;
+  const original=Number(sku?.originalPrice);
   if(compare){
-    const show=Number(original)>Number(price);
+    const show=Number.isFinite(original)&&original>Number(sku?.price ?? product?.minPrice);
     compare.hidden=!show;
-    if(show) compare.textContent=await moneyText(sdk, original, signal);
+    if(show) compare.textContent=await moneyText(sdk, original*count, signal);
   }
 }
 
@@ -141,7 +144,9 @@ function paintVariants(){
 
 function qty(){
   const n=Number(root.querySelector('[data-qty]')?.value||1);
-  return Number.isFinite(n)&&n>1?Math.floor(n):1;
+  if(!Number.isFinite(n)) return 1;
+  const f=Math.floor(n);
+  return f>=1?Math.min(999,f):1;
 }
 
 function syncStock(){
@@ -229,7 +234,9 @@ root.querySelector('[data-buy]')?.addEventListener('click', async ()=>{
   const ok=await addToCart();
   if(ok && flags.enableBuyNow) sdk.navigation?.navigate?.('/checkout');
 },{signal});
-root.querySelector('[data-qty]')?.addEventListener('change',()=>syncStock(),{signal});
+const onQtyChange=()=>{ paintPrice(); syncStock(); };
+root.querySelector('[data-qty]')?.addEventListener('input',onQtyChange,{signal});
+root.querySelector('[data-qty]')?.addEventListener('change',onQtyChange,{signal});
 
 if(flags.floatBar){
   const floatEl=root.querySelector('[data-float]');

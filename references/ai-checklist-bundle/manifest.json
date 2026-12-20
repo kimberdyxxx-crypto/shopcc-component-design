@@ -354,7 +354,7 @@
       ],
       "category": "页面组件",
       "status": "generated",
-      "bytes": 18479
+      "bytes": 18907
     },
     {
       "componentKey": "ai-checklist-faq",
@@ -657,7 +657,7 @@
       ],
       "category": "页面组件",
       "status": "generated",
-      "bytes": 18477
+      "bytes": 18905
     },
     {
       "componentKey": "ai-checklist-product-detail-new-a",
@@ -672,7 +672,7 @@
       ],
       "category": "页面组件",
       "status": "generated",
-      "bytes": 18386
+      "bytes": 18814
     },
     {
       "componentKey": "ai-checklist-product-detail-new-b",
@@ -687,7 +687,7 @@
       ],
       "category": "页面组件",
       "status": "generated",
-      "bytes": 18366
+      "bytes": 18794
     },
     {
       "componentKey": "ai-checklist-product-list",
@@ -848,5 +848,5 @@
       "bytes": 9303
     }
   ],
-  "updatedAt": "2026-12-20T10:00:27.062Z"
+  "updatedAt": "2026-12-20T10:16:07.991Z"
 }

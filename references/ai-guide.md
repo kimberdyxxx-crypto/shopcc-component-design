@@ -1061,7 +1061,13 @@ function update() {
   const sku = currentSku(), valid = validate();
   const readOnly = sdk.runtime?.readOnly === true && sdk.cart?.preview !== true;
   add.disabled = buy.disabled = pending || !valid || readOnly;
-  if (sku && currency) $('[data-product-price]').textContent = sdk.currency.formatMoney(sdk.currency.convertMinorUnits(Number(sku.price), currency), currency);
+  // 顶部价格按当前 SKU 单价 × 数量计算；数量非法时按 1 显示，避免出现 NaN 或 0 元。
+  const count = Number(quantity.value);
+  const qtySafe = Number.isSafeInteger(count) && count >= 1 && count <= 999 ? count : 1;
+  if (sku && currency) {
+    const total = Number(sku.price) * qtySafe;
+    $('[data-product-price]').textContent = sdk.currency.formatMoney(sdk.currency.convertMinorUnits(total, currency), currency);
+  }
 }
 async function submit(goCheckout) {
   if (pending) return;
@@ -1142,6 +1148,7 @@ try {
 | 金额被重复换算或乘100 | snapshot金额已是目标币种整数分；只用formatMoney显示 |
 | 连点重复加购 | pending必须在await之前置true并禁用按钮，错误后恢复，不只改变按钮文案 |
 | 换规格后仍加旧SKU | 点击时重新读取当前SKU与数量，不能固定第一次初始化的闭包值 |
+| 顶部价格不随数量变化 / 加购金额没同步 | 价格渲染是否只取 `sku.price` 而没乘数量；数量控件的 `input` / `change` 是否触发价格重算；现价与划线原价都应按 `单价 × 数量` 计算 |
 | 组件删除后仍刷新或弹出 | events.on返回函数是否onCleanup，定时器/请求是否随signal销毁 |
 
 验收至少覆盖：绑定/取消菜单、多层菜单、错误/空菜单、同一页两份组件、游客及登录、加购成功/失败/连点、赠品、抽屉关闭与Escape、SKU切换及库存不足、预览不写真实数据、后台演示不可用提示。只有浏览器/导入器真实跑过的项目才写“已验证”，不能以文档声明代替验收。
