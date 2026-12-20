@@ -98,6 +98,17 @@ async function returnToCart() {
 
 首屏请求与手动刷新沿用指南的无字加载占位。服务端已返回 `pending` 时显示待确认文案，后台轮询期间保留该状态。
 
+### 订单商品明细（按模板风格展示）
+
+支付结果页在模板风格允许的布局内展示买家购买的商品：商品图、商品名、规格和数量。数据必须来自订单查询接口，不得写死、伪造或从 URL 参数拼凑。
+
+- `sdk.paymentResult.read()` 只把 `orderNo/status/currency/payAmount/checkoutRetryable/msg` 传给 `renderResult`，**不包含订单商品**；商品明细用同一 SDK 的 `sdk.order.paymentResult({orderNo}, {signal: context.signal})` 读取返回订单的 `items`（缺失时回退 `orderItems`）。`orderNo` 用 `sdk.navigation.segment('/payment-result')` 取得，与 `read()` 同一路由来源。
+- 每行字段：`productName`（商品名）、`skuName`（规格）、`image`（为空时回退 `skuImage` / `productImage`）、`quantity`（数量），可选 `productRouteName` 用于站内商品链接；行金额用订单 `currency` 和整数最小单位，只 `formatMoney`、不再换算。字段缺失时省略对应元素，不输出 `undefined`。
+- 状态渲染、轮询与 `payment.succeeded` / `payment.failed` 分发仍由 `sdk.paymentResult.read()` 负责；商品查询与状态查询共享 `context.signal` 和请求序号，离开页面或旧实例的迟到结果忽略，不重复发起重叠请求。
+- 商品图使用订单缩略图档位（`64/96/128/192`），按 `component-basics.md#image-width-contract` 为受管公开位图 URL 补 `width`；商品名、规格用 `textContent` 写入，规格为空时不渲染空行。商品区的列表 / 卡片结构、间距、圆角、配色、字号跟随当前模板与站点风格，不套用与模板无关的默认样式。
+- 代客订单非 draft 状态只返回 `orderNo/status/payAmount/currency`，`items` 缺失或为空时隐藏整个商品区，不显示占位商品；商品查询失败时保留状态区与手动刷新，商品区可重试或隐藏，不得用假商品填充。装修预览使用本地示例商品，不调用真实订单接口。
+- 刷新或轮询只更新状态区，保留 `payment-result-status-after` 插槽节点、商品区与操作组现有焦点；商品区作为订单摘要放在状态说明与操作组之间，不移动必留槽位置。
+
 支付渠道回跳、订单创建、支付窗口关闭和 URL 中的状态参数都只作为进入或刷新查单的契机。结果展示、终态处理和回调以同店订单的服务端查询为准。重试入口复用既有结账恢复流程，由该流程核实资格并重新报价。二次查单期间继续保留明确的结果提示。
 
 ### 成功与失败钩子
@@ -129,5 +140,6 @@ async function returnToCart() {
 | 过期、取消、退款、待确认、查询失败和超时 | 分别展示对应说明与可用操作，两个回调均不触发。 |
 | 切页、卸载后响应返回 | 取消轮询，旧实例不写页面或执行结果回调。 |
 | 装修预览 | 可查看示例成功、失败和待确认状态，预览交互使用隔离数据。 |
+| 商品明细（启用时） | 普通订单显示 `items` 的商品图、商品名、规格、数量，缩略图带 `width` 档位，商品区风格跟随模板；`items` 缺失 / 为空、代客订单非 draft 与商品查询失败时隐藏商品区且状态区、插槽与刷新可用。 |
 
 [现行支付结果 JSON 示例](examples/v2-open-payment-result-page.json)覆盖现有 SDK 查单、状态和轮询契约。

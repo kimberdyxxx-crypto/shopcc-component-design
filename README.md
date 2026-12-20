@@ -85,7 +85,7 @@ curl --silent --show-error --write-out '\nHTTP %{http_code}\n' \
 - **必填**：`paramsSchema.x-editor.category` / `sdkVersion` / `loadingBox`（desktop / tablet / mobile 三档）；页面组件加 `pageType` 与 `functions`
 - **图片**：ShopCC 受管公开位图 URL 展示位必须补 `?width=档位`
 - **评价**：公开评价 `sdk.review.*` / `review.v2.*`；订单内评价 `sdk.review.mountOrder` 或 `review.v2.order` + `submit`
-- **支付结果**：新制用 `sdk.paymentResult.read(renderResult, {signal})`
+- **支付结果**：新制用 `sdk.paymentResult.read(renderResult, {signal})`；按模板风格展示订单商品（商品图、商品名、规格）时，用 `sdk.order.paymentResult({orderNo}, {signal})` 读取 `items`，`read()` 不含订单商品
 - **硬缺口禁止**：8 条官方点名的常见缺失（空事件桩、SKU 按显示名拼接、结账省略进阶契约等）
 
 完整细节见 `SKILL.md` 与 `references/`。
