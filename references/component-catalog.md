@@ -35,6 +35,22 @@ SDK 2.26.0 提供 `sdk.review.v2.summary({productId}, {signal})` 和 `sdk.review
 
 本轮为本地简化能力，正式启用需要对应服务端、原表字段迁移、同版 SDK 和已更新的组件。装修预览仍使用隔离演示数据。
 
+<a id="customer-reviews-component"></a>
+
+### 客户评价组件（随商品详情同步制作）
+
+制作「页面组件 / 商品详情页」的商品详情组件时，必须**同步交付一个独立的客户评价组件**，不要在商品详情组件里内嵌评价列表、评价图片、查看全部评价按钮或评价弹窗（商品详情只保留星级摘要与 `subtitle`）。
+
+- **声明**：`category:"店铺信任"`，不写 `pageType`，`x-editor.functions` 含 `reviews`；`minimumSdkVersion` 与 `x-editor.sdkVersion` 均为 `2.26.0`；保留 `product-reviews-after` 插槽。
+- **商品标识**：用 `sdk.navigation.segment('/products')` 取当前 `routeName`，再 `sdk.product.detail({routeName}, {signal})` 解析 `product.id`；缺少路由时显示不可用，不猜 ID、不请求。
+- **真实评价**：`sdk.review.page({productId, page, size}, {signal})`（或 `sdk.review.v2.page({productId, page, size, rating?, photosOnly?}, {signal})`）与 `sdk.review.summary` / `sdk.review.v2.summary` 读取；行取 `rating`、`title`、`content`、`customerName`、`reviewTime`、`images`、`replyContent`、`skuName`；只有服务端 `verified === true` 的购买评价才能显示「已购买 / Verified」标识。
+- **虚拟评价回退**：接口成功返回但 `records` 为空 / `total` 为 0 时，显示组件内置的虚拟评价样例（如 4 条，含星级、文字、客户名、日期与占位图，使用本地示例图或内联 SVG 占位，不标 Verified，不写死真实客户信息）；请求失败仍显示失败提示与重试，**不把失败当空评价**。真实评价存在时一律优先显示真实数据，不得混入虚拟评价。
+- **布局**：默认列表电脑端一排 4 个、最多显示 4 条（`grid-template-columns: repeat(4, minmax(0, 1fr))`，数据 `slice(0, 4)`）；手机端（`width < 768px`）一排 1 个、最多显示 4 条（`grid-template-columns: 1fr`）。
+- **查看全部评价**：必须提供「View all reviews」按钮。`paramsSchema` 用 `select` 参数（如 `reviewsDisplayMode`，值 `modal` / `inline`，中文标题与选项文案）切换两种展示：
+  - `modal`：点击弹出对话框展示该商品全部客户评价（含图片、星级、文字、客户名、日期、商家回复、规格等），弹窗必须有关闭 / 退出按钮（内联 SVG 图标、`aria-label`、可聚焦），支持 Esc、点击遮罩关闭、关闭后焦点归还触发按钮；弹窗打开期间锁定背景滚动，关闭或卸载时释放。
+  - `inline`：点击后在页面内直接平铺展示全部评价，并显示「Collapse reviews」收起按钮，点击收起回默认 4 条列表；展开 / 收起同步 `aria-expanded`。
+- **加载与状态**：查看全部时按分页读取（`page` / `size`，直到取完 `total` 或达到合理上限，期间显示加载态并阻止重复点击）；切换商品或卸载时取消旧请求并忽略迟到响应；星级用内联 SVG 星形（支持半星），评价图用 `withImageWidth` 补 `width`（评价缩略图 64/96/128/192，大图 640/960），所有文字用 `textContent`。
+
 页面详情从已配置路由取标识。商品详情为 /products/{routeName}，专辑详情为 /collections/{routeName}。专辑商品查询需要 ID 时可从本店选项解析并传入 API。对外链接始终用 routeName。缺失或失效时显示空态，不能把 ID 拼进 URL。更换专辑或翻页时保持最新请求优先。
 
 展示价格需读[价格规范](component-shared.md)。加购按钮需读[购物车指南](component-cart.md)。只做展示不需要加购接口。单商品配置与默认参数覆盖参见[单商品配置](product-component-config-guide.md)。
@@ -43,7 +59,7 @@ SDK 2.26.0 提供 `sdk.review.v2.summary({productId}, {signal})` 和 `sdk.review
 
 ## 商品详情主体
 
-填写 category「页面组件」、pageType「商品详情页」，在 `minimumSdkVersion` 与 `paramsSchema["x-editor"].sdkVersion` 同时填写 `2.26.0`。普通商品详情交付涵盖商品图文、SKU、实时价格、库存、数量和加购。明确要求纯展示时可省略购买能力。按下方 SDK 签名实现，并执行[商品详情必跑检查](component-basics.md#product-detail-validation)。
+填写 category「页面组件」、pageType「商品详情页」，在 `minimumSdkVersion` 与 `paramsSchema["x-editor"].sdkVersion` 同时填写 `2.26.0`。普通商品详情交付涵盖商品图文、SKU、实时价格、库存、数量和加购。明确要求纯展示时可省略购买能力。按下方 SDK 签名实现，并执行[商品详情必跑检查](component-basics.md#product-detail-validation)。**交付商品详情组件时必须同步交付独立的客户评价组件**（见[客户评价组件](#customer-reviews-component)），商品详情组件内不放客户评价内容。
 
 价格后留 `product-detail-price-after`，有主购买操作组时在其后留 `product-detail-actions-after`，有规格选择区时在其后留 `product-detail-variants-after`。纯展示详情按实际区域保留价格和规格槽。切换 SKU 或币种时保留已声明的槽节点。
 
@@ -60,7 +76,7 @@ SDK 成功时直接返回商品对象；缺失商品抛业务错误。缺少有�
 |---|---|
 | 商品基础 | id（字符串）、name、routeName、subtitle（商品副标题）、description、images、minPrice |
 | 规格与组合 | attr 描述规格组和可选值；skus 是已存在的规格组合，行字段 id（SKU 字符串）、name、specs（索引映射）、stock、price、originalPrice、image；另有 tag、tagColor |
-| 其他可选内容 | tags、collections 等。评价由独立接口读取，仅在模块展示评价时调用 |
+| 其他可选内容 | tags、collections 等。评价由独立接口读取，仅在模块展示评价时调用；**商品详情组件本身不渲染评价列表 / 评价图片 / 查看全部评价按钮或弹窗**，客户评价由独立的客户评价组件承担（见[客户评价组件](#customer-reviews-component)） |
 
 组合以实际 SKU 记录为准，不能靠规格名拼出 SKU，也不能假定所有组合都存在。默认商品详情读取 attr[].values，以值在数组中的位置匹配 skus[].specs 的索引；规格组标识兼容组名或组索引。可选值可以是字符串或带 value／name／label 的对象。选不到组合、库存缺失／售罄或数量超库存时禁用购买操作。详情不保证返回 skus[].available 字段；需要独立可售性时使用已有校验，提交结果仍以 SDK 为准。SKU 图片为空回退 images[0]，画廊为空给占位。description 按富文本安全规则渲染，标题用 textContent。`subtitle` 是商家在商品编辑中填写的副标题，详情接口以字符串返回，未填写时为空字符串；展示用 textContent，空值按业务约定兜底（例如回退自定义简介文案），接口失败时也保留兜底显示。
 

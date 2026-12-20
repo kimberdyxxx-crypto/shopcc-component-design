@@ -152,8 +152,8 @@ const deep = [
   },
   {
     key: 'ai-checklist-product-detail-new-b',
-    need: ['review.page', 'guestMessage'],
-    note: 'New B 应接评价分页与询问 guestMessage',
+    need: ['guestMessage'],
+    note: 'New B 应接询问 guestMessage（客户评价由独立评价组件承担）',
   },
   {
     key: 'ai-checklist-header',
