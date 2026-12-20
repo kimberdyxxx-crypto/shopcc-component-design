@@ -547,6 +547,7 @@ if (typeof context.onParamsChange === 'function') context.onParamsChange(render)
 | 默认值和色板不一致 | 对齐 Schema.default、defaultParams、CSS 和 JS，默认用六位 HEX |
 | 透明色或预设不生效 | 核对目标环境共用色板资源及作者颜色解析是否丢弃alpha；当前宿主支持透明度，不能再按旧原生色板上限解释 |
 | 试稿有色板，导入后却没有 | 试稿是否手写颜色控件但最终 JSON 漏声明；两者必须共用候选 Schema |
+| 商品图或整站图片发灰 / 变色 | 是否给全套组件套了同一个颜色蒙版或 `filter: grayscale/sepia/hue-rotate/saturate(0)`；遮罩只用于文字对比（局部渐变）、模态背景、hover 或装饰，风格化去色要可关 / 可调浓度并默认保持原色 |
 | 改一份组件，其他实例也变色 | 改用 context.root 查询，排查全局变量、固定 ID、共享参数和 body/:root 样式 |
 
 验收要同时看到可点击色板与色值框，逐字段选色并确认对应预览改变；再检查手动 HEX、重置、手机预览和两个实例不串色。值变了但组件不变不算接入完成。未运行真实工作台时，明确写“Schema/组件初始化已检查，真实编辑器及浏览器视觉待验证”。
@@ -1159,6 +1160,7 @@ try {
 | 手机端画面臃肿冗长 | 是否保留桌面超大 `min-height` / 大字号 / 大内边距；弹层 / 抽屉窄屏是否未改全宽或底部抽屉、未限制 `max-height` 与内部滚动；筛选是否整屏纵向铺开（应收成抽屉或横向滚动）；`loadingBox.mobile` 是否仍沿用桌面高度 |
 | 组件没有过渡动画 / 动画写得乱 | 卡片和按钮是否只有静态样式、没有 hover 抬升 / 图片微缩放 / `:active` 按压；是否写了 `transition: all` 或动画 `width/height/top/left`；是否缺 `@media (prefers-reduced-motion: reduce)` 降级；是否默认 `opacity:0` 靠动画事件才显示（必须静态可见）；是否误引入 framer-motion / 外部脚本等 21st.dev 的依赖（只能借鉴思路，用内联 CSS 重写） |
 | 专辑没显示副标题 / 渲染出空行 | `sdk.collection.list` / `sdk.collection.detail` 返回的 `subtitle` 是否用 `textContent` 展示在专辑名下方或卡片标题下；`null` / 空串 / 缺省时是否不渲染空元素；是否把 `description` 当副标题或写死文案；是否误把 `productCount` 又显示出来 |
+| 图片插入后失去本身颜色 / 整套组件发灰 | 是否把同一个颜色蒙版或去色滤镜套到全套组件（同色 `rgba` 罩层、`filter: grayscale/sepia/saturate(0)`、`mix-blend-mode`、共用 `::after`）；商品卡 / 专辑卡 / 评价图应保原色，遮罩只用于文字对比（局部渐变）、模态背景、hover 或装饰；风格化去色要能关 / 能调浓度并默认原色，见[色彩蒙版与图片本色](component-basics.md#color-overlay) |
 | 组件缺图时留空 / 用本机路径 / 假占位 | 先看参考制作链接（源码 / CSS 背景 / `srcset` / 网络请求）里是否有能直接复用的图片 URL，有就直接复用；没有、不可直链或防盗链时到公开图库（Pinterest、Unsplash、Pexels、Pixabay 等）找可商用直链；都不行才用生图能力按目标比例生成并注明；默认图不能是本机路径 / `blob:` / `data:` / 过期签名地址，图片字段要可编辑 |
 | 组件删除后仍刷新或弹出 | events.on返回函数是否onCleanup，定时器/请求是否随signal销毁 |
 

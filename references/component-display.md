@@ -18,3 +18,5 @@
 展示组件的手机端与动效：媒体网格 / 网格盒子 / 图集在手机端（`width < 768px`）至少每排 2 格（`repeat(2, minmax(0, 1fr))`），不要把网格盒子塌成单列；卡片、图片、按钮的 hover / 按下、展开收起、弹层进出场要有克制的过渡动画（内联 CSS，`prefers-reduced-motion` 降级），不要 `transition: all`，参考[手机端适配与网格列数](component-basics.md#mobile-grid)与[动画与操作反馈](component-basics.md#animation)。
 
 需要图片素材时遵循[图片素材获取顺序](component-basics.md#image-sourcing)：先复用参考制作链接里能直接复用的图片地址；没有或不可直链时到公开图库找可商用直链；都不行再用生图能力按目标比例生成，默认图保持在可编辑图片参数里。
+
+色彩与遮罩：全套组件不要共用同一个颜色蒙版或去色滤镜（会让商品图、专辑封面失去本身颜色）；主图 / 轮播上的文字用局部渐变遮罩并可调浓度，伙伴 Logo 一类的统一灰度做成可关闭参数、默认保持原色并在 hover 恢复彩色，见[色彩蒙版与图片本色](component-basics.md#color-overlay)。

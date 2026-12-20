@@ -462,7 +462,7 @@
       ],
       "category": "主图",
       "status": "generated",
-      "bytes": 11831
+      "bytes": 12661
     },
     {
       "componentKey": "ai-checklist-image-text-list",
@@ -593,7 +593,7 @@
       ],
       "category": "店铺信任",
       "status": "generated",
-      "bytes": 9150
+      "bytes": 9703
     },
     {
       "componentKey": "ai-checklist-partners",
@@ -852,5 +852,5 @@
       "bytes": 9303
     }
   ],
-  "updatedAt": "2026-12-20T17:12:59.033Z"
+  "updatedAt": "2026-12-20T18:43:15.896Z"
 }

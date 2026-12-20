@@ -523,19 +523,31 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(render);
     acceptanceRef: 'classic-partner-list-new-a',
     componentKey: 'ai-checklist-partner-list',
     componentName: 'AI-经典合作伙伴',
-    description: '合作伙伴 Logo 列表，可滑动浏览。',
+    description: '合作伙伴 Logo 列表，可滑动浏览；Logo 默认保持原色，统一灰度是可选风格开关。',
     category: '店铺信任',
     functions: ['display'],
     loadingBox: LB.short,
-    propertyOrder: ['partners'],
-    defaultParams: { partners: [{ label: 'Partner', image: '', href: 'https://example.com' }] },
-    properties: { partners: { type: 'array', title: '伙伴', items: mediaItem } },
+    propertyOrder: ['partners', 'grayLogos'],
+    defaultParams: { partners: [{ label: 'Partner', image: '', href: 'https://example.com' }], grayLogos: false },
+    properties: {
+      partners: { type: 'array', title: '伙伴', items: mediaItem },
+      grayLogos: { type: 'boolean', title: 'Logo 统一灰度（风格需要时开启）', default: false },
+    },
     htmlCode: `<section class="ai-pt"><div class="ai-pt__row" data-row tabindex="0"></div></section>`,
-    cssCode: `.ai-pt__row{display:flex;gap:18px;overflow:auto;padding:16px;align-items:center}.ai-pt img{height:40px;width:auto;max-width:120px;object-fit:contain;filter:grayscale(1)}.ai-pt a{display:inline-flex}`,
+    cssCode: `
+.ai-pt__row{display:flex;gap:18px;overflow:auto;padding:16px;align-items:center}
+.ai-pt img{height:40px;width:auto;max-width:120px;object-fit:contain;transition:filter .18s ease}
+.ai-pt__row[data-gray] img{filter:grayscale(1)}
+@media(hover:hover){.ai-pt a:hover img,.ai-pt a:focus-visible img{filter:none}}
+.ai-pt a{display:inline-flex}
+@media (prefers-reduced-motion:reduce){.ai-pt img{transition:none}}
+`,
     jsBody: `
 const root=context.root,sdk=context.sdk,signal=context.signal;
 function render(params){
   const box=root.querySelector('[data-row]'); if(!box) return; box.replaceChildren();
+  // 默认保持 Logo 原色；统一灰度是商家可开的风格选项。
+  box.toggleAttribute('data-gray', params?.grayLogos === true);
   for(const p of params?.partners||[]){
     const url=withImageWidth(p.image||'',256);
     const img=document.createElement('img'); if(url) img.src=url; img.alt=p.label||p.title||'Partner';

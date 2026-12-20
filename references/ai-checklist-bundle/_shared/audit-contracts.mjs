@@ -226,6 +226,18 @@ const deep = [
     soft: false,
   },
   {
+    key: 'ai-checklist-partner-list',
+    need: ['grayLogos', 'data-gray'],
+    note: 'Logo 统一灰度应为可选风格开关（默认原色，hover / focus 恢复）',
+    soft: false,
+  },
+  {
+    key: 'ai-checklist-hero',
+    need: ['scrimOpacity', '--hero-scrim'],
+    note: '主图文字遮罩应可调浓度，且只压文字区域不给整图罩色',
+    soft: false,
+  },
+  {
     key: 'ai-checklist-account',
     need: ['showMyReviews'],
     note: '账户中心「我的评价」入口（选做）应可关闭',

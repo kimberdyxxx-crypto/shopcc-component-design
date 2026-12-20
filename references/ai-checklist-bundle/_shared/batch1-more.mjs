@@ -544,12 +544,13 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(render);
     acceptanceRef: 'v2-default-hero',
     componentKey: 'ai-checklist-hero',
     componentName: 'AI-默认主图',
-    description: '主图/轮播：桌面与手机图、标题与主按钮；切换清空媒体时更新。',
+    description: '主图/轮播：桌面与手机图、标题与主按钮；文字遮罩只压文字区域且浓度可调，图片保持原色。',
     category: '主图',
     functions: ['display'],
     loadingBox: LB.hero,
-    propertyOrder: ['slides'],
+    propertyOrder: ['slides', 'scrimOpacity'],
     defaultParams: {
+      scrimOpacity: 35,
       slides: [{
         title: 'New arrivals',
         subtitle: 'Explore the latest collection',
@@ -575,6 +576,14 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(render);
           },
         },
       },
+      scrimOpacity: {
+        type: 'integer',
+        title: '文字遮罩浓度（%）',
+        default: 35,
+        minimum: 0,
+        maximum: 70,
+        'x-editor': { inputWidth: 'narrow', unit: '%' },
+      },
     },
     htmlCode: `<section class="ai-hero" data-root>
   <div class="ai-hero__media"><img data-desk alt=""/><img data-mob alt=""/></div>
@@ -582,12 +591,13 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(render);
   <div class="ai-hero__dots" data-dots></div>
 </section>`,
     cssCode: `
-.ai-hero{position:relative;min-height:420px;aspect-ratio:16/9;background:#111;color:#fff;font-family:Georgia,serif;overflow:hidden}
+.ai-hero{position:relative;min-height:420px;aspect-ratio:16/9;background:#111;color:#fff;font-family:Georgia,serif;overflow:hidden;--hero-scrim:.35}
 .ai-hero__media{position:absolute;inset:0}
 .ai-hero__media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
 .ai-hero__media img[data-mob]{display:none}
 .ai-hero__copy{position:relative;z-index:1;max-width:640px;padding:72px 24px;margin:0 auto;text-align:center}
-.ai-hero h2{margin:0 0 12px;font-size:clamp(28px,5vw,48px)}
+.ai-hero__copy::before{content:"";position:absolute;inset:-6% -8%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,var(--hero-scrim)) 0%,rgba(0,0,0,calc(var(--hero-scrim) * .6)) 55%,transparent 78%)}
+.ai-hero h2{margin:0 0 12px;font-size:clamp(28px,5vw,48px);text-shadow:0 1px 12px rgba(0,0,0,.32)}
 .ai-hero p{margin:0 0 20px;opacity:.9}
 .ai-hero a{display:inline-block;padding:10px 18px;background:#fff;color:#111;text-decoration:none;border-radius:999px}
 .ai-hero__dots{position:absolute;left:0;right:0;bottom:16px;display:flex;gap:8px;justify-content:center;z-index:2}
@@ -632,8 +642,14 @@ function paint(params){
     });
   }
 }
+function syncScrim(params){
+  const raw=Number(params?.scrimOpacity);
+  // 遮罩只压文字所在的局部区域，不给整张图套同色彩罩。
+  const pct=Number.isFinite(raw)?Math.max(0,Math.min(70,raw)):35;
+  root.style.setProperty('--hero-scrim',(pct/100).toFixed(2));
+}
 function boot(params){
-  clear(); idx=0; paint(params);
+  clear(); idx=0; syncScrim(params); paint(params);
   const slides=params?.slides||[];
   if(slides.length>1){ timer=setInterval(()=>{ idx=(idx+1)%slides.length; paint(params); }, 5000); }
 }

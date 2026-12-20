@@ -93,6 +93,7 @@ curl --silent --show-error --write-out '\nHTTP %{http_code}\n' \
 - **商品详情价格**：顶部价格与划线原价必须按「当前 SKU 单价 × 数量」计算，切换 SKU、修改数量（`input` / `change`）与币种变化时都重算，不能只显示单价
 - **购物车价格**：购物车页面 / 抽屉改数量后必须重新读取 `sdk.cart.snapshot` 重绘，行金额 = `unitPriceCents × quantity`、小计用新 `subtotalCents`（勾选时用有效选中行合计），只 `formatMoney` 不二次换算
 - **手机端与动效**：手机端（`width < 768px`）商品 / 专辑卡片默认一排 2 个（`repeat(2, minmax(0, 1fr))`）而不是 1 个，标题最多 2 行、次要信息收敛，避免页面臃肿冗长；网格列数选项（2 / 3 / 4，桌面默认 3 列）每一档都要有对应 CSS 规则，**桌面基础规则必须定义 3 列 `repeat(3, minmax(0, 1fr))`**，否则桌面 3 列会退化成单列、4:5 图片占满整行；卡片 hover 抬升 / 图片微缩放、按钮按下、展开收起与弹层进出场用内联 CSS 过渡并尊重 `prefers-reduced-motion`（可参考 21st.dev 的 hover / transition 思路，禁止引入其 framer-motion 等依赖）
+- **色彩与遮罩**：定好风格后不把同一个颜色蒙版 / 去色滤镜套到全套组件（会让商品图、专辑封面失去本身颜色）；内容图默认保持原色，遮罩只用于文字对比（局部渐变）、模态背景、hover 或装饰；风格化灰度 / 双色属于「风格需要」，只在需要的组件用、可关可调浓度并默认原色
 - **图片素材**：组件需要图片时按「参考制作链接直接复用图片地址 → 公开图库检索（如 Pinterest / Unsplash / Pexels / Pixabay）→ 大模型生图兜底」取素材；默认图为可公开访问的 HTTPS、字段可编辑、来源可追溯，禁止本机路径 / `blob:` / `data:` / 过期签名地址
 - **模板复用**：优先使用接口返回内容（`sdk.shop.info`、`sdk.navigationData.get`、`sdk.collection.list` 等），静态参数仅作兜底
 - **硬缺口禁止**：8 条官方点名的常见缺失（空事件桩、SKU 按显示名拼接、结账省略进阶契约等）
