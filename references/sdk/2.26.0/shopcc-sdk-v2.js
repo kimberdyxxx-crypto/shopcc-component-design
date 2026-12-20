@@ -4412,6 +4412,204 @@ var ShopccV2;
             "responseType": "Result<Object>",
             "source": "backend/src/main/java/com/hxj/shopcc/storefront/controller/StorefrontV2ProductConfigController.java",
             "bodyKeys": []
+        },
+        "ReviewV2Controller.order": {
+            "method": "GET",
+            "path": "/review/v2/order",
+            "scope": "storefront",
+            "auth": false,
+            "raw": false,
+            "query": [
+                "orderId"
+            ],
+            "parameters": [
+                {
+                    "kind": "RequestParam",
+                    "name": "orderId",
+                    "type": "long",
+                    "required": true,
+                    "default": null
+                }
+            ],
+            "controller": "ReviewV2Controller",
+            "wrapper": "order",
+            "responseType": "Result<Map<String,Object>>",
+            "source": "backend/src/main/java/com/hxj/shopcc/storefront/controller/ReviewV2Controller.java",
+            "bodyKeys": []
+        },
+        "ReviewV2Controller.orders": {
+            "method": "GET",
+            "path": "/review/v2/orders",
+            "scope": "storefront",
+            "auth": false,
+            "raw": false,
+            "query": [
+                "orderIds"
+            ],
+            "parameters": [
+                {
+                    "kind": "RequestParam",
+                    "name": "orderIds",
+                    "type": "String",
+                    "required": true,
+                    "default": null
+                }
+            ],
+            "controller": "ReviewV2Controller",
+            "wrapper": "orders",
+            "responseType": "Result<Map<String,Object>>",
+            "source": "backend/src/main/java/com/hxj/shopcc/storefront/controller/ReviewV2Controller.java",
+            "bodyKeys": []
+        },
+        "ReviewV2Controller.submit": {
+            "method": "POST",
+            "path": "/review/v2/submit",
+            "scope": "storefront",
+            "auth": false,
+            "raw": false,
+            "query": [],
+            "parameters": [
+                {
+                    "kind": "RequestBody",
+                    "name": "body",
+                    "type": "StorefrontReviewService.Submit",
+                    "required": true,
+                    "default": null
+                }
+            ],
+            "controller": "ReviewV2Controller",
+            "wrapper": "submit",
+            "responseType": "Result<Map<String,Object>>",
+            "source": "backend/src/main/java/com/hxj/shopcc/storefront/controller/ReviewV2Controller.java",
+            "bodyKeys": []
+        },
+        "ReviewV2Controller.remove": {
+            "method": "POST",
+            "path": "/review/v2/remove",
+            "scope": "storefront",
+            "auth": true,
+            "raw": false,
+            "query": [],
+            "parameters": [
+                {
+                    "kind": "RequestBody",
+                    "name": "body",
+                    "type": "RemoveReview",
+                    "required": true,
+                    "default": null
+                }
+            ],
+            "controller": "ReviewV2Controller",
+            "wrapper": "remove",
+            "responseType": "{reviewId: string, deleted: true}",
+            "source": "rust-backend/src/reviews_v2/buyer.rs",
+            "bodyKeys": [
+                "reviewId"
+            ]
+        },
+        "ReviewV2Controller.photos": {
+            "method": "POST",
+            "path": "/review/v2/photos",
+            "scope": "storefront",
+            "auth": false,
+            "raw": false,
+            "query": [
+                "orderId"
+            ],
+            "parameters": [
+                {
+                    "kind": "RequestParam",
+                    "name": "orderId",
+                    "type": "long",
+                    "required": true,
+                    "default": null
+                }
+            ],
+            "controller": "ReviewV2Controller",
+            "wrapper": "photos",
+            "responseType": "Result<Map<String,Object>>",
+            "source": "backend/src/main/java/com/hxj/shopcc/storefront/controller/ReviewV2Controller.java",
+            "bodyKeys": []
+        },
+        "ReviewV2Controller.page": {
+            "method": "GET",
+            "path": "/review/v2/page",
+            "scope": "storefront",
+            "auth": false,
+            "raw": false,
+            "query": [
+                "productId",
+                "page",
+                "size",
+                "rating",
+                "photosOnly"
+            ],
+            "parameters": [
+                {
+                    "kind": "RequestParam",
+                    "name": "productId",
+                    "type": "long",
+                    "required": true,
+                    "default": null
+                },
+                {
+                    "kind": "RequestParam",
+                    "name": "page",
+                    "type": "int",
+                    "required": false,
+                    "default": "1"
+                },
+                {
+                    "kind": "RequestParam",
+                    "name": "size",
+                    "type": "int",
+                    "required": false,
+                    "default": "8"
+                },
+                {
+                    "kind": "RequestParam",
+                    "name": "rating",
+                    "type": "Integer",
+                    "required": false,
+                    "default": null
+                },
+                {
+                    "kind": "RequestParam",
+                    "name": "photosOnly",
+                    "type": "boolean",
+                    "required": false,
+                    "default": "false"
+                }
+            ],
+            "controller": "ReviewV2Controller",
+            "wrapper": "page",
+            "responseType": "Result<Map<String,Object>>",
+            "source": "backend/src/main/java/com/hxj/shopcc/storefront/controller/ReviewV2Controller.java",
+            "bodyKeys": []
+        },
+        "ReviewV2Controller.summary": {
+            "method": "GET",
+            "path": "/review/v2/summary",
+            "scope": "storefront",
+            "auth": false,
+            "raw": false,
+            "query": [
+                "productId"
+            ],
+            "parameters": [
+                {
+                    "kind": "RequestParam",
+                    "name": "productId",
+                    "type": "long",
+                    "required": true,
+                    "default": null
+                }
+            ],
+            "controller": "ReviewV2Controller",
+            "wrapper": "summary",
+            "responseType": "Result<Map<String,Object>>",
+            "source": "backend/src/main/java/com/hxj/shopcc/storefront/controller/ReviewV2Controller.java",
+            "bodyKeys": []
         }
     };
 })(ShopccV2 || (ShopccV2 = {}));
@@ -4710,6 +4908,15 @@ var ShopccV2;
             StorefrontV2ProductConfigController: {
                 get: (args, options) => call("StorefrontV2ProductConfigController.get", args, options),
             },
+            ReviewV2Controller: {
+                order: (args, options) => call("ReviewV2Controller.order", args, options),
+                orders: (args, options) => call("ReviewV2Controller.orders", args, options),
+                submit: (args, options) => call("ReviewV2Controller.submit", args, options),
+                remove: (args, options) => call("ReviewV2Controller.remove", args, options),
+                photos: (args, options) => call("ReviewV2Controller.photos", args, options),
+                page: (args, options) => call("ReviewV2Controller.page", args, options),
+                summary: (args, options) => call("ReviewV2Controller.summary", args, options),
+            },
         };
     }
     ShopccV2.createApiControllers = createApiControllers;
@@ -4940,32 +5147,40 @@ var ShopccV2;
     ShopccV2.pixelAttribution = pixelAttribution;
     function createPixelRuntime(options) {
         let disposed = false, pending = 0;
-        let ready;
+        let resolution, ready;
         let actives = [];
         const platforms = { facebook: 'FACEBOOK', instagram: 'FACEBOOK', tiktok: 'TIKTOK', newsbreak: 'NEWSBREAK' };
         // 点击来源只用于会话主码偏好与 CAPI，不再用来过滤其他平台像素。
         const preferredPlatform = () => platforms[options.source().trim().toLowerCase()];
         const namesFor = (platform) => platform === 'FACEBOOK' ? fbNames : platform === 'TIKTOK' ? tkNames : nbNames;
         function asConfigList(raw) {
-            // 兼容旧单对象响应；正式契约为数组。
+            // 兼容旧单对象响应；正式契约为数组，同入口可含多平台。
             if (Array.isArray(raw))
                 return raw;
             if (raw && typeof raw === 'object')
                 return [raw];
             return [];
         }
-        function init() {
-            // 无 pixel_code 时仍可按会话运营码 + 当前域名向服务端解析全部启用像素。
+        function parseRules(eventsConfig) {
+            // 空字符串与 null 都表示平台默认事件；空数组表示全部关闭。
+            const parsed = typeof eventsConfig === 'string'
+                ? (eventsConfig.trim() ? JSON.parse(eventsConfig) : null) : eventsConfig;
+            if (parsed != null && !Array.isArray(parsed))
+                throw new Error('Invalid pixel event configuration');
+            return parsed ?? null;
+        }
+        function resolve() {
+            // 先解析回传路由，不加载厂商脚本；脚本失败时订单和 CAPI 仍可用主码。
             if (disposed || options.disabled)
-                return Promise.resolve(false);
-            return ready ?? (ready = (async () => {
+                return Promise.resolve(undefined);
+            return resolution ?? (resolution = (async () => {
                 const query = {};
                 if (options.code)
                     query.pixelCode = options.code;
                 if (options.inviteCode)
                     query.inviteCode = options.inviteCode;
                 const preferred = preferredPlatform();
-                // platform 仅影响服务端排序（主码偏好），不排除其他平台。
+                // platform 只传给服务端作排序偏好，客户端保留列表中的其他平台。
                 if (preferred)
                     query.platform = preferred;
                 const list = asConfigList(await options.call(query));
@@ -4977,12 +5192,14 @@ var ShopccV2;
                         continue;
                     if (options.code && result.pixelCode === options.code)
                         valid.unshift(result);
-                    else if (!options.code || result.pixelCode !== options.code)
+                    else
                         valid.push(result);
                 }
                 // 带广告码时必须包含该码；无码时接受全部匹配项。
-                if (disposed || !valid.length || (options.code && !valid.some(item => item.pixelCode === options.code)))
-                    return false;
+                if (disposed || !valid.length || (options.code && !valid.some(item => item.pixelCode === options.code))) {
+                    actives = [];
+                    return undefined;
+                }
                 // 去重：同平台同 pixelId 只保留一条。
                 const seen = new Set();
                 const unique = valid.filter(item => {
@@ -4992,27 +5209,43 @@ var ShopccV2;
                     seen.add(key);
                     return true;
                 });
-                const loaded = [];
-                for (const result of unique) {
-                    const parsed = typeof result.eventsConfig === 'string' ? JSON.parse(result.eventsConfig) : result.eventsConfig;
-                    if (parsed != null && !Array.isArray(parsed))
-                        throw new Error('Invalid pixel event configuration');
-                    loaded.push({ config: result, rules: parsed || [], fire: await vendor(result) });
-                }
-                if (disposed)
+                actives = unique.map(result => ({ config: result, rules: parseRules(result.eventsConfig) }));
+                const primary = (options.code ? unique.find(item => item.pixelCode === options.code) : undefined)
+                    || (preferred ? unique.find(item => item.platform === preferred) : undefined)
+                    || unique[0];
+                options.onResolved?.(primary.pixelCode);
+                return primary;
+            })().catch(error => {
+                resolution = undefined;
+                actives = [];
+                options.report(error);
+                return undefined;
+            }));
+        }
+        function init() {
+            // 无 pixel_code 时仍可按会话运营码 + 当前域名解析全部启用像素，再并行准备各厂商脚本。
+            if (disposed || options.disabled)
+                return Promise.resolve(false);
+            return ready ?? (ready = (async () => {
+                const primary = await resolve();
+                if (!primary || disposed || !actives.length) {
+                    ready = undefined;
                     return false;
-                actives = loaded;
-                const primary = options.code
-                    ? unique.find(item => item.pixelCode === options.code)
-                    : preferred ? unique.find(item => item.platform === preferred) : undefined;
-                options.onResolved?.((primary || unique[0])?.pixelCode);
-                return actives.length > 0;
+                }
+                for (const active of actives) {
+                    if (disposed)
+                        return false;
+                    if (!active.fire)
+                        active.fire = await vendor(active.config);
+                }
+                return !disposed;
             })().catch(error => { options.report(error); return false; }));
         }
         async function mapPayload(config, rules, type, data, currencyCode) {
             const names = namesFor(config.platform);
-            const rule = rules.find(item => item.eventType === type);
-            if ((rules.length && rule?.enabled !== true) || !names[type])
+            const rule = rules?.find(item => item.eventType === type);
+            // null 表示采用平台默认事件，空数组表示全部关闭。
+            if ((rules !== null && rule?.enabled !== true) || !names[type])
                 return undefined;
             // 统一从顶层 skuId/skuIds 或结账 items[].skuId 取商品标识；三端共用，仅输出字段名按平台区分。
             const itemIds = Array.isArray(data.items)
@@ -5076,7 +5309,7 @@ var ShopccV2;
                 const currencyCode = !data.currency && moneyEvents.has(type) && type !== 'address_add' && type !== 'shipping_select'
                     ? (await options.currency().catch(() => undefined))?.code : undefined;
                 for (const active of actives) {
-                    if (disposed)
+                    if (disposed || !active.fire)
                         return;
                     const mapped = await mapPayload(active.config, active.rules, type, data, currencyCode);
                     if (mapped)
@@ -5113,7 +5346,7 @@ var ShopccV2;
                 options.report(error);
             }
         }
-        return { init, track, identify, dispose() { disposed = true; } };
+        return { resolve, init, track, identify, dispose() { disposed = true; } };
     }
     ShopccV2.createPixelRuntime = createPixelRuntime;
 })(ShopccV2 || (ShopccV2 = {}));
@@ -5123,6 +5356,8 @@ var ShopccV2;
     const builtinPlugins = { 'age-verification': 'body-top', 'sale-chat': 'floating-right',
         'salesmartly-chat': 'body-top', 'gtranslate': 'body-top', 'recent-purchases': 'body-top' };
     function createPluginHost(sdk, options = {}) {
+        // 别名只属于首屏文档，切换路径后不能沿用旧订单或旧结账页。
+        const entryPath = location.pathname;
         const actions = new Map(), filters = new Map();
         const events = new Map();
         const mounted = new Map();
@@ -5213,6 +5448,7 @@ var ShopccV2;
             const scoped = (addHook) => (name, callback, priority) => { const off = addHook(name, callback, priority); cleanup.push(off); return off; };
             return { sdk, nonce: options.nonce, signal: lifetime.signal, preview: sdk.runtime.preview, shop: { id: sdk.runtime.shopId, name: shopName, domain: location.hostname }, currency: { code: 'USD', symbol: '$' },
                 locale: document.documentElement.lang || 'en', get route() { return publicPath(); },
+                get logicalPath() { return location.pathname === entryPath && options.logicalPath || publicPath(); },
                 customer, ...host,
                 addAction: scoped(host.addAction), addFilter: scoped(host.addFilter), on: scoped(host.on) };
         }
@@ -5357,6 +5593,19 @@ var ShopccV2;
                 visit(plugin);
             return result;
         }
+        // 年龄检查和业务插件照常启动。翻译和聊天等首轮核价完成，慢页最多等待五秒。
+        let deferExtras = !sdk.runtime.preview && /^\/checkout\/?$/.test(options.logicalPath || publicPath())
+            && Boolean(document.querySelector('[data-component-key="classic-checkout-one"],[data-component-key="classic-checkout"]'));
+        if (deferExtras) {
+            const resume = () => {
+                if (!deferExtras || disposed)
+                    return;
+                deferExtras = false;
+                void sync();
+            };
+            const timer = setTimeout(resume, 5000);
+            removers.push(() => clearTimeout(timer), sdk.events.on('checkout:initial-ready', resume));
+        }
         async function sync() {
             if (disposed)
                 return;
@@ -5380,6 +5629,8 @@ var ShopccV2;
                                 continue;
                             }
                             if (plugin.pluginId === 'shipping-insurance' || failed.has(plugin.pluginId))
+                                continue;
+                            if (deferExtras && ['translate-v2', 'gtranslate', 'salesmartly-chat'].includes(plugin.pluginId))
                                 continue;
                             const gate = mounted.get('age-verification')?.element;
                             if (plugin.pluginId !== 'age-verification' && gate && gate.childElementCount > 0)
@@ -5725,6 +5976,606 @@ var ShopccDiscountDisplay;
 })(ShopccDiscountDisplay || (ShopccDiscountDisplay = {}));
 var ShopccV2;
 (function (ShopccV2) {
+    // 只接收声明式文本和本站政策路径，不把 SDK、支付状态或 DOM 回调交给作者。
+    function mountExtensions(actions, value) {
+        if (value === undefined)
+            return { setVisible(_visible) { }, accepted: () => true };
+        const doc = actions.ownerDocument;
+        const box = doc.createElement('section');
+        box.className = 'ck-extensions';
+        function mount(accepted) {
+            if (box.childElementCount)
+                actions.before(box);
+            return { setVisible(visible) { box.hidden = !visible; }, accepted };
+        }
+        const invalid = () => { throw new Error('Invalid checkout extension'); };
+        function record(raw, keys) {
+            if (!raw || typeof raw !== 'object' || Array.isArray(raw) ||
+                Object.keys(raw).some(k => !keys.includes(k)))
+                return invalid();
+            return raw;
+        }
+        function text(raw, max) {
+            if (typeof raw !== 'string' || !raw.trim() || raw.length > max || /[\x00-\x1f<>]/.test(raw))
+                return invalid();
+            return raw.trim();
+        }
+        const config = record(value, ['security', 'service', 'policy']);
+        for (const key of ['security', 'service']) {
+            if (config[key] === undefined)
+                continue;
+            const item = record(config[key], ['title', 'description']);
+            const line = doc.createElement('p');
+            const title = doc.createElement('strong');
+            title.textContent = text(item.title, 60);
+            line.append(title, doc.createTextNode(text(item.description, 240)));
+            box.append(line);
+        }
+        if (config.policy === undefined)
+            return mount(() => true);
+        const policy = record(config.policy, ['prefix', 'links', 'error']);
+        if (!Array.isArray(policy.links) || !policy.links.length || policy.links.length > 4)
+            return invalid();
+        const label = doc.createElement('label');
+        const input = doc.createElement('input');
+        input.type = 'checkbox';
+        input.autocomplete = 'off';
+        input.checked = false;
+        const copy = doc.createElement('span');
+        copy.textContent = text(policy.prefix, 120) + ' ';
+        const paths = new Set();
+        for (const raw of policy.links) {
+            const link = record(raw, ['label', 'path']);
+            const path = text(link.path, 160);
+            if (path !== link.path)
+                return invalid();
+            if (!/^\/article\/[a-z0-9][a-z0-9_-]*$/.test(path) || paths.has(path))
+                return invalid();
+            if (paths.size)
+                copy.append(', ');
+            paths.add(path);
+            const a = doc.createElement('a');
+            a.href = path;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.textContent = text(link.label, 64);
+            copy.append(a);
+        }
+        const error = doc.createElement('div');
+        error.setAttribute('role', 'alert');
+        error.hidden = true;
+        error.textContent = text(policy.error, 180);
+        label.append(input, copy);
+        box.append(label, error);
+        // 政策选择不改变报价，避免触发表单重算后立即提交被忽略。
+        input.addEventListener('input', event => event.stopPropagation());
+        input.addEventListener('change', event => {
+            event.stopPropagation();
+            error.hidden = true;
+            input.removeAttribute('aria-invalid');
+        });
+        // 所有提交入口共用同一个判断，勾选状态仅在本次挂载期间有效。
+        return mount(() => {
+            if (input.checked)
+                return true;
+            error.hidden = false;
+            input.setAttribute('aria-invalid', 'true');
+            input.focus();
+            return false;
+        });
+    }
+    ShopccV2.mountExtensions = mountExtensions;
+    // 普通与召回结账共用报价、线索、提交锁及支付状态。宿主绑定实际 SDK，不接受组件替换创单服务。
+    function createCheckoutSession(sdk, { signal, insuranceEnabled, insuranceService, reviewServices, recovery }) {
+        let disposed = false;
+        if (recovery && (typeof recovery.orderNo !== 'string' || !recovery.orderNo || !recovery.key))
+            throw Error('Invalid recovery session');
+        const preview = sdk.runtime.readOnly;
+        const services = preview && reviewServices ? reviewServices : {
+            quote: (body) => sdk.checkout.quote(body, { signal }),
+            insurance: (body) => insuranceService ? insuranceService(body) : sdk.insurance.calcPrice(body, { signal })
+        };
+        let revision = 0, current, insuranceCache, submitting = false, uncertain = false;
+        let activeAttempt = 0;
+        let lead, leadRequest, leadKey = '', release;
+        // 已成功建过支付会话的本单号；关弹窗后可换支付再提交，跳过购物车复核。
+        let placedOrderNo = '';
+        // A pending flag belongs only to this server-created initialization order.
+        const ownPending = () => {
+            const orderNo = recovery?.orderNo || lead;
+            if (typeof orderNo !== 'string' || !orderNo)
+                return null;
+            const saved = sdk.checkout.getPending(orderNo);
+            return saved?.orderNo === orderNo ? saved : null;
+        };
+        // 关闭支付弹窗后允许同单换支付：清本地 pending 与 uncertain。
+        const allowPaymentReplace = () => {
+            // 仅已收到支付目标的会话可以主动换支付，超时未知时不能解锁。
+            if (!placedOrderNo || submitting || disposed || signal.aborted || !uncertain)
+                return;
+            activeAttempt++;
+            const orderNo = placedOrderNo;
+            if (orderNo)
+                sdk.checkout.clearPending(orderNo);
+            uncertain = false;
+            submitting = false;
+            release?.();
+            release = undefined;
+        };
+        async function refreshPending() {
+            alive();
+            if (submitting)
+                return;
+            const attempt = activeAttempt;
+            const pending = ownPending();
+            if (!pending || !sdk.checkout.refreshPending)
+                return;
+            const order = await sdk.checkout.refreshPending(pending.orderNo, { signal });
+            alive();
+            if (attempt !== activeAttempt || submitting)
+                return;
+            if (order?.checkoutRetryable === true || ['payment_failed', 'expired', 'cancelled'].includes(order?.status)) {
+                uncertain = false;
+                submitting = false;
+                release?.();
+                release = undefined;
+            }
+        }
+        const copy = (value) => JSON.parse(JSON.stringify(value));
+        const cents = (value) => Number.isSafeInteger(value) && value >= 0;
+        // 金额区间筛选依赖报价，付款方式可能在报价返回后才选中。它不参与试算；
+        // 创单使用当前选择，服务端仍按最终金额与收货国家校验渠道。
+        const fingerprint = (input) => JSON.stringify({ ...input, paymentMethodId: undefined });
+        const acceptedCodes = (quote) => [...new Set((Array.isArray(quote.discountCodes) ? quote.discountCodes :
+                (quote.applications || []).filter((row) => row.method === 'CODE' && row.code).map((row) => row.code))
+                .map((code) => String(code).trim().toUpperCase()).filter(Boolean))];
+        const alive = () => {
+            if (disposed || signal.aborted)
+                throw Error('Checkout cancelled');
+        };
+        const track = (name, value) => {
+            if (!preview)
+                void sdk.tracking.track(name, value).catch(() => { });
+        };
+        function request(input, insuranceFee = 0) {
+            // 已有线索/未付单号时带上 leadOrderNo，试算排除本单 RESERVED，与 create-v2 同单换支付对齐。
+            const leadOrderNo = !recovery ? (lead || placedOrderNo || undefined) : undefined;
+            return {
+                currency: input.currency, contactEmail: input.email, items: input.items.filter((item) => !item.isGift).map(({ skuId, quantity }) => ({ skuId, quantity })),
+                shippingMethodId: input.shippingMethodId || undefined, shippingCountry: input.shippingAddress.country || undefined,
+                discountCodes: input.discountCodes?.length ? input.discountCodes : undefined, insuranceFee,
+                ...(recovery ? { recoveryOrderNo: recovery.orderNo, recoveryKey: recovery.key } : {}),
+                ...(leadOrderNo ? { leadOrderNo } : {})
+            };
+        }
+        function validateQuote(quote, input, fee) {
+            if (!cents(quote?.taxAmount ?? 0) || !quote || quote.currency !== input.currency || !['subtotalAmount', 'originalShippingFee', 'payAmount'].every((name) => cents(quote[name]))
+                || !cents(quote.discountAmount ?? 0) || quote.payAmount !== quote.subtotalAmount + quote.originalShippingFee - (quote.discountAmount || 0) + fee + (quote.taxInclusive === true ? 0 : (quote.taxAmount ?? 0))) {
+                throw Error('The checkout quote is invalid. Please try again.');
+            }
+            if (quote.reasonCode === 'ZERO_AMOUNT_PAYMENT_UNSUPPORTED' || quote.payAmount === 0) {
+                throw Error(quote.message || 'This payment method cannot process a zero-total order.');
+            }
+            if (!cents(quote.shippingDiscountAmount ?? 0) || (quote.shippingDiscountAmount || 0) > quote.originalShippingFee) {
+                throw Error('The shipping discount is invalid. Please update your quote.');
+            }
+            return quote;
+        }
+        async function calculate(input, selected) {
+            alive();
+            if (!input.items.some((item) => item.isGift !== true))
+                throw Error('Select at least one paid product to checkout.');
+            const version = ++revision;
+            current = undefined;
+            if (!services)
+                throw Error('Live quoting is disabled in the editor preview.');
+            const quoteInput = copy(input);
+            let base = validateQuote(await services.quote(request(quoteInput)), quoteInput, 0);
+            alive();
+            if (version !== revision)
+                return null;
+            const insuranceKey = JSON.stringify([quoteInput.currency, quoteInput.items, quoteInput.shippingMethodId,
+                quoteInput.shippingAddress.country, base.subtotalAmount, base.originalShippingFee, base.discountAmount, base.taxAmount, base.taxInclusive, base.payAmount]);
+            let insurance = { status: 'disabled', premium: 0, currency: input.currency, error: '' };
+            if (insuranceEnabled && quoteInput.shippingMethodId && quoteInput.shippingAddress.country) {
+                if (insuranceCache?.key === insuranceKey && Date.now() - insuranceCache.at < 120000)
+                    insurance = insuranceCache.value;
+                else {
+                    try {
+                        // XCOTTON uses decimal major units; orders and checkout quotes use integer minor units.
+                        const result = await services.insurance({
+                            currency: input.currency,
+                            totalPrice: (base.subtotalAmount / 100).toFixed(2), totalPayPrice: (base.payAmount / 100).toFixed(2),
+                            preferentialPrice: ((base.discountAmount || 0) / 100).toFixed(2), taxPrice: ((base.taxAmount ?? 0) / 100).toFixed(2), shipPrice: (base.originalShippingFee / 100).toFixed(2)
+                        });
+                        alive();
+                        if (version !== revision)
+                            return null;
+                        const premium = Math.round(Number(result?.premium) * 100);
+                        if (result?.rcAction !== 'accept')
+                            throw Error(result?.rcMsg || 'Shipping insurance is not available for this order.');
+                        if (result.currency !== input.currency)
+                            throw Error('Shipping insurance currency does not match the checkout currency.');
+                        if (!cents(premium) || premium <= 0 || premium > 2147483647)
+                            throw Error('Invalid shipping insurance premium.');
+                        insurance = { status: 'ready', premium, currency: result.currency, error: '' };
+                        insuranceCache = { key: insuranceKey, value: insurance, at: Date.now() };
+                    }
+                    catch (error) {
+                        if (disposed || signal.aborted || version !== revision)
+                            return null;
+                        insurance = { status: 'error', premium: 0, currency: input.currency, error: error.message };
+                        insuranceCache = undefined;
+                    }
+                }
+            }
+            if (selected && insuranceEnabled && quoteInput.shippingMethodId && quoteInput.shippingAddress.country && insurance.status !== 'ready') {
+                const error = Error(insurance.error || 'Wait for the insurance quote.');
+                error.insurance = insurance;
+                throw error;
+            }
+            const protection = { selected: selected && insuranceEnabled && insurance.status === 'ready' ? 1 : 0, premium: insurance.premium, currency: input.currency, serviceOrderNo: '' };
+            const fee = protection.selected ? protection.premium : 0;
+            const quote = fee ? validateQuote(await services.quote(request(quoteInput, fee)), quoteInput, fee) : base;
+            alive();
+            if (version !== revision)
+                return null;
+            if (quote.subtotalAmount !== base.subtotalAmount || quote.originalShippingFee !== base.originalShippingFee
+                || (quote.discountAmount || 0) !== (base.discountAmount || 0))
+                throw Error('Prices changed. Review the updated quote before continuing.');
+            quoteInput.discountCodes = acceptedCodes(quote);
+            current = { input: quoteInput, key: fingerprint(quoteInput), selected: Boolean(selected), quote, insurance, protection, at: Date.now() };
+            sdk.plugins.emit('checkout.insurance-updated', protection);
+            return copy(current);
+        }
+        function invalidate() { revision++; current = undefined; }
+        async function captureLead(input, duringSubmit = false) {
+            alive();
+            if (preview || recovery || uncertain || (submitting && !duringSubmit) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email))
+                return null;
+            const key = JSON.stringify([input.email, input.currency, input.items.map((i) => [i.skuId, i.quantity, i.isGift])]);
+            if (lead && key === leadKey)
+                return lead;
+            if (leadRequest) {
+                await leadRequest;
+                return captureLead(input, duringSubmit);
+            }
+            leadRequest = (async () => {
+                const result = await sdk.order.createLead({
+                    email: input.email, name: input.shippingAddress.firstName + ' ' + input.shippingAddress.lastName,
+                    currency: input.currency, items: input.items.filter((i) => !i.isGift).map((i) => ({ skuId: i.skuId, quantity: i.quantity, price: i.unitPriceCents ?? i.basePrice })),
+                    shippingAddress: input.shippingAddress, billingAddress: input.billingAddress, buyerNote: input.buyerNote
+                }, { signal });
+                alive();
+                if (!result?.orderNo)
+                    throw Error('Unable to save checkout details. Please try again.');
+                lead = String(result.orderNo);
+                leadKey = key;
+                uncertain = Boolean(ownPending());
+                return lead;
+            })();
+            try {
+                return await leadRequest;
+            }
+            finally {
+                leadRequest = undefined;
+            }
+        }
+        async function submit(input, selected) {
+            alive();
+            if (preview)
+                return { preview: true };
+            // 提交中不并发查单。请求异常不能当成服务端已拒绝，保留原单锁。
+            if (submitting)
+                throw Error('Check your pending payment before placing another order.');
+            try {
+                await refreshPending();
+            }
+            catch (error) {
+                alive();
+                if (uncertain || ownPending())
+                    throw Error('Check your pending payment before placing another order.');
+                throw error;
+            }
+            alive();
+            // 传输结果未知时禁止盲重试；已关弹窗清掉的 pending 不拦同单换支付。
+            if (submitting || uncertain || ownPending())
+                throw Error('Check your pending payment before placing another order.');
+            if (!current || current.key !== fingerprint(input) || current.selected !== Boolean(selected))
+                throw Error('Update totals before placing your order.');
+            submitting = true;
+            const displayed = copy(current);
+            let creating = false, orderNoForRetry = '';
+            const replacingPayment = Boolean(placedOrderNo && (recovery?.orderNo || lead) === placedOrderNo);
+            try {
+                // Recheck live prices and stock immediately before submitting, including guest carts.
+                // 同单换支付时购物车可能已扣减，改核服务端订单而非本地购物车。
+                if (!recovery && !replacingPayment) {
+                    const snapshot = await sdk.checkout.snapshot({ signal });
+                    alive();
+                    if (snapshot.currency.code !== input.currency || JSON.stringify(snapshot.items.map((i) => [i.skuId, i.quantity, i.basePrice, i.available, i.isGift === true]))
+                        !== JSON.stringify(input.items.map((i) => [i.skuId, i.quantity, i.basePrice, true, i.isGift === true]))) {
+                        throw Error('Your cart or prices changed. Review your cart before ordering.');
+                    }
+                }
+                else if (recovery) {
+                    const confirmed = await sdk.controllers.OrderRecoveryController.continuePayment({ path: { orderNo: recovery.orderNo }, query: { key: recovery.key } }, { signal });
+                    if (confirmed.state !== 'READY')
+                        throw Error(confirmed.message || 'Recovery state changed. Check payment status.');
+                }
+                // 购物车复核后仅复用同一份短时报价；创单仍传期望金额，由服务端核价、验库存。
+                const age = Date.now() - displayed.at;
+                const reuseQuote = !recovery && !replacingPayment && !selected && !input.discountCodes.length
+                    && !displayed.quote.discountAmount && age >= 0 && age < 30000;
+                if (!current || current.key !== displayed.key || current.selected !== displayed.selected || current.at !== displayed.at)
+                    throw Error('Update totals before placing your order.');
+                const latest = reuseQuote ? displayed : await calculate(input, selected);
+                alive();
+                if (!latest || latest.quote.payAmount !== displayed.quote.payAmount
+                    || latest.quote.taxAmount !== displayed.quote.taxAmount || latest.quote.taxInclusive !== displayed.quote.taxInclusive || (selected && latest.insurance.premium !== displayed.insurance.premium)
+                    || latest.quote.subtotalAmount !== displayed.quote.subtotalAmount || latest.quote.originalShippingFee !== displayed.quote.originalShippingFee) {
+                    throw Error('Prices changed. Review the updated totals before placing your order.');
+                }
+                const submittedCodes = acceptedCodes(latest.quote);
+                if (input.discountCodes.some((code) => !submittedCodes.includes(code.trim().toUpperCase()))) {
+                    throw Error('A discount code is no longer available. Review the updated discounts before ordering.');
+                }
+                let orderNo = typeof recovery?.orderNo === 'string' ? recovery.orderNo : undefined;
+                if (!orderNo) {
+                    // captureLead shares requests and identity with the debounced email capture.
+                    orderNo = (await captureLead(input, true)) ?? undefined;
+                }
+                if (!orderNo)
+                    throw Error('Unable to initialize checkout.');
+                if (!current || current.key !== latest.key || current.at !== latest.at)
+                    throw Error('Update totals before placing your order.');
+                alive();
+                orderNoForRetry = orderNo;
+                // Different orders may submit together; only this order shares a lock.
+                release = ShopccV2.classicSubmissionLock(sdk.runtime.shopId + ":" + orderNo);
+                if (!release)
+                    throw Error('This order is already submitting. Check its payment status.');
+                if (ownPending())
+                    throw Error('Check this order payment status before submitting it again.');
+                activeAttempt++;
+                sdk.checkout.setPending(orderNo);
+                placedOrderNo = '';
+                creating = true;
+                uncertain = true;
+                const items = input.items.filter((i) => !i.isGift).map((i) => ({ skuId: i.skuId, quantity: i.quantity, price: i.unitPriceCents ?? i.basePrice }));
+                const giftItems = input.items.filter((i) => i.isGift).map((i) => ({ skuId: i.skuId, quantity: i.quantity }));
+                // 上报真实发起的付款请求。报价复核或重复提交拦截不计为付款尝试。
+                track('payment_attempt', { methodId: input.paymentMethodId, payAmount: latest.quote.payAmount, currency: input.currency });
+                // Payment creation includes the gateway round trip; retain V1-style waiting without retrying.
+                const result = await sdk.order.createV2({
+                    leadOrderNo: orderNo, items, ...(giftItems.length ? { giftItems } : {}),
+                    contact: { email: input.email, subscribe: input.subscribe }, shippingAddress: input.shippingAddress, billingAddress: input.billingAddress,
+                    shippingMethodId: input.shippingMethodId, shippingMethodName: input.shippingMethodName, paymentMethodId: input.paymentMethodId,
+                    shippingFee: latest.quote.originalShippingFee, insuranceFee: latest.protection.selected ? latest.protection.premium : 0,
+                    shippingInsurance: latest.protection, totalPrice: (latest.quote.payAmount / 100).toFixed(2), currency: input.currency,
+                    expectedPayAmount: latest.quote.payAmount,
+                    discountCodes: submittedCodes.length ? submittedCodes : undefined, buyerNote: input.buyerNote,
+                    ...(recovery ? { recoveryKey: recovery.key } : {})
+                }, { signal, timeoutMs: 60000 });
+                alive();
+                if (!result?.orderNo || String(result.orderNo) !== String(orderNo))
+                    throw Error('Order response is incomplete.');
+                // NewsBreak 官方下单转化 place_an_order；仅 NB 浏览器映射，不进 Meta/TK。
+                void sdk.pixel.track('order_success', {
+                    orderNo: result.orderNo, payAmount: latest.quote.payAmount, currency: input.currency,
+                    skuIds: items.map((item) => String(item.skuId)),
+                    itemCount: items.reduce((sum, item) => sum + Number(item.quantity || 0), 0)
+                }).catch(() => { });
+                sdk.checkout.setPending(String(result.orderNo));
+                const target = sdk.checkout.paymentTarget(result);
+                placedOrderNo = String(result.orderNo);
+                // 换支付再提交时购物车已在首单扣过，勿重复扣减。
+                if (!recovery && !replacingPayment) {
+                    try {
+                        // 创单成功后按实扣数量清购物车：游客写本地，登录走 CartController。
+                        // 不依赖后端 finishCheckout（V2 订单归属邮箱，登录购物车扣减可能被默认密钥跳过）。
+                        const rows = await sdk.cart.get();
+                        for (const item of input.items) {
+                            const remaining = rows.find((row) => String(row.skuId) === String(item.skuId)
+                                && (row.isGift === true) === (item.isGift === true));
+                            if (remaining) {
+                                await sdk.cart.update(String(item.skuId), Math.max(0, Number(remaining.quantity) - Number(item.quantity)));
+                            }
+                        }
+                        sdk.events.emit('cart:changed');
+                    }
+                    catch { /* An already created order must not be retried because cart cleanup failed. */ }
+                }
+                return { result, target };
+            }
+            catch (error) {
+                // 409 is a quote conflict; 422 is a confirmed validation/gateway rejection.
+                // A transport failure remains uncertain and must never be retried blindly.
+                if (creating && error.endpoint === 'OrderController.createV2' && (error.code === 409 || (error.status === 200 && error.code === 422))) {
+                    sdk.checkout.clearPending(orderNoForRetry);
+                    uncertain = false;
+                    creating = false;
+                    if (error.code === 409)
+                        current = undefined;
+                }
+                if (creating) {
+                    error.uncertain = true;
+                    error.message = (error.message ? error.message + ' ' : '') + 'Order submission may have completed. Check payment status before retrying.';
+                }
+                throw error;
+            }
+            finally {
+                // The per-order pending ledger and server row lock protect an uncertain attempt.
+                // Do not retain a window-wide in-flight lock after the request has settled.
+                release?.();
+                release = undefined;
+                submitting = false;
+            }
+        }
+        return {
+            calculate, invalidate, captureLead: (input) => captureLead(input), submit, refreshPending, allowPaymentReplace,
+            get pending() { return ownPending(); }, get current() { return current; }, get busy() { return submitting; }, get uncertain() { return uncertain; }, dispose() {
+                disposed = true;
+                invalidate();
+                if (!uncertain)
+                    release?.();
+            }
+        };
+    }
+    ShopccV2.createCheckoutSession = createCheckoutSession;
+    // 代客场景只使用专用报价和支付通道。保留两种布局原有的结果展示方式。
+    function createAssistedSession(sdk, signal, onStatus, previewApi) {
+        const api = sdk.runtime.readOnly && previewApi ? previewApi : sdk.checkout.assisted;
+        let current, revision = 0, busy = false, uncertain = false, disposed = false;
+        function invalidate() { revision++; current = undefined; }
+        function alive() {
+            if (disposed || signal.aborted)
+                throw new DOMException('Checkout disposed', 'AbortError');
+        }
+        return {
+            get current() { return current; }, get busy() { return busy; }, get uncertain() { return uncertain; },
+            invalidate, dispose() { disposed = true; invalidate(); },
+            async calculate(input, selected) {
+                alive();
+                const request = ++revision;
+                const result = await api.quote(input.shippingMethodId, selected);
+                if (request !== revision || signal.aborted)
+                    return null;
+                return current = { ...result, input: { ...input }, selected, protection: { selected, premium: result.insurance.premium } };
+            },
+            async submit(input, selected) {
+                alive();
+                if (busy || uncertain || !current || current.input.shippingMethodId !== input.shippingMethodId || current.selected !== selected)
+                    throw Error('Update totals before placing your order.');
+                busy = true;
+                try {
+                    const result = await api.submit(input.paymentMethodId, {
+                        shippingMethodId: input.shippingMethodId, insured: selected,
+                        expectedPremium: selected ? current.insurance.premium : 0, expectedPayAmount: current.quote.payAmount
+                    });
+                    alive();
+                    uncertain = result.phase === 'processing';
+                    onStatus?.(result);
+                    if (sdk.runtime.readOnly)
+                        return { preview: true };
+                    if (result.phase !== 'pending' || !result.paymentUrl) {
+                        invalidate();
+                        if (result.phase === 'ready')
+                            throw Object.assign(Error('Review the delivery quote and try again.'), { status: 409 });
+                        if (onStatus)
+                            return { assistedStatus: true };
+                        throw Object.assign(Error(result.phase === 'paid' ? 'Payment received.' : 'Check the payment status before trying again.'), { status: 409, uncertain });
+                    }
+                    return { result, target: sdk.checkout.paymentTarget(result) };
+                }
+                catch (error) {
+                    if (!error.status || error.status >= 500)
+                        uncertain = true;
+                    throw error;
+                }
+                finally {
+                    busy = false;
+                }
+            }
+        };
+    }
+    ShopccV2.createAssistedSession = createAssistedSession;
+})(ShopccV2 || (ShopccV2 = {}));
+var ShopccV2;
+(function (ShopccV2) {
+    // 未识别的状态不能当作失败。线索和草稿可结束结果页展示，但不足以解锁未知的创单请求。
+    function paymentState(status) {
+        switch (status) {
+            case 'paid':
+            case 'shipped':
+            case 'delivered':
+            case 'completed': return 'success';
+            case 'refunded': return 'refunded';
+            case 'cancelled':
+            case 'canceled':
+            case 'voided':
+            case 'abandoned': return 'cancelled';
+            case 'payment_failed':
+            case 'expired': return 'failure';
+            case 'lead':
+            case 'draft': return 'incomplete';
+            default: return 'pending';
+        }
+    }
+    ShopccV2.paymentState = paymentState;
+    // 只在可见页面串行轮询。手动刷新重新计时，卸载后迟到的结果不能重绘或启动新计时器。
+    function watchPayment(read, lifetime, options) {
+        const { signal, onState, onBusy } = options;
+        const interval = Math.max(1000, Math.min(30000, options.intervalMs || 3000));
+        const duration = Math.max(10000, Math.min(300000, options.maxWaitMs || 120000));
+        const controller = new AbortController();
+        let timer;
+        let deadline = Date.now() + duration, busy = false, terminal = false;
+        const stopped = () => controller.signal.aborted;
+        function dispose() {
+            clearTimeout(timer);
+            controller.abort();
+            document.removeEventListener('visibilitychange', visibility);
+            signal.removeEventListener('abort', dispose);
+            lifetime.removeEventListener('abort', dispose);
+        }
+        function visibility() {
+            clearTimeout(timer);
+            if (stopped() || busy || terminal || document.visibilityState === 'hidden')
+                return;
+            if (Date.now() >= deadline)
+                onState('timeout');
+            else
+                void poll();
+        }
+        async function poll() {
+            if (stopped() || busy || terminal)
+                return;
+            clearTimeout(timer);
+            busy = true;
+            try {
+                onBusy?.(true);
+                await read(result => {
+                    if (stopped())
+                        return;
+                    const state = paymentState(result.status);
+                    terminal = state !== 'pending';
+                    onState(!terminal && Date.now() >= deadline ? 'timeout' : state, result);
+                }, { signal: controller.signal });
+            }
+            catch {
+                if (!stopped())
+                    onState(Date.now() >= deadline ? 'timeout' : 'error');
+            }
+            finally {
+                busy = false;
+                if (!stopped())
+                    onBusy?.(false);
+                if (!stopped() && !terminal && document.visibilityState !== 'hidden' && Date.now() < deadline)
+                    timer = setTimeout(visibility, Math.min(interval, deadline - Date.now()));
+            }
+        }
+        if (lifetime.aborted || signal.aborted)
+            dispose();
+        else {
+            signal.addEventListener('abort', dispose, { once: true });
+            lifetime.addEventListener('abort', dispose, { once: true });
+            document.addEventListener('visibilitychange', visibility);
+        }
+        return { ready: poll(), dispose, refresh() {
+                if (busy || stopped())
+                    return;
+                terminal = false;
+                deadline = Date.now() + duration;
+                return poll();
+            } };
+    }
+    ShopccV2.watchPayment = watchPayment;
+})(ShopccV2 || (ShopccV2 = {}));
+/// <reference path="./checkout-session.ts" />
+/// <reference path="./payment-state.ts" />
+var ShopccV2;
+(function (ShopccV2) {
     class ShopccApiError extends Error {
         constructor(message, status, code, endpoint, requestId = null) {
             super(message);
@@ -5929,7 +6780,8 @@ var ShopccV2;
         const lifetime = new AbortController();
         const assisted = createAssistedCheckout(preview || Boolean(temporaryScope || options.adminToken)
             || mode.get('edit-v2') === '1', lifetime.signal);
-        const analyticsDisabled = Boolean(temporaryScope || options.skipAnalytics || preview || assisted.enabled());
+        const privateCheckout = assisted.enabled();
+        const analyticsDisabled = Boolean(temporaryScope || options.skipAnalytics || preview || privateCheckout);
         // 商品详情与加购要在 tracking 定义前挂上上层打点；运行时接到同一 track 入口，再按 FB/TikTok/NewsBreak 分流。
         let trackBrowserEvent = async () => undefined;
         const assertWritable = () => { if (preview)
@@ -6132,7 +6984,56 @@ var ShopccV2;
             quoteActivitySource.update(safe);
             return ++quoteActivityRevision;
         }
+        // 结果页、客服插件和待支付检查共享相同订单的进行中请求；不缓存已结束的支付状态。
+        const paymentReads = new Map();
+        // 同单重新创付后，前一次查单即使晚到也不能清掉新支付的 pending。
+        const paymentAttempts = new Map();
+        let renderingOrder;
         async function call(operation, args = {}, request = {}) {
+            const orderNo = args.query?.orderNo;
+            if (operation !== 'OrderController.paymentResult' || !orderNo || typeof orderNo !== 'string'
+                || request.raw || request.method || args.headers || args.body !== undefined || Object.keys(args.query).length !== 1)
+                return executeCall(operation, args, request);
+            const signal = request.signal ?? lifetime.signal;
+            if (signal.aborted || lifetime.signal.aborted)
+                throw new DOMException('Payment read aborted', 'AbortError');
+            if (renderingOrder?.orderNo === orderNo)
+                return JSON.parse(JSON.stringify(renderingOrder));
+            const account = token;
+            const attempt = paymentAttempts.get(orderNo);
+            const key = JSON.stringify([orderNo, request.timeoutMs, attempt]);
+            let entry = paymentReads.get(key);
+            if (!entry || entry.account !== account || entry.controller.signal.aborted) {
+                const controller = new AbortController();
+                const promise = executeCall(operation, args, { ...request, signal: controller.signal });
+                entry = { controller, promise, users: 0, account };
+                paymentReads.set(key, entry);
+                const forget = () => { if (paymentReads.get(key) === entry)
+                    paymentReads.delete(key); };
+                promise.then(forget, forget);
+            }
+            entry.users++;
+            let cancel;
+            const aborted = new Promise((_, reject) => {
+                cancel = () => reject(new DOMException('Payment read aborted', 'AbortError'));
+                signal.addEventListener('abort', cancel, { once: true });
+            });
+            try {
+                const data = await Promise.race([entry.promise, aborted]);
+                if (signal.aborted || lifetime.signal.aborted || account !== token || attempt !== paymentAttempts.get(orderNo))
+                    throw new DOMException('Payment read aborted', 'AbortError');
+                return JSON.parse(JSON.stringify(data));
+            }
+            finally {
+                signal.removeEventListener('abort', cancel);
+                if (--entry.users === 0) {
+                    if (paymentReads.get(key) === entry)
+                        paymentReads.delete(key);
+                    entry.controller.abort();
+                }
+            }
+        }
+        async function executeCall(operation, args, request) {
             const endpoint = Object.hasOwnProperty.call(ShopccV2.endpoints, operation) ? ShopccV2.endpoints[operation] : undefined;
             if (!endpoint)
                 throw new ShopccApiError('Unknown API operation', 0, 'UNKNOWN_OPERATION', operation);
@@ -6212,7 +7113,7 @@ var ShopccV2;
             }
             if (operation === 'OrderController.createLead')
                 headers.set('X-ShopCC-Checkout-Scope', 'order');
-            if (token && endpoint.scope === 'storefront' && (endpoint.auth || endpoint.path.startsWith('/order/'))) {
+            if (token && endpoint.scope === 'storefront' && (endpoint.auth || endpoint.path.startsWith('/order/') || endpoint.path.startsWith('/review/v2/'))) {
                 headers.set('Authorization', `Bearer ${token}`);
             }
             if (endpoint.scope === 'admin')
@@ -6293,6 +7194,11 @@ var ShopccV2;
                 methods[name] = (args = {}, request) => {
                     const query = {}, path = {};
                     const rest = { ...args };
+                    // 兼容已安装 r003 便捷方法的嵌套写法，不影响其余领域方法。
+                    if (operation === 'OrderController.paymentResult' && rest.query && typeof rest.query === 'object') {
+                        rest.orderNo ?? (rest.orderNo = rest.query.orderNo);
+                        delete rest.query;
+                    }
                     for (const field of endpoint.query)
                         if (field in rest) {
                             query[field] = rest[field];
@@ -6320,9 +7226,9 @@ var ShopccV2;
         // 商品配置的店铺、装修由宿主固定；作者只指定商品与稳定格式标记。
         const configIdentity = (args) => {
             if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$/.test(args.configKey) || !Number.isInteger(args.schemaVersion) || args.schemaVersion < 1)
-                throw new Error('配置标记或格式版本无效');
+                throw new Error('Invalid configuration key or schema version.');
             if (Boolean(args.productId) === Boolean(args.routeName))
-                throw new Error('请提供商品ID或routeName其中一个');
+                throw new Error('Provide either a product ID or a route name, but not both.');
             return { ...(args.productId ? { productId: args.productId } : { routeName: args.routeName }), configKey: args.configKey, schemaVersion: args.schemaVersion };
         };
         const configGet = async (args, request = {}) => {
@@ -6370,12 +7276,26 @@ var ShopccV2;
         }
         catch { /* 收藏缓存损坏时只重置收藏，不阻断商城启动。 */ }
         const wishlist = { has: (productId) => wishes.has(productId), toggle(productId) { if (!/^[1-9][0-9]{0,18}$/.test(productId))
-                throw new Error('商品标识无效'); wishes.has(productId) ? wishes.delete(productId) : wishes.add(productId); write('wishlist', JSON.stringify([...wishes])); return wishes.has(productId); } };
+                throw new Error('Invalid product ID.'); wishes.has(productId) ? wishes.delete(productId) : wishes.add(productId); write('wishlist', JSON.stringify([...wishes])); return wishes.has(productId); } };
+        let trackedProductRoute;
         const product = { ...domain('ProductController'), componentConfig,
             page: (body = {}, request) => call('ProductController.page', { body }, request),
-            // 对齐 V1 product-context：详情成功后由 SDK 上层统一打 product_view，避免各详情组件漏点。
             async detail(query, request) {
                 const detail = await call('ProductController.detail', { query }, request);
+                // 详情读取也用于列表和组件预加载，仅统计当前详情页实际展示的商品。
+                const detailPrefix = (options.logicalPath || window.location.pathname).match(/^\/(products?)\/[^/]+\/?$/)?.[1];
+                if (!detailPrefix)
+                    return detail;
+                let currentRoute;
+                try {
+                    currentRoute = navigation.segment('/' + detailPrefix);
+                }
+                catch {
+                    return detail;
+                }
+                if (detail?.id == null || currentRoute !== query.routeName || trackedProductRoute === currentRoute)
+                    return detail;
+                trackedProductRoute = currentRoute;
                 const firstSku = Array.isArray(detail?.skus) ? detail.skus[0] : undefined;
                 // 仍走 tracking.track；金额用展示币种分，供 TikTok/Meta ViewContent 的 value。
                 void (async () => {
@@ -6652,7 +7572,7 @@ var ShopccV2;
                     if (!Number.isSafeInteger(quantity) || quantity < 1)
                         throw new Error('Invalid cart quantity');
                     const metadata = { ...cached[String(item.skuId)], ...item, ...sku };
-                    const display = { productName: metadata.productName || '商品已失效或不存在', skuName: metadata.skuName || sku?.name || '', image: metadata.image || metadata.skuImage || metadata.productImage || '', productRouteName: metadata.productRouteName || '' };
+                    const display = { productName: metadata.productName || 'This product is unavailable.', skuName: metadata.skuName || sku?.name || '', image: metadata.image || metadata.skuImage || metadata.productImage || '', productRouteName: metadata.productRouteName || '' };
                     cached[String(item.skuId)] = display;
                     return { ...metadata, ...display, selected: cart.selection.isSelected(String(item.skuId)), skuId: String(item.skuId), quantity, isGift: item.isGift === true, basePrice: price, unitPriceCents: item.isGift === true ? 0 : validPrice ? currency.convertMinorUnits(price, selected) : 0,
                         available: Boolean(sku && sku.available !== false && item.available !== false && validPrice && Number.isSafeInteger(quantity) && quantity > 0 && Number.isSafeInteger(Number(sku.stock)) && Number(sku.stock) >= quantity) };
@@ -6959,6 +7879,10 @@ var ShopccV2;
             },
             navigate(route, query, options = {}) {
                 const url = navigation.buildUrl(route, query, options);
+                // 结账内切换、查看结果均是正常流程，卸载前通知插件放行，不传订单号或支付地址。
+                if (/^\/(?:page-v2\/)?(?:checkout(?:\/|$)|payment-result\/[^/]+\/?$)/.test(new URL(url).pathname)) {
+                    events.emit('checkout:continue');
+                }
                 if (options.replace)
                     window.location.replace(url);
                 else
@@ -7169,7 +8093,9 @@ var ShopccV2;
         const newsbreakCid = query.get('newsbreak_cid') || query.get('nb_cid') || '';
         const source = query.get('fbclid') ? 'facebook' : query.get('ttclid') ? 'tiktok' : query.get('gclid') ? 'google'
             : newsbreakCid ? 'newsbreak' : query.get('utm_source') || 'direct';
-        const attribution = { source, landingPage: window.location.href, referrer: document.referrer, capturedAt: new Date().toISOString() };
+        // 旧版曾在统计会话中保留私密链接。只剔除代客凭证片段，保留普通锚点和归因参数。
+        const publicUrl = (url) => url.replace(/#M[0-9a-f]{31}\.[A-Za-z0-9_-]{43}$/, '');
+        const attribution = { source, landingPage: publicUrl(window.location.href), referrer: document.referrer, capturedAt: new Date().toISOString() };
         attribution.inviteParameter = inviteParameter;
         if (inviteCode)
             attribution.inviteCode = inviteCode;
@@ -7188,15 +8114,20 @@ var ShopccV2;
         }
         // 广告路由只读当前落地链接，不能用旧统计会话的来源校验新链接。
         const { code: pixelCode, ...pixelLanding } = ShopccV2.readPixelLanding(window.location.search, document.referrer);
-        const eventAttribution = (stored) => {
-            // 无 URL pixel_code 时仍合并点击标识；保留会话里由 /pixel/active 回写的 pixelCode。
+        const eventAttribution = (stored, resolvedCode) => {
             const hasClick = !!(pixelCode || pixelLanding.fbclid || pixelLanding.ttclid || pixelLanding.newsbreakCid || pixelLanding.gclid);
-            const merged = hasClick ? { ...stored, ...pixelLanding } : stored;
-            const code = pixelCode || (typeof stored.pixelCode === 'string' ? stored.pixelCode : undefined);
-            return { ...ShopccV2.pixelAttribution(merged), ...(code ? { pixelCode: code } : {}) };
+            const merged = hasClick ? { ...stored, ...pixelLanding } : { ...stored };
+            // URL 和会话编码都是候选值，只有公开路由接口确认后才交给服务端回传。
+            delete merged.pixelCode;
+            return { ...ShopccV2.pixelAttribution(merged), ...(resolvedCode ? { pixelCode: resolvedCode } : {}) };
         };
         let memoryIdentity;
         function identity() {
+            // 代客页的组件即使主动读取身份，也不读取或更新浏览器中的访客会话。
+            if (privateCheckout) {
+                return memoryIdentity ?? (memoryIdentity = { visitorId: uuid(), sessionId: uuid(), lastActiveAt: Date.now(),
+                    attribution, startEventId: uuid(), startPending: false });
+            }
             const pattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
             let visitorId = read('visitor');
             if (!visitorId || !pattern.test(visitorId)) {
@@ -7228,28 +8159,31 @@ var ShopccV2;
                     ...(pixelCode ? { pixelCode } : {})
                 };
             }
+            if (typeof current.attribution.landingPage === 'string') {
+                current.attribution.landingPage = publicUrl(current.attribution.landingPage);
+            }
             current.lastActiveAt = Date.now();
             memoryIdentity = current;
             write('analytics-session', JSON.stringify(current));
             return current;
         }
         // 结账等后续页常无 nb_cid/pixel_code：沿用会话里已解析的像素编码与来源，否则付款方式/下单像素会丢。
-        const bootSession = identity();
+        const bootSession = analyticsDisabled ? undefined : identity();
         const landingClickPlatform = !!(pixelLanding.fbclid || pixelLanding.ttclid || pixelLanding.newsbreakCid
             || ['facebook', 'instagram', 'tiktok', 'newsbreak'].includes(pixelLanding.source));
         const sessionPixelCode = !pixelCode && !landingClickPlatform
-            && typeof bootSession.attribution.pixelCode === 'string'
+            && typeof bootSession?.attribution.pixelCode === 'string'
             ? ShopccV2.normalizePixelCode(bootSession.attribution.pixelCode) : undefined;
         const runtimePixelCode = pixelCode || sessionPixelCode;
-        const pixelRuntime = ShopccV2.createPixelRuntime({ shopId: options.shopId, code: runtimePixelCode, disabled: analyticsDisabled,
+        const { resolve: resolvePixel, ...pixelRuntime } = ShopccV2.createPixelRuntime({ shopId: options.shopId, code: runtimePixelCode, disabled: analyticsDisabled,
             call: query => {
                 // 每次解析时取当前会话运营码，覆盖落地页瞬间未写入的情况。
                 const current = identity();
                 const invite = typeof current.attribution.inviteCode === 'string' && current.attribution.inviteCode.trim()
                     ? current.attribution.inviteCode.trim()
                     : typeof attribution.inviteCode === 'string' ? attribution.inviteCode : undefined;
-                // query.platform 仅作服务端排序偏好（会话主码）；返回列表可含多平台，按各自事件名并行打点。
-                return call('PixelController.active', { query: { ...query, ...(invite ? { inviteCode: invite } : {}) } });
+                // query.platform 仅作服务端排序偏好；返回列表可含多平台，按各自事件名并行打点。限时 2.5 秒，不等待厂商脚本。
+                return call('PixelController.active', { query: { ...query, ...(invite ? { inviteCode: invite } : {}) } }, { timeoutMs: 2500 });
             },
             source: () => {
                 if (pixelLanding.source && pixelLanding.source !== 'direct')
@@ -7260,8 +8194,8 @@ var ShopccV2;
             currency: () => currency.getDefault(),
             report: error => events.emit('pixel:error', error),
             onResolved: resolved => {
-                // 写入会话供后续页与下单 CAPI；URL 已带 pixel_code 时无需回写。
-                if (!resolved || pixelCode)
+                // 保存已匹配的编码供后续页面继续校验，不依赖厂商脚本是否加载成功。
+                if (!resolved)
                     return;
                 const current = identity();
                 current.attribution = { ...current.attribution, pixelCode: resolved };
@@ -7280,9 +8214,10 @@ var ShopccV2;
                 void pixelRuntime.track(eventType, { ...eventData, eventId });
                 const snapshot = { occurredAt: new Date().toISOString(), domain: window.location.hostname,
                     pageUrl: window.location.pathname + window.location.search, pageTitle: document.title };
+                const resolvedPixel = await resolvePixel();
                 const send = async () => {
                     const current = identity();
-                    const campaign = eventAttribution(current.attribution);
+                    const campaign = eventAttribution(current.attribution, resolvedPixel?.pixelCode);
                     const body = (type, eventId) => ({ ...snapshot, eventType: type, eventId,
                         visitorId: current.visitorId, analyticsSessionId: current.sessionId, sessionId: current.sessionId,
                         eventData: JSON.stringify(type === 'session_start' ? {} : eventData), referrer: current.attribution.referrer,
@@ -7290,7 +8225,7 @@ var ShopccV2;
                         utmMedium: current.attribution.utmMedium, utmCampaign: current.attribution.utmCampaign,
                         utmContent: current.attribution.utmContent, utmTerm: current.attribution.utmTerm,
                         fbclid: campaign.fbclid, ttclid: campaign.ttclid, gclid: campaign.gclid,
-                        newsbreakCid: campaign.newsbreakCid, employeeCode: query.get('a') || '' });
+                        newsbreakCid: campaign.newsbreakCid, employeeCode: current.attribution.inviteCode || '' });
                     if (current.startPending) {
                         await call('EventController.track', { body: body('session_start', current.startEventId) });
                         current.startPending = false;
@@ -7308,13 +8243,15 @@ var ShopccV2;
         };
         // 闭合到正式 track：上层 product.detail / cart.add 与组件显式调用共用同一套服务端打点 + 像素分流。
         trackBrowserEvent = (eventType, eventData = {}) => tracking.track(eventType, eventData);
-        function enrichOrder(body) {
+        async function enrichOrder(body) {
+            // 下单可等待短时路由查询，但无需等待 Meta/TikTok 等第三方脚本。
+            const resolvedPixel = await resolvePixel();
             const current = identity();
-            const campaign = eventAttribution(current.attribution);
+            const campaign = eventAttribution(current.attribution, resolvedPixel?.pixelCode);
             // pageUrl 取当前发起页完整地址（含 query），与会话首触 landingPage 分开；正式单与线索共用。
             return { analyticsVisitorId: current.visitorId, analyticsSessionId: current.sessionId,
                 trafficSource: campaign.source, trafficDomain: window.location.hostname,
-                pageUrl: window.location.href,
+                pageUrl: publicUrl(window.location.href),
                 inviteCode: current.attribution.inviteCode || undefined,
                 attribution: campaign,
                 deviceInfo: { deviceType: /Mobile|Android|iPhone/i.test(navigator.userAgent) ? 'mobile' : 'desktop', userAgent: navigator.userAgent,
@@ -7353,8 +8290,74 @@ var ShopccV2;
             }
             catch { /* In-memory submit guards remain active. */ }
         }
+        // 页面、客服和提交恢复共用订单匹配规则。只在结果页 read 中触发交易事件。
+        async function paymentOrder(orderNo, request) {
+            const data = await call('OrderController.paymentResult', { query: { orderNo } }, request);
+            if (data?.orderNo !== orderNo || typeof data.status !== 'string' || !data.status.trim())
+                throw Error('Invalid payment result');
+            return data;
+        }
         const checkout = {
             assisted,
+            // 展示和最终复核均只从同店购物车选取 SKU，不接受 URL 中的价格、数量。
+            async snapshot(request = {}) {
+                const selected = new URL(window.location.href).searchParams.get('filter.checkout_skus');
+                const snapshot = await cart.snapshot(request);
+                if (selected === null)
+                    return snapshot;
+                const ids = new Set(selected.split(',').filter(id => /^\d{1,19}$/.test(id)).slice(0, 100));
+                const items = snapshot.items.filter(item => ids.has(String(item.skuId)));
+                return { ...snapshot, items, subtotalCents: items.reduce((sum, item) => sum + item.unitPriceCents * item.quantity, 0) };
+            },
+            // 召回凭据只在会话内使用。两种视图均先查状态，未就绪时不加载购物车或重建订单。
+            async recoveryOrder(orderNo, key, signal) {
+                if (!orderNo || !key)
+                    throw Error('The recovery link is incomplete.');
+                if (preview || temporaryScope || options.adminToken)
+                    throw Error('Live order recovery is disabled in the editor preview.');
+                const data = await call('OrderRecoveryController.get', { path: { orderNo }, query: { key } }, { signal });
+                if (!data || data.orderNo !== orderNo)
+                    throw Error('This recovery link is not available.');
+                if (data.state === 'READY' && (data.checkout?.bundles?.length || data.items?.some((item) => item.bundleInstanceId)))
+                    throw Error('This recovery contains a bundle. Use the existing bundle checkout to preserve its purchase identity.');
+                return { ...data, key };
+            },
+            async resumePayment(orderNo, key, signal) {
+                if (preview || temporaryScope || options.adminToken || !orderNo || !key)
+                    throw Error('This recovery link is not available.');
+                const next = await call('OrderRecoveryController.continuePayment', { path: { orderNo }, query: { key } }, { signal });
+                if (signal.aborted || lifetime.signal.aborted)
+                    return;
+                if (next.state !== 'PAYMENT_PENDING' || !next.checkoutUrl || (next.orderNo && next.orderNo !== orderNo))
+                    throw Error(next.message || 'Payment state changed. Check payment status.');
+                checkout.setPending(orderNo);
+                checkout.redirect({ orderNo, paymentUrl: next.checkoutUrl });
+            },
+            async recoveryCart(data, snapshot, signal) {
+                if (data.state !== 'READY')
+                    return snapshot;
+                if (snapshot.currency.code !== data.currency)
+                    throw Error('The recovered order currency differs from this checkout.');
+                if (!Array.isArray(data.items) || !data.items.length || data.items.length > 100)
+                    throw Error('Recovered items are unavailable.');
+                const skus = await call('ProductController.skuBatch', { body: { skuIds: data.items.map((item) => String(item.skuId)) } }, { signal });
+                const items = data.items.map((item) => {
+                    const sku = skus.find(row => String(row.id) === String(item.skuId));
+                    const quantity = Number(item.quantity), isGift = item.isGift === true;
+                    if (!sku || !Number.isSafeInteger(quantity) || quantity < 1 || !Number.isSafeInteger(sku.price) || sku.price < 0)
+                        throw Error('Recovered items are unavailable.');
+                    return { ...sku, skuId: String(item.skuId), quantity, isGift, basePrice: sku.price,
+                        unitPriceCents: isGift ? 0 : currency.convertMinorUnits(sku.price, snapshot.currency), available: true };
+                });
+                return { ...snapshot, items, subtotalCents: items.reduce((sum, item) => sum + item.unitPriceCents * item.quantity, 0) };
+            },
+            mountExtensions: ShopccV2.mountExtensions,
+            createSession(options) {
+                return ShopccV2.createCheckoutSession(sdk, options);
+            },
+            createAssistedSession(signal, onStatus, previewApi) {
+                return ShopccV2.createAssistedSession(sdk, signal, onStatus, previewApi);
+            },
             // Pending attempts are indexed by their server-created order number, never a shop-wide flag.
             getPending(orderNo) {
                 if (preview || orderNo === '')
@@ -7366,6 +8369,7 @@ var ShopccV2;
                 assertWritable();
                 if (!orderNo.trim() || /[\u0000-\u001f\u007f]/.test(orderNo))
                     throw new Error('Invalid order number');
+                paymentAttempts.set(orderNo, (paymentAttempts.get(orderNo) ?? 0) + 1);
                 const rows = readPendingOrders();
                 rows[orderNo] = { orderNo };
                 writePendingOrders(rows);
@@ -7380,13 +8384,13 @@ var ShopccV2;
             async refreshPending(orderNo, request) {
                 if (preview || !orderNo)
                     return null;
-                const order = await call('OrderController.paymentResult', { query: { orderNo } }, request);
-                const state = String(order.status || '');
+                const order = await paymentOrder(orderNo, request);
+                const state = String(order.status);
                 if (order.checkoutRetryable === true || checkout.isTerminal(state))
                     checkout.clearPending(orderNo);
                 return order;
             },
-            isTerminal(status) { return ['paid', 'shipped', 'delivered', 'payment_failed', 'expired', 'cancelled'].includes(status); },
+            isTerminal(status) { const state = ShopccV2.paymentState(status); return state !== 'pending' && state !== 'incomplete'; },
             paymentTarget(result) {
                 if (typeof result.orderNo !== 'string' || !result.orderNo.trim())
                     throw new Error('Order response is incomplete');
@@ -7409,8 +8413,11 @@ var ShopccV2;
                     throw new Error('Iframe payments require a component payment dialog');
                 if (target.type === 'result')
                     navigation.navigate(target.url);
-                else
+                else {
+                    // 外部收银台无固定域名，只在 SDK 校验支付地址通过后放行。
+                    events.emit('checkout:continue');
                     window.location.assign(target.url);
+                }
             },
             shippingAvailable(method, country) {
                 let countries = [];
@@ -7430,7 +8437,11 @@ var ShopccV2;
                 if (!next || ['payAmount', 'subtotalAmount', 'originalShippingFee'].some(field => !Number.isSafeInteger(next[field]) || next[field] < 0)
                     || (next.discountAmount != null && (!Number.isSafeInteger(next.discountAmount) || next.discountAmount < 0)) || next.currency !== body.currency)
                     throw new Error('Invalid checkout quote');
-                const total = next.subtotalAmount + next.originalShippingFee - (next.discountAmount || 0) + Number(insuranceFee);
+                // 另计税只加一次。含税价格已经包含税额，保险费和税费均用整数分。
+                const tax = next.taxAmount ?? 0;
+                if (!Number.isSafeInteger(tax) || tax < 0 || (next.taxInclusive != null && typeof next.taxInclusive !== 'boolean'))
+                    throw new Error('Invalid checkout quote');
+                const total = next.subtotalAmount + next.originalShippingFee - (next.discountAmount || 0) + Number(insuranceFee) + (next.taxInclusive === true ? 0 : tax);
                 if (!Number.isSafeInteger(total) || next.payAmount !== total)
                     throw new Error('Invalid checkout total');
                 if (body.discountCode && next.applied !== true)
@@ -7499,6 +8510,21 @@ var ShopccV2;
             return off;
         }
         const paymentResult = {
+            state: ShopccV2.paymentState,
+            // 客服在没有正文的历史页面也可以只读核实，不抢占主视图的序号，不返回联系方式。
+            async inspect(request = {}) {
+                if (preview)
+                    throw new Error('Use sample results in payment result previews');
+                const orderNo = navigation.segment('/payment-result');
+                const data = await paymentOrder(orderNo, request);
+                const status = String(data.status);
+                return Object.freeze({ orderNo, status, state: ShopccV2.paymentState(status) });
+            },
+            watch(options) {
+                if (preview)
+                    throw new Error('Use sample results in payment result previews');
+                return ShopccV2.watchPayment(paymentResult.read, lifetime.signal, options);
+            },
             onPaymentSuccess(handler, options) { return subscribePayment('payment.succeeded', handler, options); },
             onPaymentFailure(handler, options) { return subscribePayment('payment.failed', handler, options); },
             // 结果页通过本方法查单并先渲染，组件无法用自己拼出的结果发布付款事件。
@@ -7507,20 +8533,27 @@ var ShopccV2;
                     throw new Error('Use sample results in payment result previews');
                 const orderNo = navigation.segment('/payment-result');
                 const revision = ++paymentReadSequence;
-                const data = await call('OrderController.paymentResult', { query: { orderNo } }, request);
+                const data = await paymentOrder(orderNo, request);
                 if (lifetime.signal.aborted || request.signal?.aborted || revision !== paymentReadSequence)
                     return undefined;
-                if (data?.orderNo !== orderNo || typeof data.status !== 'string' || !data.status)
-                    throw new Error('Invalid payment result');
-                const notice = Object.freeze({ orderNo, status: data.status,
+                const notice = Object.freeze({ orderNo, status: String(data.status),
                     currency: typeof data.currency === 'string' ? data.currency : undefined,
                     payAmount: typeof data.payAmount === 'number' && Number.isSafeInteger(data.payAmount) ? data.payAmount : undefined,
                     checkoutRetryable: typeof data.checkoutRetryable === 'boolean' ? data.checkoutRetryable : undefined });
                 const result = Object.freeze({ ...notice, msg: typeof data.msg === 'string' ? data.msg : undefined });
-                render(result);
+                // 仅在同一次渲染调用内允许旧票据组件补读详情。插件通知仍只带原来的最小字段。
+                if (checkout.isTerminal(result.status) || result.checkoutRetryable === true)
+                    checkout.clearPending(orderNo);
+                renderingOrder = data;
+                try {
+                    render(result);
+                }
+                finally {
+                    renderingOrder = undefined;
+                }
                 if (request.signal?.aborted || lifetime.signal.aborted || revision !== paymentReadSequence)
                     return result;
-                const action = ['paid', 'shipped', 'delivered', 'completed'].includes(result.status) ? 'payment.succeeded'
+                const action = ShopccV2.paymentState(result.status) === 'success' ? 'payment.succeeded'
                     : result.status === 'payment_failed' ? 'payment.failed' : undefined;
                 if (!action) {
                     latestPayment = undefined;
@@ -7559,15 +8592,28 @@ var ShopccV2;
             },
             collection: { ...domain('CollectionController'),
                 detail: (query = {}, request) => call('CollectionController.detail', { query }, request)
-            }, tag: domain('ProductTagController'), review: domain('ProductReviewController'),
+            }, tag: domain('ProductTagController'), review: { ...domain('ProductReviewController'),
+                // V2 购买资格和半星评分独立读取，历史评价接口继续供已有组件使用。
+                v2: Object.assign(domain('ReviewV2Controller'), {
+                    // 只发送订单评价返回的字符串编号，身份由当前店铺登录会话确定。
+                    remove: ({ reviewId }, request) => call('ReviewV2Controller.remove', { body: { reviewId } }, request)
+                }),
+                mountOrder: (context, order) => ShopccV2.mountOrderReviews(context, order),
+                uploadPhoto: (file, orderId, request) => {
+                    const body = new FormData();
+                    body.set('file', file);
+                    body.set('orderId', orderId);
+                    return call('ReviewV2Controller.photos', { body }, request);
+                }
+            },
             customer: domain('CustomerController'), order: { ...domain('OrderController'),
-                createLead: (body, request) => {
-                    const enriched = enrichOrder(body);
+                createLead: async (body, request) => {
+                    const enriched = await enrichOrder(body);
                     delete enriched.deviceInfo;
                     return call('OrderController.createLead', { body: enriched }, request);
                 },
                 createV2: async (body, request) => {
-                    const result = await call('OrderController.createV2', { body: enrichOrder(body) }, request);
+                    const result = await call('OrderController.createV2', { body: await enrichOrder(body) }, request);
                     sdk.plugins.doAction('order.created', result);
                     return result;
                 } },
@@ -7601,7 +8647,7 @@ var ShopccV2;
                 }
             }
         };
-        sdk.plugins = ShopccV2.createPluginHost(sdk, { nonce: document.querySelector('script[nonce]')?.nonce });
+        sdk.plugins = ShopccV2.createPluginHost(sdk, { logicalPath: options.logicalPath, nonce: document.querySelector('script[nonce]')?.nonce });
         function storageHandler(event) {
             if (event.key?.startsWith(prefix + 'cart'))
                 events.emit('cart:changed');
@@ -7637,6 +8683,25 @@ var ShopccV2;
         const states = new Map();
         let observer;
         let disposed = false;
+        // 经典结账先加载配送、支付与保费，再启动页头、页脚等图片密集区。超时仍释放页面其余部分。
+        const checkoutIds = new Set();
+        if (!page.preview && /^\/(?:page-v2\/)?checkout\/?$/.test(page.logicalPath || window.location.pathname)) {
+            for (const root of document.querySelectorAll('[data-instance-id][data-component-key]')) {
+                if (['classic-checkout-one', 'classic-checkout'].includes(root.dataset.componentKey))
+                    checkoutIds.add(root.dataset.instanceId);
+            }
+        }
+        let release;
+        const ready = checkoutIds.size ? new Promise(resolve => {
+            const timer = setTimeout(() => release?.(), 5000);
+            release = () => {
+                clearTimeout(timer);
+                release = undefined;
+                resolve();
+                if (!disposed)
+                    sdk.events.emit('checkout:initial-ready');
+            };
+        }) : undefined;
         async function initialize(instance) {
             if (states.has(instance.instanceId) || disposed)
                 return;
@@ -7682,6 +8747,17 @@ var ShopccV2;
                 }
             }
         }
+        async function schedule(instance) {
+            if (ready && !checkoutIds.has(instance.instanceId))
+                await ready;
+            try {
+                await initialize(instance);
+            }
+            finally {
+                if (checkoutIds.has(instance.instanceId))
+                    release?.();
+            }
+        }
         for (const instance of page.instances) {
             if (instance.load === 'visible' && typeof IntersectionObserver !== 'undefined') {
                 observer ?? (observer = new IntersectionObserver(entries => {
@@ -7690,7 +8766,7 @@ var ShopccV2;
                             observer.unobserve(entry.target);
                             const instance = page.instances.find(item => item.instanceId === entry.target.dataset.instanceId);
                             if (instance)
-                                void initialize(instance);
+                                void schedule(instance);
                         }
                 }, { rootMargin: '200px' }));
                 const root = Array.from(document.querySelectorAll('[data-instance-id]')).find(element => element.dataset.instanceId === instance.instanceId);
@@ -7698,12 +8774,13 @@ var ShopccV2;
                     observer.observe(root);
             }
             else
-                void initialize(instance);
+                void schedule(instance);
         }
         function dispose() {
             if (disposed)
                 return;
             disposed = true;
+            release?.();
             observer?.disconnect();
             for (const state of states.values()) {
                 state.abort.abort();
@@ -7914,8 +8991,10 @@ var ShopccV2;
                     target.replaceChildren();
                     const missing = { '商品不存在': 'Product not found.', '专辑不存在': 'Collection not found.', '文章不存在': 'Article not found.' };
                     const message = error.message;
-                    const notFound = error.status === 404 || Boolean(missing[message]);
-                    el('p', missing[message] || (notFound ? 'Content not found.' : message || 'Content is temporarily unavailable.'), target, { role: 'status' });
+                    // 兼容旧接口中文提示和当前英文提示，缺失内容仍提供继续浏览入口。
+                    const missingText = Object.values(missing).includes(message) ? message : missing[message];
+                    const notFound = error.status === 404 || Boolean(missingText);
+                    el('p', missingText || (notFound ? 'Content not found.' : message || 'Content is temporarily unavailable.'), target, { role: 'status' });
                     if (notFound)
                         link('Continue browsing', '/collections/all', target);
                     else
@@ -8465,3 +9544,396 @@ var ShopccV2;
 })(ShopccV2 || (ShopccV2 = {}));
 // 追加脚本也可在已创建的 SDK 上安装能力，保持同一窗口内所有实例共用同一把锁。
 window.ShopCC.classicSubmissionLock = ShopccV2.classicSubmissionLock;
+var ShopccV2;
+(function (ShopccV2) {
+    const reviewOrderMounts = new WeakMap();
+    const reviewDialogCss = `.sc-review-dialog{width:min(460px,calc(100% - 24px));padding:0;border-color:#e4e4e9;border-radius:14px;color:#161619;box-shadow:0 18px 56px #10101829}
+.sc-review-dialog::backdrop{background:#16162270}
+.sc-review-dialog .review-dialog-head{padding:19px 24px 2px}
+.sc-review-dialog .review-dialog-head h2{margin:0;font-size:23px;font-weight:680;letter-spacing:-.045em}
+.sc-review-dialog .review-close{min-height:32px;width:32px;padding:0;border:0;border-radius:8px;background:transparent;color:#56565e;font-size:21px;font-weight:400}
+.sc-review-dialog .review-close:hover{background:#f4f4f5}
+.sc-review-dialog form{margin:0;gap:0}
+.sc-review-dialog .review-form-body{display:grid;gap:17px;padding:14px 24px 18px}
+.sc-review-dialog .review-product{display:flex;align-items:center;gap:11px;padding:0 0 14px;border-bottom:1px solid #ededee}
+.sc-review-dialog .review-product img{width:44px;height:49px;object-fit:cover;border-radius:6px}
+.sc-review-dialog .review-product strong,.sc-review-dialog .review-product small{display:block}
+.sc-review-dialog .review-product strong{font-size:14px}
+.sc-review-dialog .review-product small{margin-top:2px;color:#62626e}
+.sc-review-dialog .review-rating{padding:0;margin:0;border:0;min-width:0;text-align:center}
+.sc-review-dialog .review-rating legend{margin-inline:auto;padding:0;font-weight:600}
+.sc-review-dialog .review-field-label{display:flex;align-items:baseline;gap:7px;font-size:14px;font-weight:650;color:#232329}
+.sc-review-dialog .review-field-label small{font-size:12px;font-weight:450;color:#666672}
+.sc-review-dialog .review-rating-row{display:grid;justify-items:center;gap:2px;margin-top:4px}
+.sc-review-dialog .rating-input{gap:2px}
+.sc-review-dialog .review-rating-value{display:block;font-size:12px;line-height:19px;color:#61616a;font-variant-numeric:tabular-nums}
+.sc-review-dialog textarea{min-height:94px;border:1px solid #dedee5;border-radius:9px;padding:10px 11px;line-height:1.5;font-size:14px;font-weight:400;resize:vertical}
+.sc-review-dialog textarea::placeholder{color:#666672}
+.sc-review-dialog textarea:focus-visible{outline:2px solid #a7abc0;outline-offset:1px}
+.sc-review-dialog .review-upload-row{display:flex;gap:9px;align-items:center;margin-top:6px}
+.sc-review-dialog .review-upload{display:inline-flex;position:relative;align-items:center;gap:7px;min-height:36px;padding:6px 10px;border:1px solid #dedee5;border-radius:7px;background:#fff;color:#303039;font-size:13px;cursor:pointer}
+.sc-review-dialog .review-upload:hover,.sc-review-dialog .review-upload:focus-within{background:#eeeef4}
+.sc-review-dialog .review-upload input{position:absolute;inline-size:1px;block-size:1px;opacity:0}
+.sc-review-dialog .review-upload b{font-size:17px;font-weight:450;line-height:1}
+.sc-review-dialog .review-upload-preview{display:flex;align-items:center;gap:7px;min-width:0;margin-top:8px}
+.sc-review-dialog .review-upload-preview img{width:48px;height:48px;border-radius:7px;object-fit:cover}
+.sc-review-dialog .review-upload-preview small{max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-review-dialog .review-form-footer{margin:0;padding:0 24px 19px;background:#fff}
+.sc-review-dialog .review-form-footer .btn{min-height:37px;font-size:13px}
+.sc-review-dialog .review-cancel{border-color:transparent}
+.sc-review-dialog .review-submit{background:#222229;border-color:#222229;color:#fff}
+.sc-review-dialog .review-upload-error{margin:6px 0 0;font-size:13px;color:#a6292c}
+.sc-review-dialog .review-upload-error:empty{display:none}
+
+@media(max-width:440px){.sc-review-dialog .review-dialog-head,.sc-review-dialog .review-form-body,.sc-review-dialog .review-form-footer{padding-left:15px;padding-right:15px}
+.sc-review-dialog .rating-input label{width:35px;height:36px}
+.sc-review-dialog .review-upload-preview small{max-width:140px}
+}
+.sc-review-dialog .score-star{--star-size:15px;display:inline-block;position:relative;width:var(--star-size);height:var(--star-size);vertical-align:-.12em;color:#d7d9de}
+.sc-review-dialog .score-star svg{display:block;width:var(--star-size);height:var(--star-size)}
+.sc-review-dialog .score-star-fill{position:absolute;inset:0 auto 0 0;width:var(--fill,0%);overflow:hidden;color:#a96612}
+.sc-review-dialog .rating-pair{position:relative;display:grid;place-items:center;width:43px;height:43px;border-radius:8px}
+.sc-review-dialog .score-star{--star-size:29px;display:block}
+/* 鼠标选星只改变填色，键盘操作才显示焦点提示。 */
+.sc-review-dialog .rating-pair:has(input:focus-visible){outline:2px solid #60a5fa;outline-offset:2px}
+.sc-review-dialog .rating-pair label{position:absolute;inset:0 auto 0 0;width:50%;height:100%;border-radius:4px;display:block}
+.sc-review-dialog .rating-pair label:last-child{left:50%}
+.sc-review-dialog .rating-pair label:focus-within{outline:0}
+.sc-review-dialog{font:14px/1.5 system-ui;color:#161619;background:#fff;max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box}
+.sc-review-dialog *{box-sizing:border-box}
+.sc-review-dialog .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sc-review-dialog .btn{border:1px solid #d5d5df;border-radius:8px;padding:7px 13px;font:600 13px/1.5 system-ui;cursor:pointer;background:white;color:#17171c}
+.sc-review-dialog button:disabled{opacity:.5;cursor:default}
+.sc-review-dialog .foot{display:flex;justify-content:flex-end;gap:8px}
+.sc-review-dialog label{display:grid;gap:5px}
+.sc-review-dialog input,.sc-review-dialog textarea{font:inherit}
+.sc-review-dialog .review-submit{background:#222229;color:white;border-color:#222229}
+.sc-review-dialog input[type=radio]{position:absolute;opacity:0;width:1px;height:1px}
+.sc-review-dialog .score-star{position:relative;color:#d7d9de}
+.sc-review-dialog .score-star svg{display:block;width:29px;height:29px}
+.sc-review-dialog .score-star-fill{position:absolute;inset:0 auto 0 0;width:var(--fill,0%);overflow:hidden;color:#a96612}
+.sc-review-dialog .rating-input{display:flex;justify-content:center}
+.sc-review-dialog .review-upload input{position:absolute;opacity:0;width:1px;height:1px}
+.sc-review-dialog .review-upload-preview[hidden]{display:none}
+.sc-review-dialog .review-product small{font-size:12px}
+.sc-review-dialog .review-alert{margin:0;padding:0 24px 14px;color:#a6292c;white-space:pre-wrap;overflow-wrap:anywhere}
+.sc-review-dialog .review-alert:empty{display:none}
+.sc-review-dialog .review-note{color:#60606c;font-size:13px;margin:0}
+.sc-review-dialog input:not([type]){width:100%;padding:9px 11px;border:1px solid #dedee5;border-radius:8px}
+.sc-review-dialog input[type=email]{width:100%;padding:9px 11px;border:1px solid #dedee5;border-radius:8px}
+@media(max-width:440px){.sc-review-dialog .rating-pair{width:39px;height:42px}}
+.sc-review-dialog .review-dismiss{border:0;color:#60606c;background:transparent;font-size:22px;cursor:pointer}
+.sc-review-dialog form{margin:0}
+.sc-review-dialog h2{margin:0}
+.sc-review-order-action{font:600 12px/1.5 system-ui;color:#30303c;border:1px solid #d5d5df;background:#fff;border-radius:7px;padding:5px 9px;cursor:pointer}
+.sc-review-order-action:disabled{opacity:.55;cursor:default}
+.sc-review-order-slot{margin-top:8px}
+.sc-review-order-note{font:13px/1.5 system-ui;color:#60606c;margin:12px 0;overflow-wrap:anywhere}
+
+`;
+    function reviewStyle(root) {
+        const style = root.ownerDocument.createElement('style');
+        const nonce = root.ownerDocument.querySelector('script[nonce]')?.nonce;
+        if (nonce)
+            style.nonce = nonce;
+        style.textContent = reviewDialogCss;
+        root.append(style);
+        return style;
+    }
+    function reviewElement(tag, text = '', className = '') {
+        const node = document.createElement(tag);
+        node.textContent = text;
+        node.className = className;
+        return node;
+    }
+    function reviewButton(text, className = 'btn') {
+        const button = reviewElement('button', text, className);
+        button.type = 'button';
+        return button;
+    }
+    function reviewError(error) { return error instanceof Error ? error.message : 'Please try again.'; }
+    /** 与服务端 items() 相同，历史订单按原始 specs 优先、skuName 兜底计算稳定分组。 */
+    async function reviewItemKey(item) {
+        const product = String(item.productId ?? ''), sku = String(item.skuId ?? '');
+        // Jackson 的 asText(default) 对非标量 specs 回退 skuName，前端保持相同历史兼容。
+        const scalar = (value) => ['string', 'number', 'boolean'].includes(typeof value) ? String(value) : undefined;
+        const specs = scalar(item.specs) ?? scalar(item.skuName) ?? '';
+        const identity = product + ':' + (/^[1-9][0-9]{0,18}$/.test(sku) ? sku : 'spec:' + specs);
+        const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(identity));
+        return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+    }
+    /** 所有正文以文本节点呈现，照片通过后台领取的素材 ID 提交。 */
+    function openReviewDialog(context, orderId, item, done) {
+        const { root, sdk, signal, onCleanup } = context;
+        const dialog = reviewElement('dialog', '', 'sc-review-dialog');
+        const style = reviewStyle(root);
+        const abort = new AbortController();
+        const titleId = 'review-title-' + Math.random().toString(36).slice(2);
+        dialog.setAttribute('aria-labelledby', titleId);
+        dialog.lang = 'en';
+        const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
+        const head = reviewElement('div', '', 'row review-dialog-head');
+        const title = reviewElement('h2', 'Write a review');
+        title.id = titleId;
+        const close = reviewButton('×', 'review-dismiss');
+        close.setAttribute('aria-label', 'Close');
+        head.append(title, close);
+        const form = reviewElement('form');
+        const body = reviewElement('div', '', 'review-form-body');
+        const product = reviewElement('div', '', 'review-product');
+        if (item.image && /^(https?:\/\/|\/)/.test(item.image)) {
+            const image = reviewElement('img');
+            image.src = item.image;
+            image.alt = '';
+            product.append(image);
+        }
+        const productInfo = reviewElement('div');
+        productInfo.append(reviewElement('strong', item.productName), reviewElement('small', item.skuName || ''));
+        product.append(productInfo);
+        const ratingField = reviewElement('fieldset', '', 'review-rating');
+        const legend = reviewElement('legend', 'How would you rate it?', 'review-field-label');
+        legend.append(reviewElement('small', 'Required'));
+        const row = reviewElement('div', '', 'review-rating-row');
+        const stars = reviewElement('div', '', 'rating-input');
+        const output = reviewElement('output', 'Select a rating', 'review-rating-value');
+        output.setAttribute('aria-live', 'polite');
+        const path = 'M12 2.5l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.3l-5.8 3.05 1.1-6.45-4.7-4.6 6.5-.95z';
+        const icon = '<svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="currentColor" stroke-width=".65" stroke-linejoin="round" d="' + path + '"/></svg>';
+        let rating = 0;
+        const fills = [];
+        for (let star = 1; star <= 5; star++) {
+            const pair = reviewElement('div', '', 'rating-pair');
+            const glyph = reviewElement('span', '', 'score-star');
+            glyph.setAttribute('aria-hidden', 'true');
+            glyph.innerHTML = icon;
+            const fill = reviewElement('span', '', 'score-star-fill');
+            fill.innerHTML = icon;
+            fills.push(fill);
+            glyph.append(fill);
+            pair.append(glyph);
+            for (const score of [star - .5, star]) {
+                const label = reviewElement('label');
+                const radio = reviewElement('input');
+                radio.type = 'radio';
+                radio.name = 'rating';
+                radio.value = String(score);
+                radio.required = true;
+                radio.setAttribute('aria-label', score + ' stars');
+                radio.addEventListener('change', () => {
+                    rating = score;
+                    output.textContent = score + ' / 5';
+                    fills.forEach((node, index) => node.style.setProperty('--fill', Math.max(0, Math.min(1, rating - index)) * 100 + '%'));
+                }, { signal: abort.signal });
+                label.append(radio);
+                pair.append(label);
+            }
+            stars.append(pair);
+        }
+        row.append(stars, output);
+        ratingField.append(legend, row);
+        const contentLabel = reviewElement('label');
+        const content = reviewElement('textarea');
+        content.name = 'content';
+        content.rows = 3;
+        content.maxLength = 600;
+        content.placeholder = 'How did it fit? What did you like?';
+        const contentTitle = reviewElement('span', 'Your review', 'review-field-label');
+        contentTitle.append(reviewElement('small', 'Optional'));
+        contentLabel.append(contentTitle, content);
+        const uploadSection = reviewElement('div');
+        const uploadLabel = reviewElement('label', '', 'review-upload');
+        const file = reviewElement('input');
+        file.type = 'file';
+        file.accept = 'image/jpeg,image/png,image/webp';
+        uploadLabel.append(document.createTextNode('+ Add a photo'), file);
+        const photo = reviewElement('div', '', 'review-upload-preview');
+        photo.hidden = true;
+        const thumbnail = reviewElement('img');
+        thumbnail.alt = 'Photo preview';
+        const filename = reviewElement('small');
+        const remove = reviewButton('Remove');
+        photo.append(thumbnail, filename, remove);
+        const photoTitle = reviewElement('span', 'Photo', 'review-field-label');
+        photoTitle.append(reviewElement('small', 'Optional'));
+        uploadSection.append(photoTitle, uploadLabel, photo);
+        const alert = reviewElement('p', '', 'review-alert');
+        alert.setAttribute('role', 'status');
+        let objectUrl = '';
+        let sending = false;
+        function clearPhoto() {
+            if (objectUrl)
+                URL.revokeObjectURL(objectUrl);
+            objectUrl = '';
+            thumbnail.removeAttribute('src');
+            photo.hidden = true;
+            file.value = '';
+        }
+        remove.addEventListener('click', clearPhoto, { signal: abort.signal });
+        file.addEventListener('change', () => {
+            const selected = file.files?.[0];
+            if (!selected)
+                return;
+            alert.textContent = '';
+            if (!['image/jpeg', 'image/png', 'image/webp'].includes(selected.type) || selected.size > 5 * 1024 * 1024) {
+                clearPhoto();
+                alert.textContent = 'Choose a JPG, PNG or WebP under 5 MB.';
+                return;
+            }
+            if (objectUrl)
+                URL.revokeObjectURL(objectUrl);
+            objectUrl = URL.createObjectURL(selected);
+            thumbnail.src = objectUrl;
+            filename.textContent = selected.name;
+            photo.hidden = false;
+        }, { signal: abort.signal });
+        const footer = reviewElement('footer', '', 'foot review-form-footer');
+        const cancel = reviewButton('Cancel', 'btn review-cancel');
+        const submit = reviewButton('Submit review', 'btn review-submit');
+        submit.type = 'submit';
+        footer.append(cancel, submit);
+        body.append(product, ratingField, contentLabel, uploadSection);
+        form.append(body, alert, footer);
+        dialog.append(head, form);
+        root.append(dialog);
+        const closeDialog = () => { if (!sending)
+            dialog.close(); };
+        close.addEventListener('click', closeDialog);
+        cancel.addEventListener('click', closeDialog);
+        dialog.addEventListener('cancel', event => { if (sending)
+            event.preventDefault(); });
+        function cleanup() {
+            abort.abort();
+            clearPhoto();
+            dialog.remove();
+            style.remove();
+            previousFocus?.focus();
+        }
+        dialog.addEventListener('close', cleanup, { once: true });
+        onCleanup(() => { if (dialog.open)
+            dialog.close();
+        else
+            cleanup(); });
+        signal.addEventListener('abort', () => { abort.abort(); if (dialog.open)
+            dialog.close(); }, { once: true });
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            if (sending || !rating)
+                return;
+            sending = true;
+            submit.disabled = true;
+            cancel.disabled = true;
+            close.disabled = true;
+            file.disabled = true;
+            submit.textContent = 'Submitting…';
+            alert.textContent = '';
+            try {
+                const selected = file.files?.[0];
+                const upload = selected ? await sdk.review.uploadPhoto(selected, orderId, { signal: abort.signal }) : undefined;
+                await sdk.review.v2.submit({ orderId, itemKey: item.itemKey, rating, content: content.value.trim(),
+                    uploadIds: upload ? [upload.id] : [] }, { signal: abort.signal });
+                await done();
+                sending = false;
+                dialog.close();
+            }
+            catch (error) {
+                if (!abort.signal.aborted)
+                    alert.textContent = reviewError(error);
+            }
+            finally {
+                sending = false;
+                submit.disabled = false;
+                cancel.disabled = false;
+                close.disabled = false;
+                file.disabled = false;
+                submit.textContent = 'Submit review';
+            }
+        }, { signal: abort.signal });
+        dialog.showModal();
+        stars.querySelector('input')?.focus();
+    }
+    ShopccV2.openReviewDialog = openReviewDialog;
+    /** 为现有订单商品行追加评价动作，权限失败只在当前区块显示。 */
+    async function mountOrderReviews(context, order) {
+        const { root, sdk, onCleanup } = context;
+        reviewOrderMounts.get(root)?.();
+        const lifetime = new AbortController();
+        const signal = AbortSignal.any([context.signal, lifetime.signal]);
+        const orderId = String(order.id || order.orderId || '');
+        if (!orderId || sdk.runtime.preview)
+            return;
+        // 真实评价只对当前登录买家开放，订单归属及已收货状态继续由服务端验证。
+        if (!sdk.auth.isLoggedIn())
+            return;
+        let revision = 0;
+        const note = reviewElement('p', '', 'sc-review-order-note');
+        note.setAttribute('role', 'status');
+        root.querySelector('.ord__main')?.append(note);
+        const style = reviewStyle(root);
+        const dispose = () => {
+            if (lifetime.signal.aborted)
+                return;
+            revision++;
+            lifetime.abort();
+            style.remove();
+            note.remove();
+            root.querySelectorAll('.sc-review-order-slot').forEach(node => node.remove());
+        };
+        reviewOrderMounts.set(root, dispose);
+        onCleanup(dispose);
+        // 账号变化后立即关闭旧买家的操作区和编辑弹窗。
+        onCleanup(sdk.events.on('auth:changed', dispose));
+        onCleanup(sdk.events.on('auth:expired', dispose));
+        async function refresh() {
+            const current = ++revision;
+            const data = await sdk.review.v2.order({ orderId }, { signal });
+            if (signal.aborted || current !== revision)
+                return;
+            root.querySelectorAll('.sc-review-order-slot').forEach(node => node.remove());
+            note.textContent = '';
+            const rows = Array.isArray(order.items) ? order.items : [];
+            const itemKeys = await Promise.all(rows.map(item => reviewItemKey(item)));
+            if (signal.aborted || current !== revision)
+                return;
+            const groups = new Set();
+            Array.from(root.querySelectorAll('.ord__row')).forEach((line, index) => {
+                const original = rows[index];
+                if (!original || original.isGift === true)
+                    return;
+                // 服务端位置对应原始订单快照，避免 19 位数值 ID 经 JSON 解析后失真导致入口消失。
+                // 旧服务端没有位置字段时保留原精确匹配；不能用近似数字或商品名猜测评价对象。
+                const item = data.items.find(candidate => Array.isArray(candidate.orderItemIndexes)
+                    ? candidate.orderItemIndexes.includes(index)
+                    : String(original.productId) === candidate.productId && candidate.itemKey === itemKeys[index]);
+                if (!item || groups.has(item.itemKey))
+                    return;
+                groups.add(item.itemKey);
+                const slot = reviewElement('div', '', 'sc-review-order-slot');
+                if (item.reviewId) {
+                    const button = reviewButton(item.moderation === 'pending' ? 'Pending review' : item.moderation === 'hidden' ? 'Not published' : 'View review', 'sc-review-order-action');
+                    if (item.moderation !== 'published' || !item.productRouteName)
+                        button.disabled = true;
+                    else
+                        button.addEventListener('click', () => sdk.navigation.navigate('/products/' + encodeURIComponent(item.productRouteName)), { signal });
+                    slot.append(button);
+                }
+                else if (data.eligible) {
+                    const button = reviewButton('Write a review', 'sc-review-order-action');
+                    button.addEventListener('click', () => openReviewDialog({ ...context, signal }, orderId, item, async () => {
+                        await refresh();
+                        note.textContent = 'Review submitted. It will appear once approved.';
+                    }), { signal });
+                    slot.append(button);
+                }
+                line.querySelector('.ord__row-total')?.append(slot);
+            });
+        }
+        try {
+            await refresh();
+        }
+        catch (error) {
+            if (!signal.aborted)
+                note.textContent = 'Reviews are unavailable. ' + reviewError(error);
+        }
+    }
+    ShopccV2.mountOrderReviews = mountOrderReviews;
+})(ShopccV2 || (ShopccV2 = {}));

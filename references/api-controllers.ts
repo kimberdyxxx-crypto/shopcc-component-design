@@ -479,6 +479,8 @@ namespace ShopccV2 {
       orders<T = unknown>(args: { query: { "orderIds": string } }, options?: RequestOptions): Promise<T>;
       /** POST /review/v2/submit; storefront; Java: Result<Map<String,Object>> */
       submit<T = unknown>(args: { body: unknown }, options?: RequestOptions): Promise<T>;
+      /** POST /review/v2/remove; storefront; Rust: {reviewId: string, deleted: true} */
+      remove<T = unknown>(args: { body: unknown }, options?: RequestOptions): Promise<T>;
       /** POST /review/v2/photos; storefront; Java: Result<Map<String,Object>> */
       photos<T = unknown>(args: { query: { "orderId": string } }, options?: RequestOptions): Promise<T>;
       /** GET /review/v2/page; storefront; Java: Result<Map<String,Object>> */
@@ -783,6 +785,7 @@ namespace ShopccV2 {
         order: <T = unknown>(args: { query: { "orderId": string } }, options?: RequestOptions) => call<T>("ReviewV2Controller.order", args, options),
         orders: <T = unknown>(args: { query: { "orderIds": string } }, options?: RequestOptions) => call<T>("ReviewV2Controller.orders", args, options),
         submit: <T = unknown>(args: { body: unknown }, options?: RequestOptions) => call<T>("ReviewV2Controller.submit", args, options),
+        remove: <T = unknown>(args: { body: unknown }, options?: RequestOptions) => call<T>("ReviewV2Controller.remove", args, options),
         photos: <T = unknown>(args: { query: { "orderId": string } }, options?: RequestOptions) => call<T>("ReviewV2Controller.photos", args, options),
         page: <T = unknown>(args: { query: { "productId": string; "page"?: number; "size"?: number; "rating"?: number; "photosOnly"?: boolean } }, options?: RequestOptions) => call<T>("ReviewV2Controller.page", args, options),
         summary: <T = unknown>(args: { query: { "productId": string } }, options?: RequestOptions) => call<T>("ReviewV2Controller.summary", args, options),

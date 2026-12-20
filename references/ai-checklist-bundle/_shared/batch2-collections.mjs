@@ -157,7 +157,7 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(load);
     acceptanceRef: 'classic-collection-card-list',
     componentKey: 'ai-checklist-collection-card-list',
     componentName: 'AI-专辑卡片',
-    description: '专辑卡片列表：routeName 进详情，缺图回退，整组 catalog-section-after。',
+    description: '专辑卡片列表：routeName 进详情，缺图回退，整组 catalog-section-after；接口返回 subtitle 时展示专辑副标题（空值不渲染）。',
     category: '专辑',
     functions: ['catalog-section'],
     loadingBox: LB.section,
@@ -173,7 +173,9 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(load);
 @media(hover:hover){.ai-ccards a:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(15,23,42,.08)}}
 .ai-ccards img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#f8fafc;transition:transform .24s ease}
 @media(hover:hover){.ai-ccards a:hover img{transform:scale(1.03)}}
-.ai-ccards .body{padding:8px;font-size:13px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ai-ccards .body{padding:8px;font-size:13px}
+.ai-ccards .name{overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ai-ccards .sub{margin-top:2px;font-size:12px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (width < 768px){.ai-ccards{padding:10px}.ai-ccards__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ai-ccards .body{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.ai-ccards a,.ai-ccards img{transition:none}.ai-ccards a:hover,.ai-ccards a:active{transform:none}.ai-ccards a:hover img{transform:none}}
 `,
@@ -192,7 +194,9 @@ async function load(){
       const a=document.createElement('a');
       const img=document.createElement('img'); const src=withImageWidth(c.coverImage||'',640); if(src) img.src=src; img.alt=c.name||'';
       const body=document.createElement('div'); body.className='body';
-      body.textContent=c.name||'';
+      const name=document.createElement('div'); name.className='name'; name.textContent=c.name||'';
+      body.append(name);
+      if(c.subtitle){ const sub=document.createElement('div'); sub.className='sub'; sub.textContent=c.subtitle; body.append(sub); }
       a.append(img,body); grid.append(a);
       bindAnyLink(sdk,a,c.routeName?('/collections/'+c.routeName):'',signal);
     }
@@ -208,7 +212,7 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(load);
     acceptanceRef: 'classic-collection-list-page',
     componentKey: 'ai-checklist-collection-list-page',
     componentName: 'AI-专辑列表页',
-    description: '专辑列表页主体：空态/失败/重试，catalog-results-after；列数 2/3/4 可选（桌面默认 3 列，平板最多 3 列，手机 2 列）。',
+    description: '专辑列表页主体：空态/失败/重试，catalog-results-after；接口返回 subtitle 时展示专辑副标题（空值不渲染）；列数 2/3/4 可选（桌面默认 3 列，平板最多 3 列，手机 2 列）。',
     category: '页面组件',
     pageType: '专辑列表页',
     functions: ['catalog-list'],
@@ -243,7 +247,9 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(load);
 @media(hover:hover){.ai-clp a:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(15,23,42,.08)}}
 .ai-clp img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#f8fafc;transition:transform .24s ease}
 @media(hover:hover){.ai-clp a:hover img{transform:scale(1.03)}}
-.ai-clp .body{padding:10px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ai-clp .body{padding:10px}
+.ai-clp .name{overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ai-clp .sub{margin-top:2px;font-size:12px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (width < 1024px){.ai-clp__grid,.ai-clp__grid[data-cols="4"]{grid-template-columns:repeat(3,minmax(0,1fr))}.ai-clp__grid[data-cols="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (width < 768px){.ai-clp{padding:12px}.ai-clp__grid,.ai-clp__grid[data-cols="2"],.ai-clp__grid[data-cols="4"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ai-clp .body{padding:8px;font-size:13px}}
 @media (prefers-reduced-motion:reduce){.ai-clp a,.ai-clp img{transition:none}.ai-clp a:hover,.ai-clp a:active{transform:none}.ai-clp a:hover img{transform:none}}
@@ -265,7 +271,10 @@ async function load(){
     for(const c of list){
       const a=document.createElement('a');
       const img=document.createElement('img'); const src=withImageWidth(c.coverImage||'',640); if(src) img.src=src; img.alt=c.name||'';
-      const body=document.createElement('div'); body.className='body'; body.textContent=c.name||'';
+      const body=document.createElement('div'); body.className='body';
+      const name=document.createElement('div'); name.className='name'; name.textContent=c.name||'';
+      body.append(name);
+      if(c.subtitle){ const sub=document.createElement('div'); sub.className='sub'; sub.textContent=c.subtitle; body.append(sub); }
       a.append(img,body); grid.append(a); bindAnyLink(sdk,a,c.routeName?('/collections/'+c.routeName):'',signal);
     }
   }catch{ setText(root.querySelector('[data-status]'),'Failed.'); if(retry) retry.hidden=false; }
@@ -282,7 +291,7 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(()=>syncCo
     acceptanceRef: 'v2-default-collections',
     componentKey: 'ai-checklist-collections',
     componentName: 'AI-默认专辑模块',
-    description: '默认专辑模块区块，整组 catalog-section-after。',
+    description: '默认专辑模块区块，整组 catalog-section-after；接口返回 subtitle 时展示专辑副标题（空值不渲染）。',
     category: '专辑',
     functions: ['catalog-section'],
     loadingBox: LB.section,
@@ -301,6 +310,7 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(()=>syncCo
 .ai-col a:active{transform:scale(.98)}
 @media(hover:hover){.ai-col a:hover{transform:translateY(-2px)}}
 .ai-col img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#f1f5f9}
+.ai-col .sub{margin-top:2px;font-size:12px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (width < 768px){.ai-col{padding:12px}.ai-col h2{font-size:18px}.ai-col__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 @media (prefers-reduced-motion:reduce){.ai-col a{transition:none}.ai-col a:hover,.ai-col a:active{transform:none}}
 `,
@@ -317,7 +327,9 @@ async function load(){
       const a=document.createElement('a');
       const img=document.createElement('img'); const src=withImageWidth(c.coverImage||'',640); if(src) img.src=src; img.alt=c.name||'';
       const t=document.createElement('div'); t.textContent=c.name||'';
-      a.append(img,t); grid.append(a); bindAnyLink(sdk,a,c.routeName?('/collections/'+c.routeName):'',signal);
+      a.append(img,t);
+      if(c.subtitle){ const sub=document.createElement('div'); sub.className='sub'; sub.textContent=c.subtitle; a.append(sub); }
+      grid.append(a); bindAnyLink(sdk,a,c.routeName?('/collections/'+c.routeName):'',signal);
     }
   }catch{ setText(root.querySelector('[data-status]'),'Failed.'); }
 }
@@ -387,7 +399,7 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(load);
     acceptanceRef: 'v2-collection-products-press',
     componentKey: 'ai-checklist-collection-products-press',
     componentName: 'AI-专辑商品页',
-    description: '专辑详情商品列表：路由 segment、分页、按压反馈、catalog-results-after。',
+    description: '专辑详情商品列表：路由 segment、分页、按压反馈、catalog-results-after；专辑返回 subtitle 时展示副标题（空值不渲染）。',
     category: '页面组件',
     pageType: '专辑详情页',
     functions: ['catalog-list'],
@@ -395,10 +407,11 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(load);
     propertyOrder: ['pageSize'],
     defaultParams: { pageSize: 12 },
     properties: { pageSize: { type: 'number', title: '每页条数', default: 12 } },
-    htmlCode: `<section class="ai-cpp"><header><h1 data-title></h1><p data-desc></p></header><div data-status></div><div class="ai-cpp__grid" data-grid></div><div data-plugin-slot="catalog-results-after"></div><div class="ai-cpp__pager"><button type="button" data-prev>Prev</button><span data-page></span><button type="button" data-next>Next</button><button type="button" data-retry hidden>Retry</button></div></section>`,
+    htmlCode: `<section class="ai-cpp"><header><h1 data-title></h1><p data-subtitle hidden></p><p data-desc></p></header><div data-status></div><div class="ai-cpp__grid" data-grid></div><div data-plugin-slot="catalog-results-after"></div><div class="ai-cpp__pager"><button type="button" data-prev>Prev</button><span data-page></span><button type="button" data-next>Next</button><button type="button" data-retry hidden>Retry</button></div></section>`,
     cssCode: `
 .ai-cpp{padding:16px;font-family:system-ui,sans-serif}
 .ai-cpp h1{margin:0 0 6px;font-size:28px}
+.ai-cpp [data-subtitle]{margin:0 0 6px;font-size:14px;color:#475569;overflow-wrap:anywhere}
 .ai-cpp__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
 .ai-cpp a{display:block;min-width:0;text-decoration:none;color:#111;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;transition:transform .18s ease,box-shadow .18s ease}
 .ai-cpp a:active{transform:scale(.97)}
@@ -406,7 +419,7 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(load);
 .ai-cpp img{width:100%;aspect-ratio:1;object-fit:cover;display:block;transition:transform .24s ease}
 .ai-cpp .body{padding:8px;font-size:13px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ai-cpp__pager{display:flex;gap:8px;align-items:center;margin-top:12px}
-@media (width < 768px){.ai-cpp{padding:12px}.ai-cpp h1{font-size:22px}.ai-cpp__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ai-cpp .body{font-size:12px}}
+@media (width < 768px){.ai-cpp{padding:12px}.ai-cpp h1{font-size:22px}.ai-cpp [data-subtitle]{font-size:13px}.ai-cpp__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ai-cpp .body{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.ai-cpp a,.ai-cpp img{transition:none}.ai-cpp a:hover,.ai-cpp a:active{transform:none}.ai-cpp a:hover img{transform:none}}
 `,
     jsBody: `
@@ -423,6 +436,9 @@ async function load(){
     if(my!==seq) return;
     setText(root.querySelector('[data-title]'), d?.name||'');
     setText(root.querySelector('[data-desc]'), d?.description||'');
+    const subtitle=root.querySelector('[data-subtitle]');
+    const subtitleText=String(d?.subtitle??'').trim();
+    if(subtitle){ subtitle.textContent=subtitleText; subtitle.hidden=!subtitleText; }
     total=Number(d?.products?.total)||0;
     const grid=root.querySelector('[data-grid]'); grid.replaceChildren();
     const records=d?.products?.records||[];

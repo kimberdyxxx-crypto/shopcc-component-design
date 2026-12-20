@@ -1152,12 +1152,13 @@ try {
 | 购物车改数量后金额 / 小计不变 | `sdk.cart.update` / `remove` 成功后是否重新读取 `sdk.cart.snapshot` 并重绘；是否只改了数量输入框或只等 `cart:changed` 事件；行金额应为 `unitPriceCents × quantity`、小计用新 `subtotalCents`，不能沿用旧快照金额 |
 | 订单里评价提交后就改不了 / 已评价又冒出空表单 | 每次进入、切单、提交后是否重新读取 `sdk.review.v2.order({orderId}, {signal})` 渲染行状态；修改是否复用同一 `itemKey` 覆盖提交而不是新建一条；状态是否被写进 `localStorage` 冒充服务端结果 |
 | 改评价把原图弄丢了 | 未增删图片时是否误传空 `uploadIds`（应省略该字段）；回显图片没有可提交媒体编号时是否先补传或保持原集合；上传中的图片是否被允许一起提交 |
-| 删除评价点了没生效 / 刷新又回来 | SDK 2.26.0 没有删除评价接口：删除按钮必须只在资格返回给出删除能力位且 SDK 有删除方法时渲染并调用；没有能力位时隐藏入口，禁止前端隐藏条目或本地存储伪装删除 |
+| 删除评价点了没生效 / 刷新又回来 | SDK 2.26.0 已提供 `sdk.review.v2.remove({reviewId}, {signal})`（返回 `{reviewId, deleted: true}`）：`reviewId` 是否取自 `sdk.review.v2.order` 返回行的字符串编号（不能用 `itemKey` / 商品 ID / SKU 充当）；成功后是否重新读取 `review.v2.order` 回显；没有 `reviewId` 时是否隐藏删除按钮；是否误用本地隐藏 / `localStorage` 伪装删除 |
 | 个人中心「我的评价」列不出评价过的商品 | `sdk.review.v2.orders({orderIds}, {signal})` 只回待评价计数时，入口显示真实计数并跳对应 `/account/orders/{id}`，不要伪造历史评价列表；该入口是选做项，可用参数关闭 |
 | 桌面默认 3 列，但网格显示成 1 列、4:5 图片占满整行 | 列数 class / `[data-cols]` 是否只写了 2 列与 4 列、漏了 3 列；桌面基础规则是否只有 `display:grid` 没写默认 `repeat(3, minmax(0, 1fr))`；列数是否被只放进平板 / 手机媒体查询（桌面无匹配规则就会退化为单列）；JS 是否把列数参数写入 `data-cols`、非法值是否回退 3 列；逐个切 2 / 3 / 4 列在三档宽度确认 |
 | 手机端商品 / 专辑一排只显示 1 个，页面拉得很长 | 手机媒体查询是否把网格写成 `1fr`，或用 `auto-fill` + `minmax(160px,1fr)` 在 320–375px 宽度只算得下 1 列；应显式 `repeat(2, minmax(0, 1fr))`；卡片标题是否 `-webkit-line-clamp:2` 截断、次要信息是否收敛、是否有横向溢出；横滑卡片每屏是否约 2 张 |
 | 手机端画面臃肿冗长 | 是否保留桌面超大 `min-height` / 大字号 / 大内边距；弹层 / 抽屉窄屏是否未改全宽或底部抽屉、未限制 `max-height` 与内部滚动；筛选是否整屏纵向铺开（应收成抽屉或横向滚动）；`loadingBox.mobile` 是否仍沿用桌面高度 |
 | 组件没有过渡动画 / 动画写得乱 | 卡片和按钮是否只有静态样式、没有 hover 抬升 / 图片微缩放 / `:active` 按压；是否写了 `transition: all` 或动画 `width/height/top/left`；是否缺 `@media (prefers-reduced-motion: reduce)` 降级；是否默认 `opacity:0` 靠动画事件才显示（必须静态可见）；是否误引入 framer-motion / 外部脚本等 21st.dev 的依赖（只能借鉴思路，用内联 CSS 重写） |
+| 专辑没显示副标题 / 渲染出空行 | `sdk.collection.list` / `sdk.collection.detail` 返回的 `subtitle` 是否用 `textContent` 展示在专辑名下方或卡片标题下；`null` / 空串 / 缺省时是否不渲染空元素；是否把 `description` 当副标题或写死文案；是否误把 `productCount` 又显示出来 |
 | 组件缺图时留空 / 用本机路径 / 假占位 | 先看参考制作链接（源码 / CSS 背景 / `srcset` / 网络请求）里是否有能直接复用的图片 URL，有就直接复用；没有、不可直链或防盗链时到公开图库（Pinterest、Unsplash、Pexels、Pixabay 等）找可商用直链；都不行才用生图能力按目标比例生成并注明；默认图不能是本机路径 / `blob:` / `data:` / 过期签名地址，图片字段要可编辑 |
 | 组件删除后仍刷新或弹出 | events.on返回函数是否onCleanup，定时器/请求是否随signal销毁 |
 

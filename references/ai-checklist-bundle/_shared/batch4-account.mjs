@@ -80,7 +80,7 @@ function money(cents, currency){
 
 /**
  * 订单详情评价区：已送达才展示入口；星级 + 文字 + 最多 5 张本人图片；
- * 已评价行可改（同 itemKey 覆盖提交）；删除入口只在服务端给出删除能力位时渲染。
+ * 已评价行可改（同 itemKey 覆盖提交）；有 reviewId 时通过 sdk.review.v2.remove({reviewId}) 删除。
  */
 const reviewCoreJs = `
 const REVIEW_MAX = 5;
@@ -155,6 +155,7 @@ function photoObjects(value){
 
 function normalizeRows(payload){
   const src = payload && typeof payload.data === 'object' && payload.data ? payload.data : payload;
+  const eligible = !(src && !Array.isArray(src) && src.eligible === false);
   const list = Array.isArray(src) ? src
     : Array.isArray(src?.items) ? src.items
     : Array.isArray(src?.orderItems) ? src.orderItems
@@ -171,13 +172,21 @@ function normalizeRows(payload){
     const content = String(done.content ?? done.comment ?? raw.content ?? raw.comment ?? '');
     const photos = photoObjects(done.images ?? raw.images ?? done.photos ?? raw.photos);
     const indexes = (Array.isArray(raw.orderItemIndexes) ? raw.orderItemIndexes : [raw.orderItemIndex]).map(Number).filter(Number.isInteger);
+    const reviewId = String(raw.reviewId ?? done.reviewId ?? '');
+    const moderation = String(raw.moderation ?? done.moderation ?? '').toLowerCase();
+    const audit = String(raw.auditStatus ?? done.auditStatus ?? '').toLowerCase();
     rows.push({
       itemKey: String(key),
       indexes,
-      canReview: raw.canReview !== false && raw.reviewable !== false && raw.eligible !== false,
-      reviewed: raw.reviewed === true || raw.hasReview === true || rating > 0 || Boolean(content) || photos.length > 0,
-      pending: /pending|unreview|auditing|reviewing/i.test(String(raw.auditStatus ?? done.auditStatus ?? '')),
-      deletable: raw.deletable === true || raw.canDelete === true,
+      canReview: eligible && raw.canReview !== false && raw.reviewable !== false && raw.eligible !== false,
+      reviewed: raw.reviewed === true || raw.hasReview === true || Boolean(reviewId) || rating > 0 || Boolean(content) || photos.length > 0,
+      reviewId,
+      moderation,
+      pending: /pending/i.test(moderation) || /pending|unreview|auditing|reviewing/i.test(audit),
+      hidden: /hidden/i.test(moderation),
+      productName: String(raw.productName ?? ''),
+      skuName: String(raw.skuName ?? ''),
+      image: String(raw.image ?? ''),
       editable: raw.editable !== false && raw.canEdit !== false,
       busy: false,
       base: { rating, content, photos },
@@ -190,6 +199,7 @@ function normalizeRows(payload){
 function rowProduct(row){
   const items = (order && (order.items || order.orderItems)) || [];
   for(const i of row.indexes){ if(items[i]) return items[i]; }
+  if(row.productName || row.image) return { productName: row.productName, skuName: row.skuName, image: row.image };
   return null;
 }
 
@@ -280,12 +290,14 @@ async function submitReview(row){
 }
 
 async function deleteReview(row){
-  const del = sdk.review?.v2?.delete || sdk.review?.v2?.remove;
-  if(typeof del !== 'function' || row.busy) return;
+  if(row.busy) return;
+  if(!row.reviewId){ revNote('This review has no removable id.'); return; }
+  if(typeof sdk.review?.v2?.remove !== 'function'){ revNote('Deleting is not available in this SDK.'); return; }
   row.busy = true;
   renderReviews();
   try{
-    await del({ orderId: String(order.id), itemKey: row.itemKey }, { signal });
+    // 只传订单评价返回的字符串编号，身份由当前店铺登录会话确定。
+    await sdk.review.v2.remove({ reviewId: row.reviewId }, { signal });
     if(signal.aborted) return;
     revNote('Review deleted.');
     resetDraft(row);
@@ -350,10 +362,10 @@ function buildRow(row){
       }
       state.append(thumbs);
     }
-    if(row.pending){
+    if(row.pending || row.hidden){
       const n = document.createElement('p');
       n.className = 'ai-ac__revnote';
-      n.textContent = 'Pending approval before it shows publicly.';
+      n.textContent = row.hidden ? 'Not published.' : 'Pending approval before it shows publicly.';
       state.append(n);
     }
     box.append(state);
@@ -367,7 +379,7 @@ function buildRow(row){
       edit.addEventListener('click', () => { row.draft.editing = true; focusReviewKey = row.itemKey; renderReviews(); }, { signal });
       actions.append(edit);
     }
-    if(row.deletable && (sdk.review?.v2?.delete || sdk.review?.v2?.remove)){
+    if(row.reviewId && typeof sdk.review?.v2?.remove === 'function'){
       const del = document.createElement('button');
       del.type = 'button';
       del.dataset.secondary = '';
@@ -1063,7 +1075,7 @@ export const batch4Account = [
     acceptanceRef: 'classic-order-detail',
     componentKey: 'ai-checklist-order-detail',
     componentName: 'AI-经典订单详情',
-    description: '订单详情：授权快照、金额、可选物流，已送达订单可评价（星级 + 文字 + 最多 5 图，支持修改，删除按服务端能力位）。槽 order-detail-summary-after。',
+    description: '订单详情：授权快照、金额、可选物流，已送达订单可评价（星级 + 文字 + 最多 5 图，支持修改，有 reviewId 时走 sdk.review.v2.remove 删除）。槽 order-detail-summary-after。',
     category: '页面组件',
     pageType: '订单详情页',
     functions: ['order-detail', 'reviews'],
@@ -1083,7 +1095,7 @@ export const batch4Account = [
     acceptanceRef: 'v2-default-order-detail',
     componentKey: 'ai-checklist-default-order-detail',
     componentName: 'AI-默认订单详情',
-    description: '默认订单详情：归属校验、无物流/失败重试、摘要槽，已送达订单可评价（星级 + 文字 + 最多 5 图，支持修改，删除按服务端能力位）。',
+    description: '默认订单详情：归属校验、无物流/失败重试、摘要槽，已送达订单可评价（星级 + 文字 + 最多 5 图，支持修改，有 reviewId 时走 sdk.review.v2.remove 删除）。',
     category: '页面组件',
     pageType: '订单详情页',
     functions: ['order-detail', 'reviews'],

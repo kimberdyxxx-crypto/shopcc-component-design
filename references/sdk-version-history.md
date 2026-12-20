@@ -2,6 +2,8 @@
 
 2026-12-05：保留每个 SDK 的独立 JS、已有类型声明及发布清单；发布新版不得覆盖旧资源。
 
+2026-12-21 同版接口更新（SDK 2.26.0，不新增版本号）：线上 SDK 已包含 ReviewV2Controller（POST `/review/v2/order` / `orders` / `submit` / `remove` / `photos`、GET `/review/v2/page` / `summary`），新增客户删除评价 `sdk.review.v2.remove({reviewId}, {signal})`（请求体 `{reviewId}`，返回 `{reviewId, deleted: true}`，`reviewId` 来自订单评价返回行的字符串编号）；专辑列表 / 详情数据新增 `subtitle` 专辑副标题字段；`paymentResult.inspect / watch / state`、`cart.recoveryOrder / resumePayment / recoveryCart`、`checkout.createSession / createAssistedSession` 等辅助方法随同版 2.26.0 类型声明提供。
+
 ## 当前商城运行规则
 
 2026-12-05用户要求商城统一SDK2.26.0，每页仅加载一份商城SDK，所有组件共享同一实例和事件总线。普通页面、结账、临时域名和商城预览均遵守；工作台脚本独立管理。组件JSON的minimumSdkVersion及x-editor.sdkVersion统一声明2.26.0，字段沿用旧名称。历史SDK保留校验和恢复资料，不再按组件声明动态加载。

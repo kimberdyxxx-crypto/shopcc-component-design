@@ -50,8 +50,8 @@
 | --- | --- |
 | 商品详情 | `await sdk.product.detail({routeName}, {signal})` 返回商品详情（含 `subtitle` 商品副标题）。按实际规格、SKU 和库存决定购买能力。 |
 | 商品搜索与分页 | `await sdk.product.page({keyword,page,size}, {signal})` 返回 `{records,total}`，空数组表示当前条件无记录。 |
-| 专辑列表与详情 | `await sdk.collection.list({}, {signal})` 读取专辑列表。详情用 `await sdk.collection.detail({routeName,page,size}, {signal})`，分页商品位于 `products.records`。 |
-| 真实评价 | 评分摘要用 `sdk.review.summary`，商品评价用 `sdk.review.page`，全店评价用 `sdk.review.allPage`。参数和返回字段见[评价契约](component-catalog.md#catalog-reviews)。 |
+| 专辑列表与详情 | `await sdk.collection.list({}, {signal})` 读取专辑列表（含 `subtitle` 专辑副标题，未填可能为 null / 空串 / 缺省）。详情用 `await sdk.collection.detail({routeName,page,size}, {signal})`，分页商品位于 `products.records`。 |
+| 真实评价 | 评分摘要用 `sdk.review.summary`，商品评价用 `sdk.review.page`，全店评价用 `sdk.review.allPage`。参数和返回字段见[评价契约](component-catalog.md#catalog-reviews)。订单评价删除用 `sdk.review.v2.remove({reviewId}, {signal})`（`reviewId` 来自 `sdk.review.v2.order` 返回行，返回 `{reviewId, deleted: true}`），见[已评价的修改与删除](component-catalog.md#review-edit-delete)。 |
 
 见[商品详情签名](component-catalog.md#product-detail-sdk-signatures)和[商品与专辑列表](component-catalog.md#catalog-lists)。
 

@@ -8,10 +8,12 @@
 |---|---|
 | 商品卡片、列表或搜索结果 | `sdk.product.page({page,size,keyword?,collectionId?,tagId?,minPrice?,maxPrice?,sortBy?}, {signal})` → `{total,records}`；卡片使用 `id,name,routeName,images,minPrice` |
 | 商品列表还需展示可选标签 | 用 `sdk.product.listPage(同上, {signal})` 读取 `{total,records,availableTags}`，同一轮无需再调 `sdk.product.page`。标签使用 `id,name,color` |
-| 专辑卡片或轮播 | `sdk.collection.list({}, {signal})` → 数组 `{id,name,routeName,description,coverImage,productCount}`；`productCount` 仅作接口字段存在，**专辑列表页与专辑卡片不得展示专辑内商品数量**（不渲染「N 件商品 / N products」等文案或角标），卡片只展示封面、专辑名、简介等 |
-| 专辑详情 | `sdk.collection.detail({routeName,page,size}, {signal})` → `{id,name,routeName,description,coverImage,products:{total,records}}`；`products.total` 只用于分页判断，不当作专辑卡片文案 |
+| 专辑卡片或轮播 | `sdk.collection.list({}, {signal})` → 数组 `{id,name,routeName,subtitle,description,coverImage,productCount}`；`subtitle` 是专辑副标题（`string | null`，未填写可能为 `null` / 空串 / 缺省，展示前判空）；`productCount` 仅作接口字段存在，**专辑列表页与专辑卡片不得展示专辑内商品数量**（不渲染「N 件商品 / N products」等文案或角标），卡片只展示封面、专辑名、简介等 |
+| 专辑详情 | `sdk.collection.detail({routeName,page,size}, {signal})` → `{id,name,routeName,subtitle,description,coverImage,products:{total,records}}`；`products.total` 只用于分页判断，不当作专辑卡片文案 |
 
 专辑列表页（`pageType:"专辑列表页"`）与专辑列表 / 卡片组件**不显示专辑里有多少商品**：不读取或渲染 `productCount`，不出现「N products / N 件商品」字样或数量角标；专辑列表只展示封面、专辑名和简介，卡片点击进入 `/collections/{routeName}`。`sdk.collection.list` 仍可正常调用，只是不使用 `productCount` 做展示。组件最终会拼装进同一套模板复用，凡是接口能返回的内容优先从 SDK 接口读取（店铺名与 Logo 用 `sdk.shop.info`，菜单用 `sdk.navigationData.get`，商品 / 专辑用 `sdk.product.page` / `sdk.collection.list` / `sdk.collection.detail`，文章 / 博客用 `sdk.article.*` / `sdk.blog.*`），静态参数仅作兜底或商家可覆盖项，且不覆盖真实接口数据。
+
+**专辑副标题**：`sdk.collection.list` 与 `sdk.collection.detail` 的专辑对象提供 `subtitle`（专辑副标题，商家在专辑编辑中填写，`string | null`；未填写可能是 `null`、空字符串或缺省）。专辑卡片、专辑列表页、默认专辑模块、专辑商品页 / 专辑详情在 `subtitle` 非空时用 `textContent` 展示在专辑名下方或卡片标题下（单行省略、跟随卡片版式）；空值不渲染空元素、不占位；不得把 `description` 当副标题、不得写死文案，也不得因此显示商品数量（见上段）。
 
 结果主体展示真实结果，明确区分无结果与读取失败，失败时保留查询条件并允许重试。改关键词、专辑、排序或筛选时回到第一页，忽略旧请求的迟到响应。价格区间按主币的整数最小单位查询。排序可用 `price_asc`、`price_desc`、`newest`、`sales_desc`，默认排序可省略。页码从 1 开始，按 `page * size < total` 判断下一页。有效商品路由使用 `/products/{routeName}`，专辑使用 `/collections/{routeName}`。搜索独立页面用「页面组件 / 其他页面」，搜索词参数由目标装修页约定。
 
@@ -41,7 +43,7 @@
 
 SDK 2.26.0 提供 `sdk.review.v2.summary({productId}, {signal})` 和 `sdk.review.v2.page({productId,page,size,rating?,photosOnly?}, {signal})`。两类公开评价共用统计：后台录入无需审核，真实购买评价审核通过才公开。评分保留半星；`rating` 为 1 至 5 的分组上界，例如 5 对应 4.5–5 星。页数据提供 `source`、`verified`、`auditStatus`、`skuName` 和商家回复；只有服务端验证的购买评价才能显示已购买标识。
 
-默认订单详情用 `sdk.review.mountOrder(context, order)` 在已登录买家本人已收货订单商品下追加入口。自有布局通过 `sdk.review.v2.order({orderId}, {signal})` 获取服务端资格和稳定 `itemKey`，然后用 `sdk.review.v2.submit({orderId,itemKey,rating,content?,uploadIds?}, {signal})` 提交。图片通过 `sdk.review.uploadPhoto(file, orderId, {signal})` 上传，返回媒体编号；提交只接收本店、当前买家上传的图片，最多五张。
+默认订单详情用 `sdk.review.mountOrder(context, order)` 在已登录买家本人已收货订单商品下追加入口。自有布局通过 `sdk.review.v2.order({orderId}, {signal})` 获取 `{eligible, items}`：每行含稳定 `itemKey`、`orderItemIndexes`（原订单 `items` 零起始下标）、`productRouteName` / `productName` / `skuName` / `image`，已评价行还返回字符串 `reviewId` 与 `moderation`（`pending` / `published` / `hidden`）；未评价行在 `eligible === true` 时展示提交入口。提交用 `sdk.review.v2.submit({orderId,itemKey,rating,content?,uploadIds?}, {signal})`，删除已评价用 `sdk.review.v2.remove({reviewId}, {signal})`（返回 `{reviewId, deleted: true}`）。图片通过 `sdk.review.uploadPhoto(file, orderId, {signal})` 上传，返回媒体编号；提交只接收本店、当前买家上传的图片，最多五张。
 
 不支持游客评价、邮件评价链接或评价专属收货确认。未登录引导正常账号登录；未付款、未收货、非本人或权限不符时不可提交。真实购买评价提交后为待审核，不应直接插入公开列表。账户列表可批量读取 `sdk.review.v2.orders({orderIds}, {signal})` 的待评价数量。
 
@@ -52,8 +54,8 @@ SDK 2.26.0 提供 `sdk.review.v2.summary({productId}, {signal})` 和 `sdk.review
 评价区是**可反复维护的状态**，不是一次性表单。行状态一律以重新读取的服务端结果为准：进入页面、切单、提交或删除成功后都再调一次 `sdk.review.v2.order({orderId}, {signal})`，据此渲染「可评价 / 已评价」，不写 `localStorage`、不只靠前端内存标记，也不把提交结果直接拼进公开评价列表。
 
 - **修改**：已评价行回显原星级、文字与图片，并提供「修改评价」入口。编辑态预填原值，星级限 1–5（可半星回显、整数提交）、文字限长度、图片仍 ≤ 5 张，非法值阻止提交。提交沿用该行原来的 `itemKey`，再次 `sdk.review.v2.submit({orderId, itemKey, rating, content?, uploadIds?}, {signal})` 覆盖 —— 服务端按订单行复用同一条评价，因此不得新建第二条、不得用商品 ID 或大编号 SKU 反推身份。**图片未改动时不要传 `uploadIds`**（回显的公开评价图片未必带可提交的媒体编号，传空数组会把原图清掉）；确实增删过图片时，传最终集合，编号缺失的图片先补传或移除再提交。
-- **删除**：删除入口必须由服务端能力位驱动。只有资格返回中出现删除能力（如 `deletable` / `canDelete` / `reviewId` 且 SDK 暴露 `sdk.review.v2.delete` / `remove` 之类的方法）时才渲染「删除评价」按钮并调用该方法，成功后重新读取回显。SDK 2.26.0 公开的评价接口只有 `order / orders / submit / photos / page / summary`，**没有删除通道**：此时不显示删除按钮（可按文案提示买家联系卖家在后台处理），严禁前端隐藏条目、写本地存储或用 `submit` 传空内容冒充删除。
-- **状态与失败**：修改 / 删除失败保留原内容与表单草稿，给可读错误并允许重试；待审核（`auditStatus` 为待审核）需明确标注，审核通过前不宣称已公开展示；请求带 `{signal}`，切单、换账号与卸载时取消旧读取并清理图片 `blob:` 资源。
+- **删除**：`sdk.review.v2.remove({reviewId}, {signal})` 是公开的删除通道（`POST /review/v2/remove`，店铺访客、需登录，返回 `{reviewId, deleted: true}`）。已评价行在 `review.v2.order` 返回字符串 `reviewId` 时渲染「删除评价」按钮，点击调用 `sdk.review.v2.remove({reviewId}, {signal})`，成功后重新读取 `review.v2.order` 回显并提示已删除；没有 `reviewId` 的行（未评价 / 旧数据）不显示删除按钮。`reviewId` 必须原样使用服务端返回的字符串编号，不得用 `itemKey`、商品 ID、SKU 或编号推算；不得只隐藏前端条目、写 `localStorage` 或用 `submit` 传空内容冒充删除；删除失败保留原内容并提示可重试。
+- **状态与失败**：修改 / 删除失败保留原内容与表单草稿，给可读错误并允许重试；按 `moderation` 标注状态（`pending` 待审核、`hidden` 不公开、`published` 已公开），审核通过前不宣称已公开展示；请求带 `{signal}`，切单、换账号与卸载时取消旧读取并清理图片 `blob:` 资源。
 
 <a id="my-reviews-entry"></a>
 

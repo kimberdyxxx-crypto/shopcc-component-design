@@ -210,7 +210,7 @@ HTTP 400 表示 JSON、编码或请求体有误，HTTP 422 表示有阻断检查
 
 ## 冻结组件发布产物
 
-订单详情使用 `sdk.review.mountOrder(context, order)` 接入购买评价。评价资格返回的 `orderItemIndexes` 对应原订单商品数组的零起始位置，用于绑定对应行；旧快照的数字商品或 SKU 大编号在浏览器中可能损失精度，不应据此重算评价身份。提交仍使用服务端提供的 `itemKey` 并再次校验购买归属、付款与收货资格。
+订单详情使用 `sdk.review.mountOrder(context, order)` 接入购买评价。评价资格返回的 `orderItemIndexes` 对应原订单商品数组的零起始位置，用于绑定对应行；旧快照的数字商品或 SKU 大编号在浏览器中可能损失精度，不应据此重算评价身份。提交仍使用服务端提供的 `itemKey` 并再次校验购买归属、付款与收货资格。SDK 2.26.0 同时提供 `sdk.review.v2.remove({reviewId}, {signal})` 删除本人已评价记录（`reviewId` 取自 `sdk.review.v2.order` 返回行的字符串编号，返回 `{reviewId, deleted: true}`），不得用 `itemKey` / 商品 ID / SKU 充当 `reviewId`。
 
 新装修第一次主动发布页面时，该页面实际引用的本装修共享页头、页脚草稿会一起校验发布，包括首次发布前编辑后的草稿版本。创建装修和保存草稿本身不发布。已有页面发布历史的装修仍按原共享发布流程处理，不自动发布其他页面的独立草稿；组件内部不应自行请求发布接口或修改发布状态。
 

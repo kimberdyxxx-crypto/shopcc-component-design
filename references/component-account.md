@@ -17,7 +17,7 @@
 
 ## 订单详情的客户评价与「我的评价」入口
 
-订单详情页在订单已送达且为登录买家本人时提供评价入口：星级、文字与最多 5 张本人图片，资格与稳定 `itemKey` 取 `sdk.review.v2.order({orderId}, {signal})`（默认布局可用 `sdk.review.mountOrder(context, order)`），提交走 `sdk.review.v2.submit({orderId,itemKey,rating,content?,uploadIds?}, {signal})`。评价区必须可维护：每次进入、切单、提交或删除成功后都重新读取回显，已评价行显示原星级、文字与图片并给「修改评价」入口，沿用同一 `itemKey` 覆盖提交，不新建第二条；未改动图片时不传 `uploadIds`，避免清掉原图。SDK 2.26.0 未公开删除接口，删除按钮只在服务端返回删除能力位（`deletable` / `canDelete` 且 SDK 暴露删除方法）时渲染，否则不显示，也不得用前端隐藏或本地存储伪装删除。完整契约见[已评价的修改与删除](component-catalog.md#review-edit-delete)。
+订单详情页在订单已送达且为登录买家本人时提供评价入口：星级、文字与最多 5 张本人图片，资格与稳定 `itemKey` 取 `sdk.review.v2.order({orderId}, {signal})`（默认布局可用 `sdk.review.mountOrder(context, order)`），提交走 `sdk.review.v2.submit({orderId,itemKey,rating,content?,uploadIds?}, {signal})`。评价区必须可维护：每次进入、切单、提交或删除成功后都重新读取回显，已评价行显示原星级、文字与图片并给「修改评价」入口，沿用同一 `itemKey` 覆盖提交，不新建第二条；未改动图片时不传 `uploadIds`，避免清掉原图。删除已评价使用 `sdk.review.v2.remove({reviewId}, {signal})`（`reviewId` 取自 `sdk.review.v2.order` 返回行的字符串编号，返回 `{reviewId, deleted: true}`）；已评价行有 `reviewId` 才显示删除按钮，成功后重新读取回显；没有 `reviewId` 不显示，不得用 `itemKey` / 商品 ID / SKU 充当 `reviewId`，也不得用前端隐藏或本地存储伪装删除。完整契约见[已评价的修改与删除](component-catalog.md#review-edit-delete)。
 
 个人中心可按需增加「我的评价 / 待评价」入口（选做，可省略，建议用 `boolean` 参数控制）：当页订单 ID 交给 `sdk.review.v2.orders({orderIds}, {signal})` 读真实待评价计数，入口跳对应 `/account/orders/{id}`；接口不回历史内容时只做跳转，不伪造「我评价过的商品」列表。见[个人中心「我的评价」入口](component-catalog.md#my-reviews-entry)。
 
@@ -26,5 +26,5 @@
 | 订单评价入口 | 仅已送达且本人可评的订单行展示提交入口：`sdk.review.v2.order({orderId}, {signal})` 取资格、`itemKey` 与 `orderItemIndexes`；未送达、未付款或非本人不显示。 |
 | 评价图片 | `sdk.review.uploadPhoto(file, orderId, {signal})` 逐张上传，返回 `{id, url}`，最多 5 张；处理上传中、失败重试、移除与超限，`blob:` 预览在卸载时释放。 |
 | 提交与修改 | `sdk.review.v2.submit({orderId,itemKey,rating,content?,uploadIds?}, {signal})`。修改用同一 `itemKey` 覆盖提交并预填原值；未改动图片不传 `uploadIds`。提交后为待审核，重新读取回显，不写进公开列表。 |
-| 删除评价 | 只在资格返回给出删除能力位且 SDK 有对应删除方法时渲染并调用；SDK 2.26.0 无删除方法时隐藏该入口，不用本地隐藏或 `localStorage` 伪装删除。 |
+| 删除评价 | 已评价行有 `reviewId`（来自 `sdk.review.v2.order` 返回行）时渲染并调用 `sdk.review.v2.remove({reviewId}, {signal})` → `{reviewId, deleted: true}`，成功后重新读取回显；没有 `reviewId` 不显示，不用本地隐藏或 `localStorage` 伪装删除。 |
 | 我的评价（选做） | `sdk.order.list({page,size}, {signal})` 取当页订单 ID，`sdk.review.v2.orders({orderIds}, {signal})` 读待评价数量；入口用真实计数并跳对应订单详情，缺历史内容时不伪造列表。 |

@@ -995,6 +995,10 @@ declare namespace ShopccV2 {
             submit<T = unknown>(args: {
                 body: unknown;
             }, options?: RequestOptions): Promise<T>;
+            /** POST /review/v2/remove; storefront; Rust: {reviewId: string, deleted: true} */
+            remove<T = unknown>(args: {
+                body: unknown;
+            }, options?: RequestOptions): Promise<T>;
             /** POST /review/v2/photos; storefront; Java: Result<Map<String,Object>> */
             photos<T = unknown>(args: {
                 query: {
@@ -1123,6 +1127,83 @@ declare namespace ShopccDiscountDisplay {
     }
     export function create(getSdk: () => any, win: Window): Api;
     export {};
+}
+declare namespace ShopccV2 {
+    function mountExtensions(actions: HTMLElement, value: unknown): {
+        setVisible(_visible: boolean): void;
+        accepted: () => boolean;
+    };
+    interface CheckoutSessionOptions {
+        signal: AbortSignal;
+        recovery?: JsonObject | null;
+        insuranceEnabled?: boolean;
+        insuranceService?: (input: JsonObject) => Promise<unknown>;
+        reviewServices?: {
+            quote(body: JsonObject): Promise<unknown>;
+            insurance(body: JsonObject): Promise<unknown>;
+        };
+    }
+    function createCheckoutSession(sdk: any, { signal, insuranceEnabled, insuranceService, reviewServices, recovery }: CheckoutSessionOptions): {
+        calculate: (input: any, selected: any) => Promise<any>;
+        invalidate: () => void;
+        captureLead: (input: any) => Promise<string | null>;
+        submit: (input: any, selected: any) => Promise<{
+            preview: boolean;
+            result?: undefined;
+            target?: undefined;
+        } | {
+            result: any;
+            target: any;
+            preview?: undefined;
+        }>;
+        refreshPending: () => Promise<void>;
+        allowPaymentReplace: () => void;
+        readonly pending: any;
+        readonly current: any;
+        readonly busy: boolean;
+        readonly uncertain: boolean;
+        dispose(): void;
+    };
+    function createAssistedSession(sdk: any, signal: AbortSignal, onStatus?: (value: AssistedCheckoutSnapshot) => void, previewApi?: any): {
+        readonly current: any;
+        readonly busy: boolean;
+        readonly uncertain: boolean;
+        invalidate: () => void;
+        dispose(): void;
+        calculate(input: any, selected: boolean): Promise<any>;
+        submit(input: any, selected: boolean): Promise<{
+            preview: boolean;
+            assistedStatus?: undefined;
+            result?: undefined;
+            target?: undefined;
+        } | {
+            assistedStatus: boolean;
+            preview?: undefined;
+            result?: undefined;
+            target?: undefined;
+        } | {
+            result: any;
+            target: any;
+            preview?: undefined;
+            assistedStatus?: undefined;
+        }>;
+    };
+}
+declare namespace ShopccV2 {
+    type PaymentState = 'success' | 'failure' | 'refunded' | 'cancelled' | 'incomplete' | 'pending';
+    interface PaymentWatcherOptions {
+        signal: AbortSignal;
+        intervalMs?: number;
+        maxWaitMs?: number;
+        onBusy?: (busy: boolean) => void;
+        onState: (state: PaymentState | 'timeout' | 'error', result?: Readonly<PaymentPageResult>) => void;
+    }
+    function paymentState(status: string): PaymentState;
+    function watchPayment(read: (render: (result: Readonly<PaymentPageResult>) => void, request: RequestOptions) => Promise<unknown>, lifetime: AbortSignal, options: PaymentWatcherOptions): {
+        ready: Promise<void>;
+        dispose: () => void;
+        refresh(): Promise<void> | undefined;
+    };
 }
 declare namespace ShopccV2 {
     interface DiscountActivity extends JsonObject {
@@ -1406,8 +1487,8 @@ declare namespace ShopccV2 {
         id: string;
         name: string;
         routeName: string;
-        /** 商品副标题（商家在商品编辑中填写）；商品详情接口返回，未填写时为空字符串。 */
-        subtitle?: string;
+        /** 商品副标题（商家在商品编辑中填写）；商品详情接口返回，未填写时为空字符串或 null。 */
+        subtitle?: string | null;
         [key: string]: unknown;
     }
     /** 商品列表价格为店铺主币种最小单位；划线价只对应最低售价所取的同一规格。 */
@@ -1420,6 +1501,8 @@ declare namespace ShopccV2 {
         total: number;
     }
     interface CollectionDetail extends JsonObject {
+        /** 专辑副标题（商家在专辑编辑中填写）；专辑列表/详情接口返回，未填写时可能为 null、空字符串或缺省。 */
+        subtitle?: string | null;
         products: ProductPage;
     }
     interface Currency {
@@ -1618,6 +1701,13 @@ declare namespace ShopccV2 {
             bindLink(anchor: HTMLAnchorElement, route: string, query?: NavigationQuery, options?: NavigationOptions, signal?: AbortSignal): () => void;
         };
         paymentResult: {
+            state: typeof paymentState;
+            inspect(request?: RequestOptions): Promise<Readonly<{
+                orderNo: string;
+                status: string;
+                state: PaymentState;
+            }>>;
+            watch(options: PaymentWatcherOptions): ReturnType<typeof watchPayment>;
             onPaymentSuccess(handler: PaymentResultHandler, options?: PaymentResultSubscription): () => void;
             onPaymentFailure(handler: PaymentResultHandler, options?: PaymentResultSubscription): () => void;
             read(render: (result: Readonly<PaymentPageResult>) => void, request?: RequestOptions): Promise<Readonly<PaymentPageResult> | undefined>;
@@ -1639,6 +1729,19 @@ declare namespace ShopccV2 {
                 quote(shippingMethodId: string, insured: boolean): Promise<AssistedCheckoutQuote>;
                 submit(paymentId: string, selection?: AssistedCheckoutSelection): Promise<AssistedCheckoutSnapshot>;
             };
+            snapshot(request?: RequestOptions): Promise<{
+                items: Record<string, any>[];
+                currency: Currency;
+                subtotalCents: number;
+            }>;
+            recoveryOrder(orderNo: string, key: string, signal: AbortSignal): Promise<{
+                key: string;
+            }>;
+            resumePayment(orderNo: string, key: string, signal: AbortSignal): Promise<void>;
+            recoveryCart(data: Record<string, any>, snapshot: Record<string, any>, signal: AbortSignal): Promise<Record<string, any>>;
+            mountExtensions: typeof mountExtensions;
+            createSession(options: CheckoutSessionOptions): ReturnType<typeof createCheckoutSession>;
+            createAssistedSession(signal: AbortSignal, onStatus?: (value: AssistedCheckoutSnapshot) => void, previewApi?: unknown): ReturnType<typeof createAssistedSession>;
             getPending(orderNo?: string): {
                 orderNo: string;
             } | null;
@@ -1686,7 +1789,14 @@ declare namespace ShopccV2 {
         };
         tag: Record<string, DomainMethod>;
         review: {
-            v2: Record<string, DomainMethod>;
+            v2: Record<string, DomainMethod> & {
+                remove: ({ reviewId }: {
+                    reviewId: string;
+                }, request?: RequestOptions) => Promise<{
+                    reviewId: string;
+                    deleted: true;
+                }>;
+            };
             mountOrder: (context: ComponentContext, order: JsonObject) => Promise<void>;
             uploadPhoto: (file: File, orderId: string, request?: RequestOptions) => Promise<{
                 id: string;
@@ -1907,6 +2017,13 @@ declare namespace ShopccV2 {
                 bindLink(anchor: HTMLAnchorElement, route: string, query?: NavigationQuery, options?: NavigationOptions, signal?: AbortSignal): () => void;
             };
             paymentResult: {
+                state: typeof paymentState;
+                inspect(request?: RequestOptions): Promise<Readonly<{
+                    orderNo: string;
+                    status: string;
+                    state: PaymentState;
+                }>>;
+                watch(options: PaymentWatcherOptions): ReturnType<typeof watchPayment>;
                 onPaymentSuccess(handler: PaymentResultHandler, options?: PaymentResultSubscription): () => void;
                 onPaymentFailure(handler: PaymentResultHandler, options?: PaymentResultSubscription): () => void;
                 read(render: (result: Readonly<PaymentPageResult>) => void, request?: RequestOptions): Promise<Readonly<PaymentPageResult> | undefined>;
@@ -1928,6 +2045,19 @@ declare namespace ShopccV2 {
                     quote(shippingMethodId: string, insured: boolean): Promise<AssistedCheckoutQuote>;
                     submit(paymentId: string, selection?: AssistedCheckoutSelection): Promise<AssistedCheckoutSnapshot>;
                 };
+                snapshot(request?: RequestOptions): Promise<{
+                    items: Record<string, any>[];
+                    currency: Currency;
+                    subtotalCents: number;
+                }>;
+                recoveryOrder(orderNo: string, key: string, signal: AbortSignal): Promise<{
+                    key: string;
+                }>;
+                resumePayment(orderNo: string, key: string, signal: AbortSignal): Promise<void>;
+                recoveryCart(data: Record<string, any>, snapshot: Record<string, any>, signal: AbortSignal): Promise<Record<string, any>>;
+                mountExtensions: typeof mountExtensions;
+                createSession(options: CheckoutSessionOptions): ReturnType<typeof createCheckoutSession>;
+                createAssistedSession(signal: AbortSignal, onStatus?: (value: AssistedCheckoutSnapshot) => void, previewApi?: unknown): ReturnType<typeof createAssistedSession>;
                 getPending(orderNo?: string): {
                     orderNo: string;
                 } | null;
@@ -1975,7 +2105,14 @@ declare namespace ShopccV2 {
             };
             tag: Record<string, DomainMethod>;
             review: {
-                v2: Record<string, DomainMethod>;
+                v2: Record<string, DomainMethod> & {
+                    remove: ({ reviewId }: {
+                        reviewId: string;
+                    }, request?: RequestOptions) => Promise<{
+                        reviewId: string;
+                        deleted: true;
+                    }>;
+                };
                 mountOrder: (context: ComponentContext, order: JsonObject) => Promise<void>;
                 uploadPhoto: (file: File, orderId: string, request?: RequestOptions) => Promise<{
                     id: string;
@@ -2204,6 +2341,13 @@ declare namespace ShopccV2 {
                 bindLink(anchor: HTMLAnchorElement, route: string, query?: NavigationQuery, options?: NavigationOptions, signal?: AbortSignal): () => void;
             };
             paymentResult: {
+                state: typeof paymentState;
+                inspect(request?: RequestOptions): Promise<Readonly<{
+                    orderNo: string;
+                    status: string;
+                    state: PaymentState;
+                }>>;
+                watch(options: PaymentWatcherOptions): ReturnType<typeof watchPayment>;
                 onPaymentSuccess(handler: PaymentResultHandler, options?: PaymentResultSubscription): () => void;
                 onPaymentFailure(handler: PaymentResultHandler, options?: PaymentResultSubscription): () => void;
                 read(render: (result: Readonly<PaymentPageResult>) => void, request?: RequestOptions): Promise<Readonly<PaymentPageResult> | undefined>;
@@ -2225,6 +2369,19 @@ declare namespace ShopccV2 {
                     quote(shippingMethodId: string, insured: boolean): Promise<AssistedCheckoutQuote>;
                     submit(paymentId: string, selection?: AssistedCheckoutSelection): Promise<AssistedCheckoutSnapshot>;
                 };
+                snapshot(request?: RequestOptions): Promise<{
+                    items: Record<string, any>[];
+                    currency: Currency;
+                    subtotalCents: number;
+                }>;
+                recoveryOrder(orderNo: string, key: string, signal: AbortSignal): Promise<{
+                    key: string;
+                }>;
+                resumePayment(orderNo: string, key: string, signal: AbortSignal): Promise<void>;
+                recoveryCart(data: Record<string, any>, snapshot: Record<string, any>, signal: AbortSignal): Promise<Record<string, any>>;
+                mountExtensions: typeof mountExtensions;
+                createSession(options: CheckoutSessionOptions): ReturnType<typeof createCheckoutSession>;
+                createAssistedSession(signal: AbortSignal, onStatus?: (value: AssistedCheckoutSnapshot) => void, previewApi?: unknown): ReturnType<typeof createAssistedSession>;
                 getPending(orderNo?: string): {
                     orderNo: string;
                 } | null;
@@ -2272,7 +2429,14 @@ declare namespace ShopccV2 {
             };
             tag: Record<string, DomainMethod>;
             review: {
-                v2: Record<string, DomainMethod>;
+                v2: Record<string, DomainMethod> & {
+                    remove: ({ reviewId }: {
+                        reviewId: string;
+                    }, request?: RequestOptions) => Promise<{
+                        reviewId: string;
+                        deleted: true;
+                    }>;
+                };
                 mountOrder: (context: ComponentContext, order: JsonObject) => Promise<void>;
                 uploadPhoto: (file: File, orderId: string, request?: RequestOptions) => Promise<{
                     id: string;

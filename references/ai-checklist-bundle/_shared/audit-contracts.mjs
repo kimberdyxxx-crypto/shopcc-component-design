@@ -215,14 +215,14 @@ const deep = [
   },
   {
     key: 'ai-checklist-order-detail',
-    need: ['isDelivered', 'review.v2.order', 'review.v2.submit', 'uploadPhoto', 'deletable'],
-    note: '订单详情评价需送达判定 + 资格读取 + 提交 + 图片上传 + 删除能力位',
+    need: ['isDelivered', 'review.v2.order', 'review.v2.submit', 'uploadPhoto', 'review.v2.remove', 'reviewId'],
+    note: '订单详情评价需送达判定 + 资格读取 + 提交 + 图片上传 + reviewId 删除',
     soft: false,
   },
   {
     key: 'ai-checklist-default-order-detail',
-    need: ['isDelivered', 'review.v2.order', 'review.v2.submit', 'uploadPhoto', 'deletable'],
-    note: '默认订单详情评价需送达判定 + 资格读取 + 提交 + 图片上传 + 删除能力位',
+    need: ['isDelivered', 'review.v2.order', 'review.v2.submit', 'uploadPhoto', 'review.v2.remove', 'reviewId'],
+    note: '默认订单详情评价需送达判定 + 资格读取 + 提交 + 图片上传 + reviewId 删除',
     soft: false,
   },
   {
