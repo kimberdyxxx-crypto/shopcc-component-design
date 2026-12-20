@@ -157,33 +157,104 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(load);
     acceptanceRef: 'classic-collection-card-list',
     componentKey: 'ai-checklist-collection-card-list',
     componentName: 'AI-专辑卡片',
-    description: '专辑卡片列表：routeName 进详情，缺图回退，整组 catalog-section-after；接口返回 subtitle 时展示专辑副标题（空值不渲染）。',
+    description: '专辑卡片列表：routeName 进详情，缺图回退，整组 catalog-section-after；标题、列数、图片比例、间距圆角、副标题与简介开关、淡入动画均可配置，接口返回 subtitle 时展示专辑副标题（空值不渲染）。',
     category: '专辑',
     functions: ['catalog-section'],
     loadingBox: LB.section,
-    propertyOrder: ['limit'],
-    defaultParams: { limit: 12 },
-    properties: { limit: { type: 'number', title: '最多显示', default: 12 } },
-    htmlCode: `<section class="ai-ccards"><div class="ai-ccards__grid" data-grid></div><div data-plugin-slot="catalog-section-after"></div><p data-status></p></section>`,
+    propertyOrder: ['heading', 'limit', 'columns', 'imageRatio', 'cardGap', 'cardRadius', 'showSubtitle', 'showDescription', 'enableFadeIn'],
+    defaultParams: {
+      heading: 'Collections',
+      limit: 12,
+      columns: '3',
+      imageRatio: '4/3',
+      cardGap: 12,
+      cardRadius: 10,
+      showSubtitle: true,
+      showDescription: false,
+      enableFadeIn: true,
+    },
+    properties: {
+      heading: { type: 'string', title: '区块标题（留空不显示）', default: 'Collections' },
+      limit: { type: 'number', title: '最多显示', default: 12 },
+      columns: {
+        type: 'string',
+        title: '电脑端每行列数',
+        default: '3',
+        enum: ['2', '3', '4'],
+        'x-editor': {
+          control: 'select',
+          choices: [
+            { label: '2 列', value: '2' },
+            { label: '3 列（默认）', value: '3' },
+            { label: '4 列', value: '4' },
+          ],
+        },
+      },
+      imageRatio: {
+        type: 'string',
+        title: '封面比例',
+        default: '4/3',
+        enum: ['4/3', '1/1', '3/4'],
+        'x-editor': {
+          control: 'select',
+          choices: [
+            { label: '4:3（默认）', value: '4/3' },
+            { label: '1:1', value: '1/1' },
+            { label: '3:4 竖图', value: '3/4' },
+          ],
+        },
+      },
+      cardGap: { type: 'integer', title: '卡片间距', default: 12, minimum: 4, maximum: 32, 'x-editor': { inputWidth: 'narrow', unit: 'px' } },
+      cardRadius: { type: 'integer', title: '卡片圆角', default: 10, minimum: 0, maximum: 32, 'x-editor': { inputWidth: 'narrow', unit: 'px' } },
+      showSubtitle: { type: 'boolean', title: '显示专辑副标题', default: true },
+      showDescription: { type: 'boolean', title: '显示专辑简介', default: false },
+      enableFadeIn: { type: 'boolean', title: '卡片淡入动画', default: true },
+    },
+    htmlCode: `<section class="ai-ccards"><h2 class="ai-ccards__heading" data-heading></h2><div class="ai-ccards__grid" data-grid></div><div data-plugin-slot="catalog-section-after"></div><p data-status></p></section>`,
     cssCode: `
 .ai-ccards{padding:12px;font-family:system-ui,sans-serif}
-.ai-ccards__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
-.ai-ccards a{display:block;min-width:0;text-decoration:none;color:#111;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;transition:transform .18s ease,box-shadow .18s ease}
+.ai-ccards__heading{margin:0 0 10px;font-size:18px;font-family:system-ui,sans-serif;color:#0f172a;overflow-wrap:anywhere}
+.ai-ccards__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--cc-gap,12px)}
+.ai-ccards__grid[data-cols="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ai-ccards__grid[data-cols="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ai-ccards__grid[data-cols="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ai-ccards a{display:block;min-width:0;text-decoration:none;color:#111;border:1px solid #e5e7eb;border-radius:var(--cc-radius,10px);overflow:hidden;transition:transform .18s ease,box-shadow .18s ease}
 .ai-ccards a:active{transform:scale(.98)}
 @media(hover:hover){.ai-ccards a:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(15,23,42,.08)}}
-.ai-ccards img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#f8fafc;transition:transform .24s ease}
+.ai-ccards img{width:100%;aspect-ratio:var(--cc-ratio,4/3);object-fit:cover;display:block;background:#f8fafc;transition:transform .24s ease}
+.ai-ccards .desc{margin-top:2px;font-size:12px;color:#475569;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 @media(hover:hover){.ai-ccards a:hover img{transform:scale(1.03)}}
 .ai-ccards .body{padding:8px;font-size:13px}
 .ai-ccards .name{overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ai-ccards .sub{margin-top:2px;font-size:12px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (width < 768px){.ai-ccards{padding:10px}.ai-ccards__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ai-ccards .body{font-size:12px}}
-@media (prefers-reduced-motion:reduce){.ai-ccards a,.ai-ccards img{transition:none}.ai-ccards a:hover,.ai-ccards a:active{transform:none}.ai-ccards a:hover img{transform:none}}
+@media (width < 1024px){.ai-ccards__grid,.ai-ccards__grid[data-cols="4"]{grid-template-columns:repeat(3,minmax(0,1fr))}.ai-ccards__grid[data-cols="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (width < 768px){.ai-ccards{padding:10px}.ai-ccards__grid,.ai-ccards__grid[data-cols="2"],.ai-ccards__grid[data-cols="4"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--cc-gap,12px) * .75)}.ai-ccards .body{font-size:12px}}
+@keyframes ai-cc-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ai-ccards__grid[data-fade="on"] a{animation:ai-cc-in .26s ease both}
+@media (prefers-reduced-motion:reduce){.ai-ccards a,.ai-ccards img{transition:none}.ai-ccards a:hover,.ai-ccards a:active{transform:none}.ai-ccards a:hover img{transform:none}.ai-ccards__grid[data-fade="on"] a{animation:none}}
 `,
     jsBody: `
 const root=context.root,sdk=context.sdk,signal=context.signal;
 let seq=0;
+function syncStyle(){
+  const p=context.params||{};
+  const gap=Number(p.cardGap);
+  root.style.setProperty('--cc-gap',(Number.isFinite(gap)?Math.max(4,Math.min(32,gap)):12)+'px');
+  const radius=Number(p.cardRadius);
+  root.style.setProperty('--cc-radius',(Number.isFinite(radius)?Math.max(0,Math.min(32,radius)):10)+'px');
+  root.style.setProperty('--cc-ratio',['4/3','1/1','3/4'].includes(p.imageRatio)?p.imageRatio:'4/3');
+  const grid=root.querySelector('[data-grid]');
+  if(grid){
+    const raw=String(p.columns||'3');
+    grid.setAttribute('data-cols',['2','3','4'].includes(raw)?raw:'3');
+    grid.setAttribute('data-fade',p.enableFadeIn===false?'off':'on');
+  }
+  const heading=root.querySelector('[data-heading]');
+  if(heading){ const text=String(p.heading??'Collections').trim(); heading.textContent=text; heading.hidden=!text; }
+}
 async function load(){
   const my=++seq; const grid=root.querySelector('[data-grid]'); if(!grid) return; grid.replaceChildren(); setText(root.querySelector('[data-status]'),'');
+  syncStyle();
   try{
     const list=await sdk.collection.list({}, {signal});
     if(my!==seq) return;
@@ -196,7 +267,8 @@ async function load(){
       const body=document.createElement('div'); body.className='body';
       const name=document.createElement('div'); name.className='name'; name.textContent=c.name||'';
       body.append(name);
-      if(c.subtitle){ const sub=document.createElement('div'); sub.className='sub'; sub.textContent=c.subtitle; body.append(sub); }
+      if(c.subtitle && context.params?.showSubtitle!==false){ const sub=document.createElement('div'); sub.className='sub'; sub.textContent=c.subtitle; body.append(sub); }
+      if(c.description && context.params?.showDescription===true){ const desc=document.createElement('div'); desc.className='desc'; desc.textContent=c.description; body.append(desc); }
       a.append(img,body); grid.append(a);
       bindAnyLink(sdk,a,c.routeName?('/collections/'+c.routeName):'',signal);
     }

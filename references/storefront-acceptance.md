@@ -71,7 +71,7 @@ SDK 简称见[五项约束的适用规则](#five-component-requirements)。每�
 
 ### 适用于每个组件
 
-1. 新组件交付一个标准 JSON，按实际用途填写 `category`、页面主体的 `pageType` 及已承担的 `functions`，两处 SDK 版本声明均为 2.26.0。给需要维护的素材、文案和业务配置声明可编辑字段，实际验证修改、清空和恢复默认值。页面主体和可独立复用的区块分别交付。 [交付格式与检查](component-basics.md) · [工作台参数约束](component-editor.md)
+1. 新组件交付一个标准 JSON，按实际用途填写 `category`、页面主体的 `pageType` 及已承担的 `functions`，两处 SDK 版本声明均为 2.26.0。给需要维护的素材、文案和业务配置声明可编辑字段，实际验证修改、清空和恢复默认值。**配置面要相对完善**：按功能覆盖内容与数据、布局、外观、交互、业务开关与文案六类（展示类建议 ≥ 6 项、页面主体或复杂区块 ≥ 10 项），不能只有标题 / 描述 / 数量这类基础文字项；控件类型正确、默认值三处一致、每项都生效。见[配置面板要相对完善](component-editor.md)。页面主体和可独立复用的区块分别交付。 [交付格式与检查](component-basics.md) · [工作台参数约束](component-editor.md)
 2. 业务调用使用宿主提供的公开 SDK。CSS、DOM 与事件限定在实例范围，遵守 CSP。等待首屏异步数据并提供三档 `loadingBox`。请求、动画、监听与计时器随实例销毁；切换参数时旧响应不得覆盖新选择。素材为空、网络失败时保留可用的界面和操作反馈。受管图片按实际展示尺寸给 URL 设置 `width`，图片清空时撤下旧资源。 [加载与交互约束](component-basics.md#content-and-pending-states) · [图片规格](component-basics.md#image-width-contract)
 3. 站内跳转用 SDK，商品和专辑使用 `routeName`，文章和博客使用 `slug`。显示金额须核对来源、单位和币种。按所承担的全部业务留稳定插槽，空槽不占布局，同名槽每页唯一；纯展示按豁免执行。试稿使用隔离数据，上线验收用目标店实际组合。 [导航约束](component-navigation.md) · [金额与插槽](component-shared.md)
 4. 三档布局与动效：手机端（`width < 768px`）商品 / 专辑卡片网格一排 2 个（`repeat(2, minmax(0, 1fr))`），标题 2 行截断、次要信息收敛、触控目标 ≥ 40px、无横向溢出；列数参数（2 / 3 / 4，桌面默认 3 列）每一档都有对应 CSS 规则，**桌面端必须命中 3 列定义，不能因只写了 2 列 / 4 列而退化成单列、让 4:5 图片占满整行**；组件带克制的过渡动画（hover 抬升 / 图片微缩放 / 按下、展开收起、弹层进出场），只用内联 CSS、无 `transition: all`、尊重 `prefers-reduced-motion`。见[手机端适配与网格列数](component-basics.md#mobile-grid) · [动画与操作反馈](component-basics.md#animation)

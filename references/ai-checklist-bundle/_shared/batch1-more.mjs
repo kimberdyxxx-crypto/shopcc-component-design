@@ -544,13 +544,21 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(render);
     acceptanceRef: 'v2-default-hero',
     componentKey: 'ai-checklist-hero',
     componentName: 'AI-默认主图',
-    description: '主图/轮播：桌面与手机图、标题与主按钮；文字遮罩只压文字区域且浓度可调，图片保持原色。',
+    description: '主图/轮播：双端图片、文字遮罩浓度、对齐、标题字号、文字颜色、按钮样式、圆点、自动播放与画面比例均可配置；图片保持原色。',
     category: '主图',
     functions: ['display'],
     loadingBox: LB.hero,
-    propertyOrder: ['slides', 'scrimOpacity'],
+    propertyOrder: ['slides', 'scrimOpacity', 'align', 'titleSize', 'textColor', 'ctaStyle', 'desktopRatio', 'contentMaxWidth', 'showDots', 'autoplaySeconds'],
     defaultParams: {
       scrimOpacity: 35,
+      align: 'center',
+      titleSize: 48,
+      textColor: '#ffffff',
+      ctaStyle: 'solid',
+      desktopRatio: '16/9',
+      contentMaxWidth: 640,
+      showDots: true,
+      autoplaySeconds: 0,
       slides: [{
         title: 'New arrivals',
         subtitle: 'Explore the latest collection',
@@ -564,6 +572,14 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(render);
       slides: {
         type: 'array',
         title: '幻灯片',
+        default: [{
+          title: 'New arrivals',
+          subtitle: 'Explore the latest collection',
+          desktopImage: '',
+          mobileImage: '',
+          primaryText: 'Shop now',
+          primaryLink: '/collections/all',
+        }],
         items: {
           type: 'object',
           properties: {
@@ -584,6 +600,77 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(render);
         maximum: 70,
         'x-editor': { inputWidth: 'narrow', unit: '%' },
       },
+      align: {
+        type: 'string',
+        title: '文字对齐',
+        default: 'center',
+        enum: ['center', 'left'],
+        'x-editor': {
+          control: 'select',
+          choices: [
+            { label: '居中', value: 'center' },
+            { label: '靠左', value: 'left' },
+          ],
+        },
+      },
+      titleSize: {
+        type: 'integer',
+        title: '标题字号',
+        default: 48,
+        minimum: 20,
+        maximum: 72,
+        'x-editor': { inputWidth: 'narrow', unit: 'px' },
+      },
+      textColor: {
+        type: 'string',
+        title: '文字颜色',
+        default: '#ffffff',
+        'x-editor': { control: 'color' },
+      },
+      ctaStyle: {
+        type: 'string',
+        title: '按钮样式',
+        default: 'solid',
+        enum: ['solid', 'outline'],
+        'x-editor': {
+          control: 'select',
+          choices: [
+            { label: '实心', value: 'solid' },
+            { label: '描边', value: 'outline' },
+          ],
+        },
+      },
+      desktopRatio: {
+        type: 'string',
+        title: '电脑端画面比例',
+        default: '16/9',
+        enum: ['16/9', '21/9', '4/3'],
+        'x-editor': {
+          control: 'select',
+          choices: [
+            { label: '16:9（默认）', value: '16/9' },
+            { label: '21:9 宽幅', value: '21/9' },
+            { label: '4:3', value: '4/3' },
+          ],
+        },
+      },
+      contentMaxWidth: {
+        type: 'integer',
+        title: '文字区最大宽度',
+        default: 640,
+        minimum: 320,
+        maximum: 1200,
+        'x-editor': { inputWidth: 'narrow', unit: 'px' },
+      },
+      showDots: { type: 'boolean', title: '显示切换圆点', default: true },
+      autoplaySeconds: {
+        type: 'number',
+        title: '自动播放间隔（秒，0 为关闭）',
+        default: 0,
+        minimum: 0,
+        maximum: 60,
+        'x-editor': { inputWidth: 'narrow', unit: 's' },
+      },
     },
     htmlCode: `<section class="ai-hero" data-root>
   <div class="ai-hero__media"><img data-desk alt=""/><img data-mob alt=""/></div>
@@ -591,16 +678,21 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(render);
   <div class="ai-hero__dots" data-dots></div>
 </section>`,
     cssCode: `
-.ai-hero{position:relative;min-height:420px;aspect-ratio:16/9;background:#111;color:#fff;font-family:Georgia,serif;overflow:hidden;--hero-scrim:.35}
+.ai-hero{position:relative;min-height:420px;aspect-ratio:var(--hero-ratio,16/9);background:#111;color:var(--hero-fg,#fff);font-family:Georgia,serif;overflow:hidden;--hero-scrim:.35}
 .ai-hero__media{position:absolute;inset:0}
 .ai-hero__media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
 .ai-hero__media img[data-mob]{display:none}
-.ai-hero__copy{position:relative;z-index:1;max-width:640px;padding:72px 24px;margin:0 auto;text-align:center}
+.ai-hero__copy{position:relative;z-index:1;max-width:var(--hero-maxw,640px);padding:72px 24px;margin:0 auto;text-align:center}
+.ai-hero[data-align="left"] .ai-hero__copy{margin:0;text-align:left;padding-left:6vw}
 .ai-hero__copy::before{content:"";position:absolute;inset:-6% -8%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,var(--hero-scrim)) 0%,rgba(0,0,0,calc(var(--hero-scrim) * .6)) 55%,transparent 78%)}
-.ai-hero h2{margin:0 0 12px;font-size:clamp(28px,5vw,48px);text-shadow:0 1px 12px rgba(0,0,0,.32)}
+.ai-hero h2{margin:0 0 12px;font-size:clamp(24px,5vw,var(--hero-title,48px));text-shadow:0 1px 12px rgba(0,0,0,.32)}
 .ai-hero p{margin:0 0 20px;opacity:.9}
-.ai-hero a{display:inline-block;padding:10px 18px;background:#fff;color:#111;text-decoration:none;border-radius:999px}
+.ai-hero a{display:inline-block;padding:10px 18px;background:#fff;color:#111;text-decoration:none;border-radius:999px;transition:transform .18s ease,opacity .18s ease}
+.ai-hero a:active{transform:scale(.97)}
+.ai-hero[data-cta-style="outline"] a{background:transparent;color:inherit;border:1px solid currentColor}
 .ai-hero__dots{position:absolute;left:0;right:0;bottom:16px;display:flex;gap:8px;justify-content:center;z-index:2}
+.ai-hero[data-dots="off"] .ai-hero__dots{display:none}
+@media (prefers-reduced-motion:reduce){.ai-hero a{transition:none}.ai-hero a:active{transform:none}}
 .ai-hero__dots button{width:8px;height:8px;border-radius:50%;border:0;background:#ffffff88;cursor:pointer}
 .ai-hero__dots button[aria-current="true"]{background:#fff}
 @media(max-width:767.98px){.ai-hero{aspect-ratio:4/5;min-height:560px}.ai-hero__media img[data-desk]{display:none}.ai-hero__media img[data-mob]{display:block}}
@@ -642,16 +734,30 @@ function paint(params){
     });
   }
 }
-function syncScrim(params){
-  const raw=Number(params?.scrimOpacity);
+function syncStyle(params){
+  const p=params||{};
+  const scrim=Number(p.scrimOpacity);
   // 遮罩只压文字所在的局部区域，不给整张图套同色彩罩。
-  const pct=Number.isFinite(raw)?Math.max(0,Math.min(70,raw)):35;
+  const pct=Number.isFinite(scrim)?Math.max(0,Math.min(70,scrim)):35;
   root.style.setProperty('--hero-scrim',(pct/100).toFixed(2));
+  const ts=Number(p.titleSize);
+  root.style.setProperty('--hero-title',(Number.isFinite(ts)?Math.max(20,Math.min(72,ts)):48)+'px');
+  const mw=Number(p.contentMaxWidth);
+  root.style.setProperty('--hero-maxw',(Number.isFinite(mw)?Math.max(320,Math.min(1200,mw)):640)+'px');
+  const ratio=['16/9','21/9','4/3'].includes(p.desktopRatio)?p.desktopRatio:'16/9';
+  root.style.setProperty('--hero-ratio',ratio);
+  const fg=String(p.textColor||'').trim();
+  if(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(fg)) root.style.setProperty('--hero-fg',fg);
+  else root.style.removeProperty('--hero-fg');
+  root.setAttribute('data-align',p.align==='left'?'left':'center');
+  root.setAttribute('data-cta-style',p.ctaStyle==='outline'?'outline':'solid');
+  root.setAttribute('data-dots',p.showDots===false?'off':'on');
 }
 function boot(params){
-  clear(); idx=0; syncScrim(params); paint(params);
+  clear(); idx=0; syncStyle(params); paint(params);
   const slides=params?.slides||[];
-  if(slides.length>1){ timer=setInterval(()=>{ idx=(idx+1)%slides.length; paint(params); }, 5000); }
+  const secs=Number(params?.autoplaySeconds)||0;
+  if(slides.length>1 && secs>=2){ timer=setInterval(()=>{ idx=(idx+1)%slides.length; paint(params); }, Math.min(60, secs)*1000); }
 }
 context.onCleanup(clear);
 boot(context.params||{});
