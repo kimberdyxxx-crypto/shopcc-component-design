@@ -8,8 +8,10 @@
 |---|---|
 | 商品卡片、列表或搜索结果 | `sdk.product.page({page,size,keyword?,collectionId?,tagId?,minPrice?,maxPrice?,sortBy?}, {signal})` → `{total,records}`；卡片使用 `id,name,routeName,images,minPrice` |
 | 商品列表还需展示可选标签 | 用 `sdk.product.listPage(同上, {signal})` 读取 `{total,records,availableTags}`，同一轮无需再调 `sdk.product.page`。标签使用 `id,name,color` |
-| 专辑卡片或轮播 | `sdk.collection.list({}, {signal})` → 数组 `{id,name,routeName,description,coverImage,productCount}` |
-| 专辑详情 | `sdk.collection.detail({routeName,page,size}, {signal})` → `{id,name,routeName,description,coverImage,products:{total,records}}` |
+| 专辑卡片或轮播 | `sdk.collection.list({}, {signal})` → 数组 `{id,name,routeName,description,coverImage,productCount}`；`productCount` 仅作接口字段存在，**专辑列表页与专辑卡片不得展示专辑内商品数量**（不渲染「N 件商品 / N products」等文案或角标），卡片只展示封面、专辑名、简介等 |
+| 专辑详情 | `sdk.collection.detail({routeName,page,size}, {signal})` → `{id,name,routeName,description,coverImage,products:{total,records}}`；`products.total` 只用于分页判断，不当作专辑卡片文案 |
+
+专辑列表页（`pageType:"专辑列表页"`）与专辑列表 / 卡片组件**不显示专辑里有多少商品**：不读取或渲染 `productCount`，不出现「N products / N 件商品」字样或数量角标；专辑列表只展示封面、专辑名和简介，卡片点击进入 `/collections/{routeName}`。`sdk.collection.list` 仍可正常调用，只是不使用 `productCount` 做展示。组件最终会拼装进同一套模板复用，凡是接口能返回的内容优先从 SDK 接口读取（店铺名与 Logo 用 `sdk.shop.info`，菜单用 `sdk.navigationData.get`，商品 / 专辑用 `sdk.product.page` / `sdk.collection.list` / `sdk.collection.detail`，文章 / 博客用 `sdk.article.*` / `sdk.blog.*`），静态参数仅作兜底或商家可覆盖项，且不覆盖真实接口数据。
 
 结果主体展示真实结果，明确区分无结果与读取失败，失败时保留查询条件并允许重试。改关键词、专辑、排序或筛选时回到第一页，忽略旧请求的迟到响应。价格区间按主币的整数最小单位查询。排序可用 `price_asc`、`price_desc`、`newest`、`sales_desc`，默认排序可省略。页码从 1 开始，按 `page * size < total` 判断下一页。有效商品路由使用 `/products/{routeName}`，专辑使用 `/collections/{routeName}`。搜索独立页面用「页面组件 / 其他页面」，搜索词参数由目标装修页约定。
 

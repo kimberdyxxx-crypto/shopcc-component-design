@@ -1,5 +1,7 @@
 /** 第 1 批续：页脚、展示、信任、订阅 */
 
+import { SOCIAL_ICON_MAP, SOCIAL_ICON_CHOICES } from './social-icons.mjs';
+
 const LB = {
   short: { desktop: { width: '100%', height: 100 }, tablet: { width: '100%', height: 110 }, mobile: { width: '100%', height: 130 } },
   mid: { desktop: { width: '100%', height: 320 }, tablet: { width: '100%', height: 360 }, mobile: { width: '100%', height: 420 } },
@@ -26,6 +28,56 @@ const linkItem = {
   },
 };
 
+const logoDesktopField = {
+  type: 'integer',
+  title: '电脑端 Logo 大小（px）',
+  default: 40,
+  minimum: 16,
+  maximum: 300,
+  'x-editor': { inputWidth: 'narrow', unit: 'px' },
+};
+
+const logoMobileField = {
+  type: 'integer',
+  title: '手机端 Logo 大小（px）',
+  default: 28,
+  minimum: 16,
+  maximum: 300,
+  'x-editor': { inputWidth: 'narrow', unit: 'px' },
+};
+
+const defaultSocialLinks = [
+  { label: 'Instagram', href: 'https://www.instagram.com/', icon: 'instagram' },
+  { label: 'Facebook', href: 'https://www.facebook.com/', icon: 'facebook' },
+  { label: 'YouTube', href: 'https://www.youtube.com/', icon: 'youtube' },
+];
+
+const socialIconKeys = Object.keys(SOCIAL_ICON_MAP);
+
+const socialLinksField = {
+  type: 'array',
+  title: '社交媒体',
+  default: defaultSocialLinks,
+  maxItems: 12,
+  'x-editor': { collapsible: true, itemTitleField: 'icon' },
+  items: {
+    type: 'object',
+    default: { label: 'Instagram', href: 'https://www.instagram.com/', icon: 'instagram' },
+    'x-editor': { propertyOrder: ['label', 'href', 'icon'] },
+    properties: {
+      label: { type: 'string', title: '显示名称', default: 'Instagram' },
+      href: { type: 'string', title: '社交主页链接', default: 'https://www.instagram.com/', 'x-editor': { control: 'link' } },
+      icon: {
+        type: 'string',
+        title: '图标',
+        default: 'instagram',
+        enum: socialIconKeys,
+        'x-editor': { control: 'image-select', choices: SOCIAL_ICON_CHOICES },
+      },
+    },
+  },
+};
+
 export const batch1More = [
   {
     batch: 1,
@@ -36,16 +88,23 @@ export const batch1More = [
     category: '页脚',
     functions: ['footer', 'subscription'],
     loadingBox: LB.foot,
-    propertyOrder: ['menuNavigationId', 'columns', 'contact', 'copyright', 'enableSubscribe', 'subscribeTitle'],
+    propertyOrder: ['logoUrl', 'logoDesktopSize', 'logoMobileSize', 'menuNavigationId', 'columns', 'socialLinks', 'contact', 'copyright', 'enableSubscribe', 'subscribeTitle'],
     defaultParams: {
+      logoUrl: '',
+      logoDesktopSize: 40,
+      logoMobileSize: 28,
       menuNavigationId: '',
       columns: [{ title: 'Help', links: [{ label: 'Contact', href: '/article/contact-us' }] }],
+      socialLinks: defaultSocialLinks,
       contact: 'support@example.com',
       copyright: '© Store',
       enableSubscribe: false,
       subscribeTitle: 'Newsletter',
     },
     properties: {
+      logoUrl: { type: ['string', 'null'], title: 'Logo', default: '', 'x-editor': { control: 'image' } },
+      logoDesktopSize: logoDesktopField,
+      logoMobileSize: logoMobileField,
       ...menuField,
       columns: {
         type: 'array',
@@ -58,13 +117,16 @@ export const batch1More = [
           },
         },
       },
+      socialLinks: socialLinksField,
       contact: { type: 'string', title: '联系方式', default: '' },
       copyright: { type: 'string', title: '版权', default: '' },
       enableSubscribe: { type: 'boolean', title: '嵌入订阅', default: false },
       subscribeTitle: { type: 'string', title: '订阅标题', default: 'Newsletter' },
     },
     htmlCode: `<footer class="ai-ft" data-storefront-footer>
+  <div class="ai-ft__brand"><a data-home><img data-logo hidden alt=""/><span data-brand></span></a></div>
   <div class="ai-ft__grid" data-columns></div>
+  <ul class="ai-ft__social" data-social></ul>
   <div class="ai-ft__meta"><p data-contact></p><p data-copy></p></div>
   <div class="ai-ft__sub" data-sub hidden>
     <h3 data-sub-title></h3>
@@ -78,6 +140,13 @@ export const batch1More = [
 </footer>`,
     cssCode: `
 .ai-ft{background:#111;color:#f3f4f6;padding:36px 20px 28px;font-family:system-ui,sans-serif}
+.ai-ft__brand{max-width:1100px;margin:0 auto 20px}
+.ai-ft__brand a{display:inline-flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font-weight:700;letter-spacing:.04em}
+.ai-ft__brand img{height:var(--logo-h-desktop,40px);width:auto;display:block}
+.ai-ft__social{display:flex;flex-wrap:wrap;gap:10px;list-style:none;max-width:1100px;margin:0 auto 20px;padding:0}
+.ai-ft__social a{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin:0;border:1px solid #333;border-radius:999px;color:#f3f4f6}
+.ai-ft__social a:hover{background:#1f1f1f}
+.ai-ft__social svg{width:20px;height:20px;display:block}
 .ai-ft__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:24px;max-width:1100px;margin:0 auto 24px}
 .ai-ft h4{margin:0 0 10px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#9ca3af}
 .ai-ft a{display:block;color:#e5e7eb;text-decoration:none;font-size:14px;margin:0 0 6px}
@@ -88,10 +157,12 @@ export const batch1More = [
 .ai-ft__sub button{padding:8px 14px;border:0;border-radius:6px;background:#f3f4f6;color:#111;cursor:pointer}
 .ai-ft__msg{width:100%;margin:8px 0 0;font-size:13px}
 .ai-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+@media(max-width:767.98px){.ai-ft__brand img{height:var(--logo-h-mobile,28px)}}
 `,
     jsBody: `
 const root = context.root; const sdk = context.sdk; const signal = context.signal;
 const read = (p) => p || context.params || {};
+const ICONS = ${JSON.stringify(SOCIAL_ICON_MAP)};
 let seq = 0;
 function renderColumns(cols) {
   const box = root.querySelector('[data-columns]');
@@ -111,6 +182,68 @@ function renderColumns(cols) {
     box.append(section);
   }
 }
+function socialSvg(icon) {
+  const def = ICONS[icon];
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', def.viewBox || '0 0 24 24');
+  svg.setAttribute('fill', 'currentColor');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', def.path);
+  svg.append(path);
+  return svg;
+}
+function renderSocial(list) {
+  const box = root.querySelector('[data-social]');
+  if (!box) return;
+  box.replaceChildren();
+  for (const item of Array.isArray(list) ? list : []) {
+    const def = ICONS[item.icon];
+    if (!def) continue;
+    let url;
+    try { url = new URL(String(item.href || '').trim()); } catch { continue; }
+    if (!['http:', 'https:'].includes(url.protocol)) continue;
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    const name = String(item.label || def.label || item.icon);
+    a.href = url.href;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.setAttribute('aria-label', name);
+    a.title = name;
+    a.append(socialSvg(item.icon));
+    li.append(a);
+    box.append(li);
+  }
+  box.hidden = !box.childElementCount;
+}
+function applyLogo(params, shopInfo) {
+  const footer = root.querySelector('.ai-ft');
+  const size = (value, fallback) => {
+    const n = Number(value);
+    return Number.isFinite(n) ? Math.min(300, Math.max(16, Math.round(n))) : fallback;
+  };
+  if (footer) {
+    footer.style.setProperty('--logo-h-desktop', size(params.logoDesktopSize, 40) + 'px');
+    footer.style.setProperty('--logo-h-mobile', size(params.logoMobileSize, 28) + 'px');
+  }
+  const brandName = shopInfo?.name || 'Store';
+  setText(root.querySelector('[data-brand]'), brandName);
+  const logo = root.querySelector('[data-logo]');
+  const logoUrl = withImageWidth(params.logoUrl || shopInfo?.favicon?.url || '', 128);
+  if (logo) {
+    if (logoUrl) {
+      logo.hidden = false;
+      logo.src = logoUrl;
+      logo.alt = brandName;
+    } else {
+      logo.hidden = true;
+      logo.removeAttribute('src');
+    }
+  }
+  bindAnyLink(sdk, root.querySelector('[data-home]'), '/', signal);
+}
 function menuToColumns(menu) {
   return (menu || []).map((node) => ({
     title: node.text || node.title || node.name || '',
@@ -122,6 +255,11 @@ function menuToColumns(menu) {
 }
 async function boot(params) {
   const my = ++seq;
+  let shopInfo = null;
+  if (sdk.shop?.info) { try { shopInfo = await sdk.shop.info({ signal }); } catch { shopInfo = null; } }
+  if (my !== seq || signal.aborted) return;
+  applyLogo(params, shopInfo);
+  renderSocial(params.socialLinks);
   setText(root.querySelector('[data-contact]'), params.contact || '');
   setText(root.querySelector('[data-copy]'), params.copyright || '');
   let cols = Array.isArray(params.columns) ? params.columns : [];
@@ -179,13 +317,20 @@ if (typeof context.onParamsChange === 'function') context.onParamsChange((p) => 
     category: '页脚',
     functions: ['footer'],
     loadingBox: LB.foot,
-    propertyOrder: ['menuNavigationId', 'columns', 'copyright'],
+    propertyOrder: ['logoUrl', 'logoDesktopSize', 'logoMobileSize', 'menuNavigationId', 'columns', 'socialLinks', 'copyright'],
     defaultParams: {
+      logoUrl: '',
+      logoDesktopSize: 40,
+      logoMobileSize: 28,
       menuNavigationId: '',
       columns: [{ title: 'Policies', links: [{ label: 'Shipping', href: '/article/shipping-policy' }] }],
+      socialLinks: defaultSocialLinks,
       copyright: '© Store',
     },
     properties: {
+      logoUrl: { type: ['string', 'null'], title: 'Logo', default: '', 'x-editor': { control: 'image' } },
+      logoDesktopSize: logoDesktopField,
+      logoMobileSize: logoMobileField,
       ...menuField,
       columns: {
         type: 'array',
@@ -198,13 +343,15 @@ if (typeof context.onParamsChange === 'function') context.onParamsChange((p) => 
           },
         },
       },
+      socialLinks: socialLinksField,
       copyright: { type: 'string', title: '版权' },
     },
-    htmlCode: `<footer class="ai-cft" data-storefront-footer><div data-cols></div><p data-copy></p></footer>`,
-    cssCode: `.ai-cft{padding:28px 18px;background:#f8fafc;border-top:1px solid #e2e8f0;font-family:system-ui,sans-serif;color:#0f172a}.ai-cft [data-cols]{display:flex;flex-wrap:wrap;gap:28px;max-width:1000px;margin:0 auto 16px}.ai-cft section h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#64748b}.ai-cft a{display:block;color:#0f172a;text-decoration:none;margin:0 0 4px;font-size:14px}.ai-cft [data-copy]{max-width:1000px;margin:0 auto;font-size:12px;color:#64748b}`,
+    htmlCode: `<footer class="ai-cft" data-storefront-footer><div class="ai-cft__brand"><a data-home><img data-logo hidden alt=""/><span data-brand></span></a></div><div data-cols></div><ul class="ai-cft__social" data-social></ul><p data-copy></p></footer>`,
+    cssCode: `.ai-cft{padding:28px 18px;background:#f8fafc;border-top:1px solid #e2e8f0;font-family:system-ui,sans-serif;color:#0f172a}.ai-cft__brand{max-width:1000px;margin:0 auto 16px}.ai-cft__brand a{display:inline-flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font-weight:700;margin:0}.ai-cft__brand img{height:var(--logo-h-desktop,40px);width:auto;display:block}.ai-cft [data-cols]{display:flex;flex-wrap:wrap;gap:28px;max-width:1000px;margin:0 auto 16px}.ai-cft section h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#64748b}.ai-cft a{display:block;color:#0f172a;text-decoration:none;margin:0 0 4px;font-size:14px}.ai-cft__social{display:flex;flex-wrap:wrap;gap:10px;list-style:none;max-width:1000px;margin:0 auto 16px;padding:0}.ai-cft__social a{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;margin:0;border:1px solid #e2e8f0;border-radius:999px}.ai-cft__social svg{width:18px;height:18px;display:block}.ai-cft [data-copy]{max-width:1000px;margin:0 auto;font-size:12px;color:#64748b}@media(max-width:767.98px){.ai-cft__brand img{height:var(--logo-h-mobile,28px)}}`,
     jsBody: `
 const root=context.root,sdk=context.sdk,signal=context.signal;
 const read=p=>p||context.params||{};
+const ICONS = ${JSON.stringify(SOCIAL_ICON_MAP)};
 let seq=0;
 function paint(cols){
   const box=root.querySelector('[data-cols]'); if(!box)return;
@@ -216,8 +363,52 @@ function paint(cols){
     box.append(s);
   }
 }
+function socialSvg(icon){
+  const def=ICONS[icon];
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox',def.viewBox||'0 0 24 24');
+  svg.setAttribute('fill','currentColor');
+  svg.setAttribute('aria-hidden','true');
+  svg.setAttribute('focusable','false');
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+  path.setAttribute('d',def.path);
+  svg.append(path);
+  return svg;
+}
+function paintSocial(list){
+  const box=root.querySelector('[data-social]'); if(!box)return;
+  box.replaceChildren();
+  for(const item of Array.isArray(list)?list:[]){
+    const def=ICONS[item.icon]; if(!def)continue;
+    let url; try{ url=new URL(String(item.href||'').trim()); }catch{ continue; }
+    if(!['http:','https:'].includes(url.protocol))continue;
+    const li=document.createElement('li'), a=document.createElement('a');
+    const name=String(item.label||def.label||item.icon);
+    a.href=url.href; a.target='_blank'; a.rel='noopener noreferrer';
+    a.setAttribute('aria-label',name); a.title=name;
+    a.append(socialSvg(item.icon)); li.append(a); box.append(li);
+  }
+  box.hidden=!box.childElementCount;
+}
+function paintBrand(params, shopInfo){
+  const footer=root.querySelector('.ai-cft');
+  const size=(value,fallback)=>{ const n=Number(value); return Number.isFinite(n)?Math.min(300,Math.max(16,Math.round(n))):fallback; };
+  if(footer){ footer.style.setProperty('--logo-h-desktop',size(params.logoDesktopSize,40)+'px'); footer.style.setProperty('--logo-h-mobile',size(params.logoMobileSize,28)+'px'); }
+  const brandName=shopInfo?.name||'Store';
+  setText(root.querySelector('[data-brand]'), brandName);
+  const logo=root.querySelector('[data-logo]');
+  const logoUrl=withImageWidth(params.logoUrl||shopInfo?.favicon?.url||'',128);
+  if(logo){ if(logoUrl){ logo.hidden=false; logo.src=logoUrl; logo.alt=brandName; } else { logo.hidden=true; logo.removeAttribute('src'); } }
+  bindAnyLink(sdk, root.querySelector('[data-home]'), '/', signal);
+}
 async function boot(params){
-  const my=++seq; setText(root.querySelector('[data-copy]'), params.copyright||'');
+  const my=++seq;
+  let shopInfo=null;
+  if(sdk.shop?.info){ try{ shopInfo=await sdk.shop.info({signal}); }catch{ shopInfo=null; } }
+  if(my!==seq||signal.aborted)return;
+  paintBrand(params, shopInfo);
+  paintSocial(params.socialLinks);
+  setText(root.querySelector('[data-copy]'), params.copyright||'');
   let cols=params.columns||[];
   const id=String(params.menuNavigationId||'').trim();
   if(id&&sdk.navigationData?.get){ try{ const res=await sdk.navigationData.get({id},{signal}); if(my!==seq)return; cols=(res?.menu||[]).map(n=>({title:n.text||n.title||'',links:(n.children||[{resolvedLink:n.resolvedLink||n.link,text:n.text}]).map(c=>({label:c.text||c.title||'',href:c.resolvedLink||c.link||''}))}));}catch{}}
@@ -377,8 +568,8 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(render);
           properties: {
             title: { type: 'string', title: '标题' },
             subtitle: { type: 'string', title: '副标题' },
-            desktopImage: { type: 'string', title: '桌面图', 'x-editor': { control: 'image' } },
-            mobileImage: { type: 'string', title: '手机图', 'x-editor': { control: 'image' } },
+            desktopImage: { type: 'string', title: '电脑端图片', 'x-editor': { control: 'image' } },
+            mobileImage: { type: 'string', title: '手机端图片', 'x-editor': { control: 'image' } },
             primaryText: { type: 'string', title: '按钮文案' },
             primaryLink: { type: 'string', title: '按钮链接' },
           },
@@ -391,9 +582,9 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(render);
   <div class="ai-hero__dots" data-dots></div>
 </section>`,
     cssCode: `
-.ai-hero{position:relative;min-height:420px;background:#111;color:#fff;font-family:Georgia,serif;overflow:hidden}
+.ai-hero{position:relative;min-height:420px;aspect-ratio:16/9;background:#111;color:#fff;font-family:Georgia,serif;overflow:hidden}
 .ai-hero__media{position:absolute;inset:0}
-.ai-hero__media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ai-hero__media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
 .ai-hero__media img[data-mob]{display:none}
 .ai-hero__copy{position:relative;z-index:1;max-width:640px;padding:72px 24px;margin:0 auto;text-align:center}
 .ai-hero h2{margin:0 0 12px;font-size:clamp(28px,5vw,48px)}
@@ -402,7 +593,7 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(render);
 .ai-hero__dots{position:absolute;left:0;right:0;bottom:16px;display:flex;gap:8px;justify-content:center;z-index:2}
 .ai-hero__dots button{width:8px;height:8px;border-radius:50%;border:0;background:#ffffff88;cursor:pointer}
 .ai-hero__dots button[aria-current="true"]{background:#fff}
-@media(max-width:767.98px){.ai-hero__media img[data-desk]{display:none}.ai-hero__media img[data-mob]{display:block}.ai-hero{min-height:560px}}
+@media(max-width:767.98px){.ai-hero{aspect-ratio:4/5;min-height:560px}.ai-hero__media img[data-desk]{display:none}.ai-hero__media img[data-mob]{display:block}}
 `,
     jsBody: `
 const root=context.root,sdk=context.sdk,signal=context.signal;
@@ -415,7 +606,8 @@ function paint(params){
   setText(root.querySelector('[data-sub]'), slide.subtitle||'');
   const desk=root.querySelector('[data-desk]');
   const mob=root.querySelector('[data-mob]');
-  const dUrl=withImageWidth(slide.desktopImage||'', 1600);
+  // 手机端未单独上传时，沿用电脑端图片并在 4/5 手机比例下 object-fit:cover 裁切。
+  const dUrl=withImageWidth(slide.desktopImage||slide.mobileImage||'', 1600);
   const mUrl=withImageWidth(slide.mobileImage||slide.desktopImage||'', 960);
   if(desk){ if(dUrl){ desk.src=dUrl; desk.alt=slide.title||''; } else { desk.removeAttribute('src'); desk.alt=''; } }
   if(mob){ if(mUrl){ mob.src=mUrl; mob.alt=slide.title||''; } else { mob.removeAttribute('src'); mob.alt=''; } }

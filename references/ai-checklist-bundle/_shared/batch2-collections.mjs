@@ -170,7 +170,6 @@ async function load(){
       const img=document.createElement('img'); const src=withImageWidth(c.coverImage||'',640); if(src) img.src=src; img.alt=c.name||'';
       const body=document.createElement('div'); body.className='body';
       body.textContent=c.name||'';
-      if(c.productCount!=null){ const meta=document.createElement('div'); meta.textContent=String(c.productCount)+' products'; body.append(meta); }
       a.append(img,body); grid.append(a);
       bindAnyLink(sdk,a,c.routeName?('/collections/'+c.routeName):'',signal);
     }

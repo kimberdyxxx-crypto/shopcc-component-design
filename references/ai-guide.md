@@ -376,6 +376,8 @@ HTML可显示并不等于右侧自动出现编辑控件。可编辑内容必须�
 
 ### 4.2.1 平台已有社交媒体图标（直接复用）
 
+> **本 skill 另内置 24 枚社媒 SVG 图标**（24×24 `currentColor` 内联 SVG，见 [references/assets/social-icons/](assets/social-icons/icons.json)）：制作页尾社媒账号时必须内置这些 SVG，不再依赖下面的平台 PNG 路径；可在此基础上增删、改色或照搬。图标标识与平台：`facebook`、`instagram`、`x`、`youtube`、`tiktok`、`linkedin`、`pinterest`、`snapchat`、`reddit`、`telegram`、`whatsapp`、`threads`、`discord`、`vimeo`、`tumblr`、`wechat`、`line`、`messenger`、`weibo`、`qq`、`bilibili`、`zhihu`、`share`、`link`。配置用 `socialLinks`（`label` / `href` / `icon`）+ `image-select`（`choices[].image` 为该 SVG 的 `data:image/svg+xml;base64,...`），运行时用 `createElementNS` 创建 `<svg><path/></svg>`，未知 `icon` 跳过。
+
 平台已经提供下列11种PNG图标，无需AI重画、安装图标包或让用户重复上传。素材使用当前店铺同源路径；不要硬编码开发机地址、来源商店域名或第三方CDN。后台构建通过Maven resources把现有classics素材打包到这些路径；目标环境必须部署相应静态资源，导入JSON本身不会上传图片。
 
 | 平台 | 保存的图标值 | 图片URL |

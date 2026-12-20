@@ -98,14 +98,14 @@ SDK 简称见[五项约束的适用规则](#five-component-requirements)。每�
 
 | 组件与标识 | 实现要求 | 必接SDK接口 | 必实现交互 | 必实现插槽 | 必实现钩子 | 必实现生命周期 |
 | --- | --- | --- | --- | --- | --- | --- |
-| 默认页头 `v2-default-header` | 必做 | 站内导航；绑定菜单接 `sdk.navigationData.get`；有角标接 `sdk.cart.get` 或 `sdk.cart.snapshot`；有抽屉叠加抽屉契约 | 品牌回首页、主导航、购物车入口和窄屏菜单。建议绑商店菜单，也可手填链接。采用共享页头宿主锚点 | `data-storefront-header`，宿主放 header-after；有抽屉叠加抽屉槽 | 有角标订阅 `cart:changed`；有抽屉加 `cart:open`；有账户状态订阅 `auth:changed` 和 `auth:expired`；币种控件订阅 `currency:changed` | 初始化品牌和导航，读取已启用业务；菜单变更废弃旧请求；卸载关闭浮层、解绑链接和订阅 |
-| 经典页头 `classic-header` | 必做 | 站内导航；绑定菜单接 `sdk.navigationData.get`；角标、抽屉和币种按启用能力接入 | 按实际配置核对商店菜单或手填链接、多级菜单和键盘关闭。启用搜索、账户或币种时分别验收 | `data-storefront-header`，宿主放 header-after；有抽屉叠加抽屉槽 | 有角标订阅 `cart:changed`；抽屉、会话、币种沿各自契约 | 挂载主导航及移动入口；切换来源刷新菜单；卸载解绑悬停、键盘、文档监听及业务订阅 |
-| 默认页脚 `v2-default-footer` | 必做 | 站内导航；绑定菜单接 `sdk.navigationData.get`；嵌入订阅接 `sdk.newsletter.subscribe` | 联系方式和政策入口可用；检查栏目与社交图标的可访问名称。建议绑商店菜单，也可手填。嵌入订阅时检查订阅槽 | `data-storefront-footer`，宿主放 footer-before；有订阅加 `subscription-form-after` | 无独立业务钩子；嵌入订阅沿表单提交契约 | 挂载栏目和联系方式；菜单切换取消旧读取；卸载解绑链接、取消未完成读取和界面更新 |
-| 经典页脚 `classic-footer` | 必做 | 站内导航；绑定菜单接 `sdk.navigationData.get`；嵌入订阅接 `sdk.newsletter.subscribe` | 按实际配置核对菜单或手填链接、栏目层级与政策链接，主元素提供共享页脚锚点 | `data-storefront-footer`，宿主放 footer-before；有订阅加 `subscription-form-after` | 无独立业务钩子 | 渲染已配置层级；改菜单来源或链接时重建绑定；卸载取消旧菜单读取及链接绑定 |
+| 默认页头 `v2-default-header` | 必做 | 站内导航；绑定菜单接 `sdk.navigationData.get`；有角标接 `sdk.cart.get` 或 `sdk.cart.snapshot`；有抽屉叠加抽屉契约；品牌可用 `sdk.shop.info` | 品牌回首页、主导航、购物车入口和窄屏菜单；**提供电脑端 / 手机端 Logo 大小参数**并在两个断点分别生效。建议绑商店菜单，也可手填链接。采用共享页头宿主锚点 | `data-storefront-header`，宿主放 header-after；有抽屉叠加抽屉槽 | 有角标订阅 `cart:changed`；有抽屉加 `cart:open`；有账户状态订阅 `auth:changed` 和 `auth:expired`；币种控件订阅 `currency:changed` | 初始化品牌和导航，读取已启用业务；菜单变更废弃旧请求；卸载关闭浮层、解绑链接和订阅 |
+| 经典页头 `classic-header` | 必做 | 站内导航；绑定菜单接 `sdk.navigationData.get`；角标、抽屉和币种按启用能力接入；品牌可用 `sdk.shop.info` | 按实际配置核对商店菜单或手填链接、多级菜单和键盘关闭；**电脑端 / 手机端 Logo 大小参数**分别生效。启用搜索、账户或币种时分别验收 | `data-storefront-header`，宿主放 header-after；有抽屉叠加抽屉槽 | 有角标订阅 `cart:changed`；抽屉、会话、币种沿各自契约 | 挂载主导航及移动入口；切换来源刷新菜单；卸载解绑悬停、键盘、文档监听及业务订阅 |
+| 默认页脚 `v2-default-footer` | 必做 | 站内导航；绑定菜单接 `sdk.navigationData.get`；嵌入订阅接 `sdk.newsletter.subscribe`；品牌可用 `sdk.shop.info` | 联系方式和政策入口可用；检查栏目与社交图标的可访问名称；**电脑端 / 手机端 Logo 大小参数**分别生效；社媒入口**内置内联 SVG 图标**（24×24 `currentColor`，非 PNG / 图标字体 / 外链）。建议绑商店菜单，也可手填。嵌入订阅时检查订阅槽 | `data-storefront-footer`，宿主放 footer-before；有订阅加 `subscription-form-after` | 无独立业务钩子；嵌入订阅沿表单提交契约 | 挂载栏目和联系方式；菜单切换取消旧读取；卸载解绑链接、取消未完成读取和界面更新 |
+| 经典页脚 `classic-footer` | 必做 | 站内导航；绑定菜单接 `sdk.navigationData.get`；嵌入订阅接 `sdk.newsletter.subscribe`；品牌可用 `sdk.shop.info` | 按实际配置核对菜单或手填链接、栏目层级与政策链接；**电脑端 / 手机端 Logo 大小参数**与社媒**内置内联 SVG 图标**按契约生效；主元素提供共享页脚锚点 | `data-storefront-footer`，宿主放 footer-before；有订阅加 `subscription-form-after` | 无独立业务钩子 | 渲染已配置层级；改菜单来源或链接时重建绑定；卸载取消旧菜单读取及链接绑定 |
 | 默认通知 `v2-default-notice` | 选做 | 有站内链接时接站内导航 | 文案、显示开关及有效链接按配置生效，空内容不留无用区域 | 免内部槽 | 无业务钩子 | 根据显隐和内容初始化；改配置时替换内容及链接；卸载解绑 |
 | 经典顶部通知 `classic-top-banner` | 选做 | 有站内链接时接站内导航 | 公告有效，启用关闭或切换时按钮可聚焦且状态明显 | 免内部槽 | 无业务钩子 | 初始化公告及关闭状态；多条公告切换时只保留当前计时器；卸载取消监听及计时器 |
 | 滚动字幕 `classic-marquee` | 选做 | 有站内链接时接站内导航 | 文案在窄屏仍可读，动画尊重减少动态效果偏好，销毁时释放动画 | 免内部槽 | 无业务钩子 | 挂载字幕及动态偏好监听；文案和速度改变时更新；卸载取消动画和监听 |
-| 默认主图 `v2-default-hero` | 选做 | 有站内按钮时接站内导航 | 图片比例、移动端裁切、替代文本与有效按钮。切换或清空媒体时正确更新 | 免内部槽 | 无业务钩子 | 先展示配置的首图；换素材时清除旧图和迟到结果；卸载释放轮播、媒体监听及导航绑定 |
+| 默认主图 `v2-default-hero` | 选做 | 有站内按钮时接站内导航 | 图片比例、移动端裁切、替代文本与有效按钮；**配置必须同时有电脑端图片与手机端图片两个选择，只填电脑端时手机端按手机端比例裁切电脑端图片显示**。切换或清空媒体时正确更新 | 免内部槽 | 无业务钩子 | 先展示配置的首图；换素材时清除旧图和迟到结果；卸载释放轮播、媒体监听及导航绑定 |
 | 轮播图 `classic-carousel` | 选做 | 有站内链接时接站内导航 | 每张图和链接与配置对应，支持键盘切换，清理自动播放计时器 | 免内部槽 | 无业务钩子 | 初始化当前图和计时器；配置更新后校正索引；卸载清除计时器、手势和按钮监听 |
 | 视频 `classic-video` | 选做 | 有站内链接时接站内导航 | 播放控件、封面与失败占位可用。仅在启用时尝试静音自动播放 | 免内部槽 | 无业务钩子 | 挂载封面及播放器；源变更时释放旧播放源；卸载暂停播放并清理媒体监听 |
 | 画廊 `classic-gallery` | 选做 | 有站内链接时接站内导航 | 图片顺序、比例和替代文本正确；启用放大时核对关闭和焦点恢复 | 免内部槽 | 无业务钩子 | 加载图片；更新素材时关闭失效预览；卸载释放放大层、监听及焦点管理 |
@@ -141,9 +141,9 @@ SDK 简称见[五项约束的适用规则](#five-component-requirements)。每�
 | 默认商品轮播 `v2-default-product-carousel` | 选做 | `sdk.product.page` 或 `sdk.collection.detail`；站内导航和动态价格能力；快捷加购接 `sdk.product.detail`、`sdk.cart.add`，联动抽屉用 `sdk.cart.open` | 核对店铺或专辑数据范围、切换和商品详情入口，整组后留槽 | 有真实商品组留 `catalog-section-after` 或约定唯一槽 | 动态币价订阅 `currency:changed`；加购成功才通知抽屉 | 初始化并等待实际商品；换数据源取消旧读取；卸载释放计时器、监听和价格绑定 |
 | 商品选项卡 `classic-product-tabs` | 选做 | 各页签使用商品列表读取或 `sdk.collection.detail`；站内导航；动态币价接价格能力 | 选中页签与实际商品组对应；切换异步数据时清除旧内容，键盘可操作 | 整组真实商品后留 `catalog-section-after` 或约定唯一槽 | 动态币价订阅 `currency:changed` | 加载默认页签；切换时清除上一组内容并废弃响应；卸载清理标签和查询 |
 | 单个商品 `classic-single-product` | 选做 | `sdk.product.detail`、动态价格能力；有购买接 `sdk.cart.add`；站内导航 | 按配置加载真实商品，链接、价格和可选 SKU 对应；启用加购时检查库存、数量和错误 | 独立单商品区块免内部槽；承担详情主体时用详情槽 | 动态币价订阅 `currency:changed`；加购成功后按需打开抽屉 | 读取配置的商品；切换商品重置 SKU；卸载清理请求、规格操作和价格绑定 |
-| 专辑卡片 `classic-collection-card-list` | 选做 | 动态专辑用 `sdk.collection.list`；站内导航 | 用专辑路由打开正确详情，缺图与空列表有回退，有真实列表时整组后留槽 | 有真实列表留 `catalog-section-after` 或约定唯一槽 | 无业务钩子 | 按已选范围挂载卡片；变更来源时忽略旧响应；卸载解绑卡片和读取 |
-| 专辑列表页 `classic-collection-list-page` | 选做 | `sdk.collection.list`、站内导航 | 展示本店专辑，处理空态、无封面及失败，结果区后留槽 | `catalog-results-after` | 无业务钩子 | 首次读取店铺专辑；重试只更新当前结果区；卸载取消读取和链接绑定 |
-| 默认专辑模块 `v2-default-collections` | 选做 | `sdk.collection.list`、站内导航 | 可按实际配置显示专辑和卡片，检查图片、链接及整组扩展位 | 有真实列表留 `catalog-section-after` 或约定唯一槽 | 无业务钩子 | 初次加载专辑；配置变化按当前选择更新；卸载取消读取和链接绑定 |
+| 专辑卡片 `classic-collection-card-list` | 选做 | 动态专辑用 `sdk.collection.list`；站内导航 | 用专辑路由打开正确详情，缺图与空列表有回退，有真实列表时整组后留槽；**不显示专辑商品数量**（不渲染 `productCount`） | 有真实列表留 `catalog-section-after` 或约定唯一槽 | 无业务钩子 | 按已选范围挂载卡片；变更来源时忽略旧响应；卸载解绑卡片和读取 |
+| 专辑列表页 `classic-collection-list-page` | 选做 | `sdk.collection.list`、站内导航 | 展示本店专辑，处理空态、无封面及失败，结果区后留槽；**不显示专辑内商品数量** | `catalog-results-after` | 无业务钩子 | 首次读取店铺专辑；重试只更新当前结果区；卸载取消读取和链接绑定 |
+| 默认专辑模块 `v2-default-collections` | 选做 | `sdk.collection.list`、站内导航 | 可按实际配置显示专辑和卡片，检查图片、链接及整组扩展位；**不显示专辑商品数量** | 有真实列表留 `catalog-section-after` 或约定唯一槽 | 无业务钩子 | 初次加载专辑；配置变化按当前选择更新；卸载取消读取和链接绑定 |
 | 3D 专辑轮播 `v2-collection-orbit` | 选做 | `sdk.collection.detail`、站内导航；显示动态币价接价格能力 | 卡片取自所选专辑，商品图片、价格和详情链接对应。触屏和键盘可浏览，动画可降级 | 有真实商品组留 `catalog-section-after` 或约定唯一槽 | 动态币价订阅 `currency:changed` | 等待当前专辑商品；换专辑重置轮播位置；卸载释放拖动、动画和价格绑定 |
 | 专辑商品页 `v2-collection-products-press` | 选做 | `sdk.navigation.segment`、`sdk.collection.detail`、站内导航；动态币价接价格能力 | 绑定实际专辑路由、核对同专辑分页、空专辑和失败；存在按压交互时验证触屏入口，结果区后留槽 | `catalog-results-after` | 动态币价订阅 `currency:changed` | 读取当前专辑；翻页只更新同专辑；卸载取消请求、观察器和按压交互 |
 | 经典商品详情 `classic-product-detail` | 必做 | 商品详情读取、动态价格能力、`sdk.cart.add`；承载立即购买或抽屉时用对应导航或 `sdk.cart.open` | 按实际商品切换 SKU、图片、价格和库存，检查非法规格、数量上限与购买槽 | 详情槽 | 动态币价订阅 `currency:changed`；加购成功才触发后续购买导航或抽屉 | 等待当前商品及价格；规格切换同步图片、库存及金额；卸载取消请求、购买界面回写和订阅 |
@@ -197,8 +197,8 @@ SDK 简称见[五项约束的适用规则](#five-component-requirements)。每�
 
 | 组件或页面 | 必做交互 | 必用公开 SDK 方法 | 必留插槽或宿主锚点 |
 | --- | --- | --- | --- |
-| 共享页头 | 主导航建议绑定店铺菜单，也可手动配置链接。品牌可返回首页。桌面和移动端可进入商品浏览和购物车，移动菜单可关闭并返回焦点。已启用的其他入口可用 | 绑定店铺菜单时用 `sdk.navigationData.get`，站内链接用 `sdk.navigation.bindLink` 或 `sdk.navigation.navigate`。显示角标时用 `sdk.cart.get` 或复用 `sdk.cart.snapshot`，监听 `cart:changed` | 主 `<header data-storefront-header>` 由宿主在其后放置 `header-after`。含抽屉时叠加抽屉槽 |
-| 共享页脚 | 导航栏目和政策入口建议绑定店铺菜单，也可手动配置链接。联系方式可独立展示。有效链接可用键盘操作，无有效链接的栏目保留标题 | 绑定店铺菜单时用 `sdk.navigationData.get`，站内链接用 SDK 导航 | 主 `<footer data-storefront-footer>` 由宿主在其前放置 `footer-before`。含订阅时叠加订阅槽 |
+| 共享页头 | 主导航建议绑定店铺菜单，也可手动配置链接。品牌可返回首页。**电脑端与手机端 Logo 大小可调**。桌面和移动端可进入商品浏览和购物车，移动菜单可关闭并返回焦点。已启用的其他入口可用 | 绑定店铺菜单时用 `sdk.navigationData.get`，站内链接用 `sdk.navigation.bindLink` 或 `sdk.navigation.navigate`；品牌名 / Logo 可用 `sdk.shop.info`。显示角标时用 `sdk.cart.get` 或复用 `sdk.cart.snapshot`，监听 `cart:changed` | 主 `<header data-storefront-header>` 由宿主在其后放置 `header-after`。含抽屉时叠加抽屉槽 |
+| 共享页脚 | 导航栏目和政策入口建议绑定店铺菜单，也可手动配置链接。**电脑端与手机端 Logo 大小可调**。**社媒账号入口内置内联 SVG 图标**（24×24 `currentColor`，取自 `references/assets/social-icons/`），外链带可访问名称。联系方式可独立展示。有效链接可用键盘操作，无有效链接的栏目保留标题 | 绑定店铺菜单时用 `sdk.navigationData.get`，站内链接用 SDK 导航；品牌名 / Logo 可用 `sdk.shop.info` | 主 `<footer data-storefront-footer>` 由宿主在其前放置 `footer-before`。含订阅时叠加订阅槽 |
 | 政策正文 `/article/{slug}` | 加载已发布政策的标题与正文，能从页脚的政策入口进入对应文章。覆盖未发布、不存在与加载失败 | `sdk.navigation.segment('/article')`、`sdk.article.detail({slug}, {signal})`。见[政策正文组件](component-editorial.md#policy-content) | 复用 `article-content-after` |
 | 首页 `/` | 访客可进入商品浏览。配置或素材缺失时保留可用的浏览入口 | 站内链接用 SDK 导航。静态展示无业务取数，动态区块按下方对应行 | 静态首页正文免内部槽。真实商品或专辑列表区块按对应行 |
 | 商品列表主体（默认 `/collections/all`） | 展示可访问的真实商品、分页、空态及失败重试。启用排序或筛选时，条件变化回到第一页并忽略旧响应 | `sdk.product.page({page,size,...})`。需要可选标签时用 `sdk.product.listPage`。链接按 `routeName` 通过 SDK 绑定 | `catalog-results-after` 在整个结果区后 |
