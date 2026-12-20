@@ -30,11 +30,12 @@
       "batch": 4,
       "acceptanceRef": "classic-account",
       "functions": [
-        "account"
+        "account",
+        "reviews"
       ],
       "category": "页面组件",
       "status": "generated",
-      "bytes": 17256
+      "bytes": 22259
     },
     {
       "componentKey": "ai-checklist-article-content",
@@ -295,11 +296,12 @@
       "batch": 4,
       "acceptanceRef": "v2-default-account",
       "functions": [
-        "account"
+        "account",
+        "reviews"
       ],
       "category": "页面组件",
       "status": "generated",
-      "bytes": 16803
+      "bytes": 21800
     },
     {
       "componentKey": "ai-checklist-default-order-detail",
@@ -308,11 +310,12 @@
       "batch": 4,
       "acceptanceRef": "v2-default-order-detail",
       "functions": [
-        "order-detail"
+        "order-detail",
+        "reviews"
       ],
       "category": "页面组件",
       "status": "generated",
-      "bytes": 14883
+      "bytes": 33737
     },
     {
       "componentKey": "ai-checklist-default-payment-result",
@@ -572,11 +575,12 @@
       "batch": 4,
       "acceptanceRef": "classic-order-detail",
       "functions": [
-        "order-detail"
+        "order-detail",
+        "reviews"
       ],
       "category": "页面组件",
       "status": "generated",
-      "bytes": 14889
+      "bytes": 33743
     },
     {
       "componentKey": "ai-checklist-partner-list",
@@ -848,5 +852,5 @@
       "bytes": 9303
     }
   ],
-  "updatedAt": "2026-12-20T10:35:33.473Z"
+  "updatedAt": "2026-12-20T14:53:17.884Z"
 }

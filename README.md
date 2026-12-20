@@ -85,6 +85,7 @@ curl --silent --show-error --write-out '\nHTTP %{http_code}\n' \
 - **必填**：`paramsSchema.x-editor.category` / `sdkVersion` / `loadingBox`（desktop / tablet / mobile 三档）；页面组件加 `pageType` 与 `functions`
 - **图片**：ShopCC 受管公开位图 URL 展示位必须补 `?width=档位`
 - **评价**：公开评价 `sdk.review.*` / `review.v2.*`；订单内评价 `sdk.review.mountOrder` 或 `review.v2.order` + `submit`；制作商品详情页组件时必须同步制作独立的客户评价组件（商品详情内不放评价内容），有评价显示真实评价、空评价显示虚拟评价，电脑端 4 列 / 手机端 1 列各最多 4 条，带 View all reviews 按钮（弹窗含关闭按钮或平铺含 Collapse reviews 收起按钮）
+- **订单评价**：订单详情页在已送达且本人时提供评价入口（`sdk.review.v2.order` 取资格与 `itemKey`、`sdk.review.uploadPhoto` 传最多 5 张图、`sdk.review.v2.submit` 提交）。评价可维护：提交 / 删除后重新读取回显，已评价行给「修改评价」（同一 `itemKey` 覆盖提交，未改图片不传 `uploadIds`）；删除按钮只在服务端给出删除能力位时渲染，SDK 2.26.0 无删除接口时不显示、不用本地隐藏伪装。个人中心的「我的评价」入口为选做项（`sdk.order.list` + `sdk.review.v2.orders` 的真实计数）
 - **支付结果**：新制用 `sdk.paymentResult.read(renderResult, {signal})`；按模板风格展示订单商品（商品图、商品名、规格）时，用 `sdk.order.paymentResult({orderNo}, {signal})` 读取 `items`，`read()` 不含订单商品
 - **页头 / 页脚**：Logo 必须提供电脑端与手机端两个大小参数（`logoDesktopSize` / `logoMobileSize`，`integer` + `unit:"px"`）；页尾社媒账号内置内联 SVG 图标（24 枚，见 `references/assets/social-icons/`）
 - **主图**：配置必须同时有电脑端图片与手机端图片；只填电脑端时手机端按手机端比例裁切电脑端图片显示
