@@ -9,7 +9,7 @@
 | 路径 | 说明 |
 |------|------|
 | `components/` | 可上传的 `ai-checklist-*.json`（当前 **62** 个） |
-| `_shared/` | 共享运行时与构建脚本（勿上传）；`social-icons.mjs` 为社媒 SVG 图标库（与 `references/assets/social-icons/` 同源，供页脚组件构建时注入） |
+| `_shared/` | 共享运行时与构建脚本（勿上传） |
 | `manifest.json` | 组件对照验收表、批次与状态 |
 | `README.md` | 本说明 |
 

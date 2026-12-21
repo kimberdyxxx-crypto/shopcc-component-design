@@ -1,7 +1,5 @@
 /** 第 1 批续：页脚、展示、信任、订阅 */
 
-import { SOCIAL_ICON_MAP, SOCIAL_ICON_CHOICES } from './social-icons.mjs';
-
 const LB = {
   short: { desktop: { width: '100%', height: 100 }, tablet: { width: '100%', height: 110 }, mobile: { width: '100%', height: 130 } },
   mid: { desktop: { width: '100%', height: 320 }, tablet: { width: '100%', height: 360 }, mobile: { width: '100%', height: 420 } },
@@ -28,56 +26,6 @@ const linkItem = {
   },
 };
 
-const logoDesktopField = {
-  type: 'integer',
-  title: '电脑端标志尺寸（px）',
-  default: 40,
-  minimum: 16,
-  maximum: 300,
-  'x-editor': { inputWidth: 'narrow', unit: 'px' },
-};
-
-const logoMobileField = {
-  type: 'integer',
-  title: '手机端标志尺寸（px）',
-  default: 28,
-  minimum: 16,
-  maximum: 300,
-  'x-editor': { inputWidth: 'narrow', unit: 'px' },
-};
-
-const defaultSocialLinks = [
-  { label: 'Instagram', href: 'https://www.instagram.com/', icon: 'instagram' },
-  { label: 'Facebook', href: 'https://www.facebook.com/', icon: 'facebook' },
-  { label: 'YouTube', href: 'https://www.youtube.com/', icon: 'youtube' },
-];
-
-const socialIconKeys = Object.keys(SOCIAL_ICON_MAP);
-
-const socialLinksField = {
-  type: 'array',
-  title: '社交媒体',
-  default: defaultSocialLinks,
-  maxItems: 12,
-  'x-editor': { collapsible: true, itemTitleField: 'label', itemLabel: '社媒账号' },
-  items: {
-    type: 'object',
-    default: { label: 'Instagram', href: 'https://www.instagram.com/', icon: 'instagram' },
-    'x-editor': { propertyOrder: ['label', 'href', 'icon'] },
-    properties: {
-      label: { type: 'string', title: '显示名称', default: 'Instagram' },
-      href: { type: 'string', title: '社交主页链接', default: 'https://www.instagram.com/', 'x-editor': { control: 'link' } },
-      icon: {
-        type: 'string',
-        title: '图标',
-        default: 'instagram',
-        enum: socialIconKeys,
-        'x-editor': { control: 'image-select', choices: SOCIAL_ICON_CHOICES },
-      },
-    },
-  },
-};
-
 export const batch1More = [
   {
     batch: 1,
@@ -88,23 +36,16 @@ export const batch1More = [
     category: '页脚',
     functions: ['footer', 'subscription'],
     loadingBox: LB.foot,
-    propertyOrder: ['logoUrl', 'logoDesktopSize', 'logoMobileSize', 'menuNavigationId', 'columns', 'socialLinks', 'contact', 'copyright', 'enableSubscribe', 'subscribeTitle'],
+    propertyOrder: ['menuNavigationId', 'columns', 'contact', 'copyright', 'enableSubscribe', 'subscribeTitle'],
     defaultParams: {
-      logoUrl: '',
-      logoDesktopSize: 40,
-      logoMobileSize: 28,
       menuNavigationId: '',
       columns: [{ title: 'Help', links: [{ label: 'Contact', href: '/article/contact-us' }] }],
-      socialLinks: defaultSocialLinks,
       contact: 'support@example.com',
       copyright: '© Store',
       enableSubscribe: false,
       subscribeTitle: 'Newsletter',
     },
     properties: {
-      logoUrl: { type: ['string', 'null'], title: '品牌标志图片', default: '', 'x-editor': { control: 'image' } },
-      logoDesktopSize: logoDesktopField,
-      logoMobileSize: logoMobileField,
       ...menuField,
       columns: {
         type: 'array',
@@ -113,20 +54,17 @@ export const batch1More = [
           type: 'object',
           properties: {
             title: { type: 'string', title: '栏目标题' },
-            links: { type: 'array', title: '栏目链接', items: linkItem },
+            links: { type: 'array', items: linkItem },
           },
         },
       },
-      socialLinks: socialLinksField,
       contact: { type: 'string', title: '联系方式', default: '' },
       copyright: { type: 'string', title: '版权', default: '' },
       enableSubscribe: { type: 'boolean', title: '嵌入订阅', default: false },
       subscribeTitle: { type: 'string', title: '订阅标题', default: 'Newsletter' },
     },
     htmlCode: `<footer class="ai-ft" data-storefront-footer>
-  <div class="ai-ft__brand"><a data-home><img data-logo hidden alt=""/><span data-brand></span></a></div>
   <div class="ai-ft__grid" data-columns></div>
-  <ul class="ai-ft__social" data-social></ul>
   <div class="ai-ft__meta"><p data-contact></p><p data-copy></p></div>
   <div class="ai-ft__sub" data-sub hidden>
     <h3 data-sub-title></h3>
@@ -140,13 +78,6 @@ export const batch1More = [
 </footer>`,
     cssCode: `
 .ai-ft{background:#111;color:#f3f4f6;padding:36px 20px 28px;font-family:system-ui,sans-serif}
-.ai-ft__brand{max-width:1100px;margin:0 auto 20px}
-.ai-ft__brand a{display:inline-flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font-weight:700;letter-spacing:.04em}
-.ai-ft__brand img{height:var(--logo-h-desktop,40px);width:auto;display:block}
-.ai-ft__social{display:flex;flex-wrap:wrap;gap:10px;list-style:none;max-width:1100px;margin:0 auto 20px;padding:0}
-.ai-ft__social a{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin:0;border:1px solid #333;border-radius:999px;color:#f3f4f6}
-.ai-ft__social a:hover{background:#1f1f1f}
-.ai-ft__social svg{width:20px;height:20px;display:block}
 .ai-ft__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:24px;max-width:1100px;margin:0 auto 24px}
 .ai-ft h4{margin:0 0 10px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#9ca3af}
 .ai-ft a{display:block;color:#e5e7eb;text-decoration:none;font-size:14px;margin:0 0 6px}
@@ -157,12 +88,10 @@ export const batch1More = [
 .ai-ft__sub button{padding:8px 14px;border:0;border-radius:6px;background:#f3f4f6;color:#111;cursor:pointer}
 .ai-ft__msg{width:100%;margin:8px 0 0;font-size:13px}
 .ai-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
-@media(max-width:767.98px){.ai-ft__brand img{height:var(--logo-h-mobile,28px)}}
 `,
     jsBody: `
 const root = context.root; const sdk = context.sdk; const signal = context.signal;
 const read = (p) => p || context.params || {};
-const ICONS = ${JSON.stringify(SOCIAL_ICON_MAP)};
 let seq = 0;
 function renderColumns(cols) {
   const box = root.querySelector('[data-columns]');
@@ -182,68 +111,6 @@ function renderColumns(cols) {
     box.append(section);
   }
 }
-function socialSvg(icon) {
-  const def = ICONS[icon];
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', def.viewBox || '0 0 24 24');
-  svg.setAttribute('fill', 'currentColor');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('focusable', 'false');
-  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  path.setAttribute('d', def.path);
-  svg.append(path);
-  return svg;
-}
-function renderSocial(list) {
-  const box = root.querySelector('[data-social]');
-  if (!box) return;
-  box.replaceChildren();
-  for (const item of Array.isArray(list) ? list : []) {
-    const def = ICONS[item.icon];
-    if (!def) continue;
-    let url;
-    try { url = new URL(String(item.href || '').trim()); } catch { continue; }
-    if (!['http:', 'https:'].includes(url.protocol)) continue;
-    const li = document.createElement('li');
-    const a = document.createElement('a');
-    const name = String(item.label || def.label || item.icon);
-    a.href = url.href;
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
-    a.setAttribute('aria-label', name);
-    a.title = name;
-    a.append(socialSvg(item.icon));
-    li.append(a);
-    box.append(li);
-  }
-  box.hidden = !box.childElementCount;
-}
-function applyLogo(params, shopInfo) {
-  const footer = root.querySelector('.ai-ft');
-  const size = (value, fallback) => {
-    const n = Number(value);
-    return Number.isFinite(n) ? Math.min(300, Math.max(16, Math.round(n))) : fallback;
-  };
-  if (footer) {
-    footer.style.setProperty('--logo-h-desktop', size(params.logoDesktopSize, 40) + 'px');
-    footer.style.setProperty('--logo-h-mobile', size(params.logoMobileSize, 28) + 'px');
-  }
-  const brandName = shopInfo?.name || 'Store';
-  setText(root.querySelector('[data-brand]'), brandName);
-  const logo = root.querySelector('[data-logo]');
-  const logoUrl = withImageWidth(params.logoUrl || shopInfo?.favicon?.url || '', 128);
-  if (logo) {
-    if (logoUrl) {
-      logo.hidden = false;
-      logo.src = logoUrl;
-      logo.alt = brandName;
-    } else {
-      logo.hidden = true;
-      logo.removeAttribute('src');
-    }
-  }
-  bindAnyLink(sdk, root.querySelector('[data-home]'), '/', signal);
-}
 function menuToColumns(menu) {
   return (menu || []).map((node) => ({
     title: node.text || node.title || node.name || '',
@@ -255,11 +122,6 @@ function menuToColumns(menu) {
 }
 async function boot(params) {
   const my = ++seq;
-  let shopInfo = null;
-  if (sdk.shop?.info) { try { shopInfo = await sdk.shop.info({ signal }); } catch { shopInfo = null; } }
-  if (my !== seq || signal.aborted) return;
-  applyLogo(params, shopInfo);
-  renderSocial(params.socialLinks);
   setText(root.querySelector('[data-contact]'), params.contact || '');
   setText(root.querySelector('[data-copy]'), params.copyright || '');
   let cols = Array.isArray(params.columns) ? params.columns : [];
@@ -317,20 +179,13 @@ if (typeof context.onParamsChange === 'function') context.onParamsChange((p) => 
     category: '页脚',
     functions: ['footer'],
     loadingBox: LB.foot,
-    propertyOrder: ['logoUrl', 'logoDesktopSize', 'logoMobileSize', 'menuNavigationId', 'columns', 'socialLinks', 'copyright'],
+    propertyOrder: ['menuNavigationId', 'columns', 'copyright'],
     defaultParams: {
-      logoUrl: '',
-      logoDesktopSize: 40,
-      logoMobileSize: 28,
       menuNavigationId: '',
       columns: [{ title: 'Policies', links: [{ label: 'Shipping', href: '/article/shipping-policy' }] }],
-      socialLinks: defaultSocialLinks,
       copyright: '© Store',
     },
     properties: {
-      logoUrl: { type: ['string', 'null'], title: '品牌标志图片', default: '', 'x-editor': { control: 'image' } },
-      logoDesktopSize: logoDesktopField,
-      logoMobileSize: logoMobileField,
       ...menuField,
       columns: {
         type: 'array',
@@ -339,19 +194,17 @@ if (typeof context.onParamsChange === 'function') context.onParamsChange((p) => 
           type: 'object',
           properties: {
             title: { type: 'string', title: '标题' },
-            links: { type: 'array', title: '栏目链接', items: linkItem },
+            links: { type: 'array', items: linkItem },
           },
         },
       },
-      socialLinks: socialLinksField,
       copyright: { type: 'string', title: '版权' },
     },
-    htmlCode: `<footer class="ai-cft" data-storefront-footer><div class="ai-cft__brand"><a data-home><img data-logo hidden alt=""/><span data-brand></span></a></div><div data-cols></div><ul class="ai-cft__social" data-social></ul><p data-copy></p></footer>`,
-    cssCode: `.ai-cft{padding:28px 18px;background:#f8fafc;border-top:1px solid #e2e8f0;font-family:system-ui,sans-serif;color:#0f172a}.ai-cft__brand{max-width:1000px;margin:0 auto 16px}.ai-cft__brand a{display:inline-flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font-weight:700;margin:0}.ai-cft__brand img{height:var(--logo-h-desktop,40px);width:auto;display:block}.ai-cft [data-cols]{display:flex;flex-wrap:wrap;gap:28px;max-width:1000px;margin:0 auto 16px}.ai-cft section h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#64748b}.ai-cft a{display:block;color:#0f172a;text-decoration:none;margin:0 0 4px;font-size:14px}.ai-cft__social{display:flex;flex-wrap:wrap;gap:10px;list-style:none;max-width:1000px;margin:0 auto 16px;padding:0}.ai-cft__social a{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;margin:0;border:1px solid #e2e8f0;border-radius:999px}.ai-cft__social svg{width:18px;height:18px;display:block}.ai-cft [data-copy]{max-width:1000px;margin:0 auto;font-size:12px;color:#64748b}@media(max-width:767.98px){.ai-cft__brand img{height:var(--logo-h-mobile,28px)}}`,
+    htmlCode: `<footer class="ai-cft" data-storefront-footer><div data-cols></div><p data-copy></p></footer>`,
+    cssCode: `.ai-cft{padding:28px 18px;background:#f8fafc;border-top:1px solid #e2e8f0;font-family:system-ui,sans-serif;color:#0f172a}.ai-cft [data-cols]{display:flex;flex-wrap:wrap;gap:28px;max-width:1000px;margin:0 auto 16px}.ai-cft section h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#64748b}.ai-cft a{display:block;color:#0f172a;text-decoration:none;margin:0 0 4px;font-size:14px}.ai-cft [data-copy]{max-width:1000px;margin:0 auto;font-size:12px;color:#64748b}`,
     jsBody: `
 const root=context.root,sdk=context.sdk,signal=context.signal;
 const read=p=>p||context.params||{};
-const ICONS = ${JSON.stringify(SOCIAL_ICON_MAP)};
 let seq=0;
 function paint(cols){
   const box=root.querySelector('[data-cols]'); if(!box)return;
@@ -363,52 +216,8 @@ function paint(cols){
     box.append(s);
   }
 }
-function socialSvg(icon){
-  const def=ICONS[icon];
-  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  svg.setAttribute('viewBox',def.viewBox||'0 0 24 24');
-  svg.setAttribute('fill','currentColor');
-  svg.setAttribute('aria-hidden','true');
-  svg.setAttribute('focusable','false');
-  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
-  path.setAttribute('d',def.path);
-  svg.append(path);
-  return svg;
-}
-function paintSocial(list){
-  const box=root.querySelector('[data-social]'); if(!box)return;
-  box.replaceChildren();
-  for(const item of Array.isArray(list)?list:[]){
-    const def=ICONS[item.icon]; if(!def)continue;
-    let url; try{ url=new URL(String(item.href||'').trim()); }catch{ continue; }
-    if(!['http:','https:'].includes(url.protocol))continue;
-    const li=document.createElement('li'), a=document.createElement('a');
-    const name=String(item.label||def.label||item.icon);
-    a.href=url.href; a.target='_blank'; a.rel='noopener noreferrer';
-    a.setAttribute('aria-label',name); a.title=name;
-    a.append(socialSvg(item.icon)); li.append(a); box.append(li);
-  }
-  box.hidden=!box.childElementCount;
-}
-function paintBrand(params, shopInfo){
-  const footer=root.querySelector('.ai-cft');
-  const size=(value,fallback)=>{ const n=Number(value); return Number.isFinite(n)?Math.min(300,Math.max(16,Math.round(n))):fallback; };
-  if(footer){ footer.style.setProperty('--logo-h-desktop',size(params.logoDesktopSize,40)+'px'); footer.style.setProperty('--logo-h-mobile',size(params.logoMobileSize,28)+'px'); }
-  const brandName=shopInfo?.name||'Store';
-  setText(root.querySelector('[data-brand]'), brandName);
-  const logo=root.querySelector('[data-logo]');
-  const logoUrl=withImageWidth(params.logoUrl||shopInfo?.favicon?.url||'',128);
-  if(logo){ if(logoUrl){ logo.hidden=false; logo.src=logoUrl; logo.alt=brandName; } else { logo.hidden=true; logo.removeAttribute('src'); } }
-  bindAnyLink(sdk, root.querySelector('[data-home]'), '/', signal);
-}
 async function boot(params){
-  const my=++seq;
-  let shopInfo=null;
-  if(sdk.shop?.info){ try{ shopInfo=await sdk.shop.info({signal}); }catch{ shopInfo=null; } }
-  if(my!==seq||signal.aborted)return;
-  paintBrand(params, shopInfo);
-  paintSocial(params.socialLinks);
-  setText(root.querySelector('[data-copy]'), params.copyright||'');
+  const my=++seq; setText(root.querySelector('[data-copy]'), params.copyright||'');
   let cols=params.columns||[];
   const id=String(params.menuNavigationId||'').trim();
   if(id&&sdk.navigationData?.get){ try{ const res=await sdk.navigationData.get({id},{signal}); if(my!==seq)return; cols=(res?.menu||[]).map(n=>({title:n.text||n.title||'',links:(n.children||[{resolvedLink:n.resolvedLink||n.link,text:n.text}]).map(c=>({label:c.text||c.title||'',href:c.resolvedLink||c.link||''}))}));}catch{}}
@@ -544,21 +353,12 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(render);
     acceptanceRef: 'v2-default-hero',
     componentKey: 'ai-checklist-hero',
     componentName: 'AI-默认主图',
-    description: '主图/轮播：双端图片、文字遮罩浓度、对齐、标题字号、文字颜色、按钮样式、圆点、自动播放与画面比例均可配置；图片保持原色。',
+    description: '主图/轮播：桌面与手机图、标题与主按钮；切换清空媒体时更新。',
     category: '主图',
     functions: ['display'],
     loadingBox: LB.hero,
-    propertyOrder: ['slides', 'scrimOpacity', 'align', 'titleSize', 'textColor', 'ctaStyle', 'desktopRatio', 'contentMaxWidth', 'showDots', 'autoplaySeconds'],
+    propertyOrder: ['slides'],
     defaultParams: {
-      scrimOpacity: 35,
-      align: 'center',
-      titleSize: 48,
-      textColor: '#ffffff',
-      ctaStyle: 'solid',
-      desktopRatio: '16/9',
-      contentMaxWidth: 640,
-      showDots: true,
-      autoplaySeconds: 0,
       slides: [{
         title: 'New arrivals',
         subtitle: 'Explore the latest collection',
@@ -572,104 +372,17 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(render);
       slides: {
         type: 'array',
         title: '幻灯片',
-        default: [{
-          title: 'New arrivals',
-          subtitle: 'Explore the latest collection',
-          desktopImage: '',
-          mobileImage: '',
-          primaryText: 'Shop now',
-          primaryLink: '/collections/all',
-        }],
         items: {
           type: 'object',
           properties: {
             title: { type: 'string', title: '标题' },
             subtitle: { type: 'string', title: '副标题' },
-            desktopImage: { type: 'string', title: '电脑端图片', 'x-editor': { control: 'image' } },
-            mobileImage: { type: 'string', title: '手机端图片', 'x-editor': { control: 'image' } },
+            desktopImage: { type: 'string', title: '桌面图', 'x-editor': { control: 'image' } },
+            mobileImage: { type: 'string', title: '手机图', 'x-editor': { control: 'image' } },
             primaryText: { type: 'string', title: '按钮文案' },
             primaryLink: { type: 'string', title: '按钮链接' },
           },
         },
-      },
-      scrimOpacity: {
-        type: 'integer',
-        title: '文字遮罩浓度（%）',
-        default: 35,
-        minimum: 0,
-        maximum: 70,
-        'x-editor': { inputWidth: 'narrow', unit: '%' },
-      },
-      align: {
-        type: 'string',
-        title: '文字对齐',
-        default: 'center',
-        enum: ['center', 'left'],
-        'x-editor': {
-          control: 'select',
-          choices: [
-            { label: '居中', value: 'center' },
-            { label: '靠左', value: 'left' },
-          ],
-        },
-      },
-      titleSize: {
-        type: 'integer',
-        title: '标题字号',
-        default: 48,
-        minimum: 20,
-        maximum: 72,
-        'x-editor': { inputWidth: 'narrow', unit: 'px' },
-      },
-      textColor: {
-        type: 'string',
-        title: '文字颜色',
-        default: '#ffffff',
-        'x-editor': { control: 'color' },
-      },
-      ctaStyle: {
-        type: 'string',
-        title: '按钮样式',
-        default: 'solid',
-        enum: ['solid', 'outline'],
-        'x-editor': {
-          control: 'select',
-          choices: [
-            { label: '实心', value: 'solid' },
-            { label: '描边', value: 'outline' },
-          ],
-        },
-      },
-      desktopRatio: {
-        type: 'string',
-        title: '电脑端画面比例',
-        default: '16/9',
-        enum: ['16/9', '21/9', '4/3'],
-        'x-editor': {
-          control: 'select',
-          choices: [
-            { label: '16:9（默认）', value: '16/9' },
-            { label: '21:9 宽幅', value: '21/9' },
-            { label: '4:3', value: '4/3' },
-          ],
-        },
-      },
-      contentMaxWidth: {
-        type: 'integer',
-        title: '文字区最大宽度',
-        default: 640,
-        minimum: 320,
-        maximum: 1200,
-        'x-editor': { inputWidth: 'narrow', unit: 'px' },
-      },
-      showDots: { type: 'boolean', title: '显示切换圆点', default: true },
-      autoplaySeconds: {
-        type: 'number',
-        title: '自动播放秒数（0 关闭）',
-        default: 0,
-        minimum: 0,
-        maximum: 60,
-        'x-editor': { inputWidth: 'narrow', unit: 's' },
       },
     },
     htmlCode: `<section class="ai-hero" data-root>
@@ -678,24 +391,18 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(render);
   <div class="ai-hero__dots" data-dots></div>
 </section>`,
     cssCode: `
-.ai-hero{position:relative;min-height:420px;aspect-ratio:var(--hero-ratio,16/9);background:#111;color:var(--hero-fg,#fff);font-family:Georgia,serif;overflow:hidden;--hero-scrim:.35}
+.ai-hero{position:relative;min-height:420px;background:#111;color:#fff;font-family:Georgia,serif;overflow:hidden}
 .ai-hero__media{position:absolute;inset:0}
-.ai-hero__media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.ai-hero__media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ai-hero__media img[data-mob]{display:none}
-.ai-hero__copy{position:relative;z-index:1;max-width:var(--hero-maxw,640px);padding:72px 24px;margin:0 auto;text-align:center}
-.ai-hero[data-align="left"] .ai-hero__copy{margin:0;text-align:left;padding-left:6vw}
-.ai-hero__copy::before{content:"";position:absolute;inset:-6% -8%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,var(--hero-scrim)) 0%,rgba(0,0,0,calc(var(--hero-scrim) * .6)) 55%,transparent 78%)}
-.ai-hero h2{margin:0 0 12px;font-size:clamp(24px,5vw,var(--hero-title,48px));text-shadow:0 1px 12px rgba(0,0,0,.32)}
+.ai-hero__copy{position:relative;z-index:1;max-width:640px;padding:72px 24px;margin:0 auto;text-align:center}
+.ai-hero h2{margin:0 0 12px;font-size:clamp(28px,5vw,48px)}
 .ai-hero p{margin:0 0 20px;opacity:.9}
-.ai-hero a{display:inline-block;padding:10px 18px;background:#fff;color:#111;text-decoration:none;border-radius:999px;transition:transform .18s ease,opacity .18s ease}
-.ai-hero a:active{transform:scale(.97)}
-.ai-hero[data-cta-style="outline"] a{background:transparent;color:inherit;border:1px solid currentColor}
+.ai-hero a{display:inline-block;padding:10px 18px;background:#fff;color:#111;text-decoration:none;border-radius:999px}
 .ai-hero__dots{position:absolute;left:0;right:0;bottom:16px;display:flex;gap:8px;justify-content:center;z-index:2}
-.ai-hero[data-dots="off"] .ai-hero__dots{display:none}
-@media (prefers-reduced-motion:reduce){.ai-hero a{transition:none}.ai-hero a:active{transform:none}}
 .ai-hero__dots button{width:8px;height:8px;border-radius:50%;border:0;background:#ffffff88;cursor:pointer}
 .ai-hero__dots button[aria-current="true"]{background:#fff}
-@media(max-width:767.98px){.ai-hero{aspect-ratio:4/5;min-height:560px}.ai-hero__media img[data-desk]{display:none}.ai-hero__media img[data-mob]{display:block}}
+@media(max-width:767.98px){.ai-hero__media img[data-desk]{display:none}.ai-hero__media img[data-mob]{display:block}.ai-hero{min-height:560px}}
 `,
     jsBody: `
 const root=context.root,sdk=context.sdk,signal=context.signal;
@@ -708,8 +415,7 @@ function paint(params){
   setText(root.querySelector('[data-sub]'), slide.subtitle||'');
   const desk=root.querySelector('[data-desk]');
   const mob=root.querySelector('[data-mob]');
-  // 手机端未单独上传时，沿用电脑端图片并在 4/5 手机比例下 object-fit:cover 裁切。
-  const dUrl=withImageWidth(slide.desktopImage||slide.mobileImage||'', 1600);
+  const dUrl=withImageWidth(slide.desktopImage||'', 1600);
   const mUrl=withImageWidth(slide.mobileImage||slide.desktopImage||'', 960);
   if(desk){ if(dUrl){ desk.src=dUrl; desk.alt=slide.title||''; } else { desk.removeAttribute('src'); desk.alt=''; } }
   if(mob){ if(mUrl){ mob.src=mUrl; mob.alt=slide.title||''; } else { mob.removeAttribute('src'); mob.alt=''; } }
@@ -734,30 +440,10 @@ function paint(params){
     });
   }
 }
-function syncStyle(params){
-  const p=params||{};
-  const scrim=Number(p.scrimOpacity);
-  // 遮罩只压文字所在的局部区域，不给整张图套同色彩罩。
-  const pct=Number.isFinite(scrim)?Math.max(0,Math.min(70,scrim)):35;
-  root.style.setProperty('--hero-scrim',(pct/100).toFixed(2));
-  const ts=Number(p.titleSize);
-  root.style.setProperty('--hero-title',(Number.isFinite(ts)?Math.max(20,Math.min(72,ts)):48)+'px');
-  const mw=Number(p.contentMaxWidth);
-  root.style.setProperty('--hero-maxw',(Number.isFinite(mw)?Math.max(320,Math.min(1200,mw)):640)+'px');
-  const ratio=['16/9','21/9','4/3'].includes(p.desktopRatio)?p.desktopRatio:'16/9';
-  root.style.setProperty('--hero-ratio',ratio);
-  const fg=String(p.textColor||'').trim();
-  if(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(fg)) root.style.setProperty('--hero-fg',fg);
-  else root.style.removeProperty('--hero-fg');
-  root.setAttribute('data-align',p.align==='left'?'left':'center');
-  root.setAttribute('data-cta-style',p.ctaStyle==='outline'?'outline':'solid');
-  root.setAttribute('data-dots',p.showDots===false?'off':'on');
-}
 function boot(params){
-  clear(); idx=0; syncStyle(params); paint(params);
+  clear(); idx=0; paint(params);
   const slides=params?.slides||[];
-  const secs=Number(params?.autoplaySeconds)||0;
-  if(slides.length>1 && secs>=2){ timer=setInterval(()=>{ idx=(idx+1)%slides.length; paint(params); }, Math.min(60, secs)*1000); }
+  if(slides.length>1){ timer=setInterval(()=>{ idx=(idx+1)%slides.length; paint(params); }, 5000); }
 }
 context.onCleanup(clear);
 boot(context.params||{});

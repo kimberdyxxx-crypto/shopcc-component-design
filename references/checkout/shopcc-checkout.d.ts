@@ -33,6 +33,25 @@ declare namespace ShopccCheckout {
         recovery?: Data;
     }
     type AssistedInput = Pick<Input, 'shippingMethodId' | 'paymentMethodId'>;
+    interface Session {
+        readonly current: Data | undefined;
+        readonly pending: {
+            orderNo: string;
+        } | null;
+        readonly busy: boolean;
+        readonly uncertain: boolean;
+        calculate(input: Input, selected: boolean): Promise<Data | null>;
+        submit(input: Input, selected: boolean): Promise<Data>;
+        captureLead(input: Input): Promise<string | null>;
+        refreshPending(): Promise<void>;
+        allowPaymentReplace(): void;
+        invalidate(): void;
+        dispose(): void;
+    }
+    interface AssistedSession extends Pick<Session, 'current' | 'busy' | 'uncertain' | 'invalidate' | 'dispose'> {
+        calculate(input: AssistedInput, selected: boolean): Promise<Data | null>;
+        submit(input: AssistedInput, selected: boolean): Promise<Data>;
+    }
     function create(context: Context): {
         version: string;
         countries: () => any;
@@ -55,7 +74,7 @@ declare namespace ShopccCheckout {
         };
         loadRecovery(orderNo: string, key: string, cart: Data): Promise<{
             recovery: any;
-            cart: Data;
+            cart: any;
         }>;
         assisted: any;
         money: (amount: number, currency: Data) => any;
@@ -85,7 +104,7 @@ declare namespace ShopccCheckout {
             plugins: any;
             countries: any;
             recovery: any;
-            cart: Data;
+            cart: any;
             mode: string;
             snapshot?: undefined;
         } | {
@@ -98,37 +117,8 @@ declare namespace ShopccCheckout {
             snapshot?: undefined;
         }>;
         input(cart: Data, fields: Data): Input;
-        createSession(options?: SessionOptions): {
-            calculate: (input: any, selected: any) => Promise<any>;
-            invalidate: () => void;
-            captureLead: (input: any, duringSubmit?: any) => Promise<any>;
-            submit: (input: any, selected: any) => Promise<{
-                preview: boolean;
-                result?: undefined;
-                target?: undefined;
-            } | {
-                result: any;
-                target: any;
-                preview?: undefined;
-            }>;
-            refreshPending: () => Promise<void>;
-            readonly pending: any;
-            readonly current: any;
-            readonly busy: boolean;
-            readonly uncertain: boolean;
-            dispose(): void;
-        };
-        createAssistedSession(): {
-            invalidate: () => void;
-            dispose: () => void;
-            readonly current: any;
-            readonly busy: boolean;
-            calculate(input: AssistedInput, selected: boolean): Promise<any>;
-            submit(input: AssistedInput, selected: boolean): Promise<{
-                result: any;
-                target: any;
-            }>;
-        };
+        createSession(options?: SessionOptions): Session;
+        createAssistedSession(): AssistedSession;
         mountInsurance(slot: HTMLElement, options: {
             plugins: Data[];
             currency: Data;

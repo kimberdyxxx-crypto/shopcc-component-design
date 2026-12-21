@@ -223,7 +223,7 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(render);
     acceptanceRef: 'classic-grid-box',
     componentKey: 'ai-checklist-grid-box',
     componentName: 'AI-网格盒子',
-    description: '图片/视频网格单元，移动端保持 2 列重排、不遮挡操作，单元带轻量过渡。',
+    description: '图片/视频网格单元，移动端重排不遮挡操作。',
     category: '多媒体',
     functions: ['display'],
     loadingBox: LB.mid,
@@ -246,17 +246,7 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(render);
       },
     },
     htmlCode: `<section class="ai-grid" data-grid></section>`,
-    cssCode: `
-.ai-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px}
-.ai-grid article{background:#f8fafc;border-radius:10px;overflow:hidden;min-width:0;transition:transform .18s ease}
-.ai-grid article:active{transform:scale(.98)}
-@media(hover:hover){.ai-grid article:hover{transform:translateY(-2px)}}
-.ai-grid img,.ai-grid video{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;transition:transform .24s ease}
-@media(hover:hover){.ai-grid article:hover img{transform:scale(1.03)}}
-.ai-grid h3{margin:0;padding:10px;font-size:14px;font-family:system-ui,sans-serif;overflow-wrap:anywhere}
-@media (width < 768px){.ai-grid{gap:8px;padding:10px;grid-template-columns:repeat(2,minmax(0,1fr))}.ai-grid h3{padding:8px;font-size:13px}}
-@media (prefers-reduced-motion:reduce){.ai-grid article,.ai-grid img{transition:none}.ai-grid article:hover,.ai-grid article:active{transform:none}.ai-grid article:hover img{transform:none}}
-`,
+    cssCode: `.ai-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px}@media(max-width:767.98px){.ai-grid{grid-template-columns:1fr}}.ai-grid article{background:#f8fafc;border-radius:10px;overflow:hidden}.ai-grid img,.ai-grid video{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}.ai-grid h3{margin:0;padding:10px;font-size:14px;font-family:system-ui,sans-serif}`,
     jsBody: `
 const root=context.root,sdk=context.sdk,signal=context.signal;
 function render(params){
@@ -523,31 +513,19 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(render);
     acceptanceRef: 'classic-partner-list-new-a',
     componentKey: 'ai-checklist-partner-list',
     componentName: 'AI-经典合作伙伴',
-    description: '合作伙伴 Logo 列表，可滑动浏览；Logo 默认保持原色，统一灰度是可选风格开关。',
+    description: '合作伙伴 Logo 列表，可滑动浏览。',
     category: '店铺信任',
     functions: ['display'],
     loadingBox: LB.short,
-    propertyOrder: ['partners', 'grayLogos'],
-    defaultParams: { partners: [{ label: 'Partner', image: '', href: 'https://example.com' }], grayLogos: false },
-    properties: {
-      partners: { type: 'array', title: '伙伴', items: mediaItem },
-      grayLogos: { type: 'boolean', title: '统一灰度效果', default: false },
-    },
+    propertyOrder: ['partners'],
+    defaultParams: { partners: [{ label: 'Partner', image: '', href: 'https://example.com' }] },
+    properties: { partners: { type: 'array', title: '伙伴', items: mediaItem } },
     htmlCode: `<section class="ai-pt"><div class="ai-pt__row" data-row tabindex="0"></div></section>`,
-    cssCode: `
-.ai-pt__row{display:flex;gap:18px;overflow:auto;padding:16px;align-items:center}
-.ai-pt img{height:40px;width:auto;max-width:120px;object-fit:contain;transition:filter .18s ease}
-.ai-pt__row[data-gray] img{filter:grayscale(1)}
-@media(hover:hover){.ai-pt a:hover img,.ai-pt a:focus-visible img{filter:none}}
-.ai-pt a{display:inline-flex}
-@media (prefers-reduced-motion:reduce){.ai-pt img{transition:none}}
-`,
+    cssCode: `.ai-pt__row{display:flex;gap:18px;overflow:auto;padding:16px;align-items:center}.ai-pt img{height:40px;width:auto;max-width:120px;object-fit:contain;filter:grayscale(1)}.ai-pt a{display:inline-flex}`,
     jsBody: `
 const root=context.root,sdk=context.sdk,signal=context.signal;
 function render(params){
   const box=root.querySelector('[data-row]'); if(!box) return; box.replaceChildren();
-  // 默认保持 Logo 原色；统一灰度是商家可开的风格选项。
-  box.toggleAttribute('data-gray', params?.grayLogos === true);
   for(const p of params?.partners||[]){
     const url=withImageWidth(p.image||'',256);
     const img=document.createElement('img'); if(url) img.src=url; img.alt=p.label||p.title||'Partner';
@@ -602,7 +580,7 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(render);
     description: '悬浮客服入口：站内导航或 tel/mailto/外链；不挡主操作。',
     category: '自定义',
     functions: ['display'],
-    loadingBox: { desktop: { width: 56, height: 56 }, tablet: { width: 56, height: 56 }, mobile: { width: 56, height: 56 } },
+    loadingBox: { desktop: { width: '56px', height: 56 }, tablet: { width: '56px', height: 56 }, mobile: { width: '56px', height: 56 } },
     propertyOrder: ['label', 'channels'],
     defaultParams: {
       label: 'Contact',

@@ -80,9 +80,6 @@
               "title": "数值"
             }
           }
-        },
-        "x-editor": {
-          "itemLabel": "层级"
         }
       }
     }

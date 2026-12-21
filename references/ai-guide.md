@@ -126,7 +126,7 @@ const titles = await sdk.controllers.BlogController.titles({}, { signal: context
 7. 按第 5.5 节核对每种预览宿主的能力，自检类型、默认值、CSS 作用域、多实例、清理、空数据、请求失败、只读预览和手机布局。无法实际运行时如实说明，不能声称已经通过后台导入或浏览器验收。
 8. 对照原设计逐项记录布局、社媒图标、涂鸦、图片、SVG、伪元素、字体、主题变量及交互的去向；代码和素材缺失要明确指出，不能只提取文字/链接后套普通页脚，不能把“JSON 可导入”写成“视觉已还原”。输出 JSON 外的转换说明和待验证差异，格式见保真指南。
 
-### 操作面板中文命名：七条强制规则
+### 操作面板中文命名：四条强制规则
 
 以下规则同时适用于 HTML 试稿与最终 JSON，不能只把模拟面板改成中文、最终 Schema 仍保留英文。
 
@@ -134,10 +134,6 @@ const titles = await sdk.controllers.BlogController.titles({}, { signal: context
 2. **分组及操作说明用中文。** 对象/数组分组标题、组件声明的选项显示文案、字段说明、输入提示、添加条目文案和空状态等面向操作人员的文字统一中文；例如“品牌名称”“按钮背景颜色”“添加链接”。仅使用现有控件支持的 Schema 属性，不为翻译新增未实现属性或硬编码修改通用编辑器。
 3. **引用当前商店菜单的配置项统一叫“商店菜单”。** 无论页头、页尾或其他导航组件，选择后台商店菜单的字段 `title` 固定为“商店菜单”，不要写成 `Menu`、“菜单导航”“选择菜单”或“页脚菜单”。沿用 `menuNavigationId`、`x-editor.control: "select"`、`x-editor.options: "getMenuNavigations"` 的现有契约；动态下拉项仍显示后台真实菜单名称，不把每个选项都改名为“商店菜单”。完整读取和渲染方式见第 5.1.1 节。
 4. **中文规则只约束操作界面，不擅自翻译商城内容。** 商品/专辑/菜单的真实名称、商家填写的标题正文、英文站按钮与导航文案、URL 和标识值按原始数据保留。人工声明的枚举选项显示名用中文，实际 `value` 不变。交付前逐项核对试稿及最终 Schema，确保没有遗漏英文操作标题或错误翻译业务数据。
-
-5. **面板标题不出现英文。** 字段 `title`、分组标题、选项 `label`、单位和提示文字一律中文；专有名词用中文或「中文（英文）」写法（品牌标志（Logo）、商品规格（SKU）、跳转链接（URL）、常见问题（FAQ）），不要写成 `Logo`、`Button label`、`Story image`。
-6. **数组条目必须有中文条目名。** 每个数组字段写 `x-editor.itemLabel`（如「幻灯片」「栏目」「社媒账号」「问答」「合作伙伴」「页签」「徽标」「公告」「图片」「卡片」「层级」「渠道」），或用 `itemTitleField` 指向条目内的**文字**字段；不得让面板显示「条目 1 / 条目 2」，也不得把 `itemTitleField` 指向 `icon` / `image`。
-7. **不用无含义占位标题、标题要短。** 内层字段禁止「值」「项」「条目」这类标题，改写具体含义（文字、说明、副文案、链接、图片、图标、数值、标签、颜色、数量）；标题控制在 12 个汉字以内，避免面板截断成「Place image on…」「Text panel back…」，说明放 `description`。命名对照表见 [component-params-spec.md](component-params-spec.md)。
 
 示例（字段片段；放在 `paramsSchema.properties` 中）：
 
@@ -380,8 +376,6 @@ HTML可显示并不等于右侧自动出现编辑控件。可编辑内容必须�
 
 ### 4.2.1 平台已有社交媒体图标（直接复用）
 
-> **本 skill 另内置 19 枚社媒 SVG 图标**（24×24 `currentColor` 内联 SVG，见 [references/assets/social-icons/](assets/social-icons/icons.json)）：制作页尾社媒账号时必须内置这些 SVG，不再依赖下面的平台 PNG 路径；可在此基础上增删、改色或照搬。图标标识与平台：`facebook`、`instagram`、`x`、`youtube`、`tiktok`、`linkedin`、`pinterest`、`snapchat`、`reddit`、`telegram`、`whatsapp`、`threads`、`discord`、`vimeo`、`tumblr`、`line`、`messenger`、`share`、`link`。**出海定位：不提供国内社媒**——`wechat`、`weibo`、`qq`、`bilibili`、`zhihu` 已从图标库移除，`enum` / `choices` / `defaultParams` 里也不要出现微信、微博、QQ、哔哩哔哩、知乎。配置用 `socialLinks`（`label` / `href` / `icon`）+ `image-select`（`choices[].image` 为该 SVG 的 `data:image/svg+xml;base64,...`），运行时用 `createElementNS` 创建 `<svg><path/></svg>`，未知 `icon` 跳过。
-
 平台已经提供下列11种PNG图标，无需AI重画、安装图标包或让用户重复上传。素材使用当前店铺同源路径；不要硬编码开发机地址、来源商店域名或第三方CDN。后台构建通过Maven resources把现有classics素材打包到这些路径；目标环境必须部署相应静态资源，导入JSON本身不会上传图片。
 
 | 平台 | 保存的图标值 | 图片URL |
@@ -551,7 +545,6 @@ if (typeof context.onParamsChange === 'function') context.onParamsChange(render)
 | 默认值和色板不一致 | 对齐 Schema.default、defaultParams、CSS 和 JS，默认用六位 HEX |
 | 透明色或预设不生效 | 核对目标环境共用色板资源及作者颜色解析是否丢弃alpha；当前宿主支持透明度，不能再按旧原生色板上限解释 |
 | 试稿有色板，导入后却没有 | 试稿是否手写颜色控件但最终 JSON 漏声明；两者必须共用候选 Schema |
-| 商品图或整站图片发灰 / 变色 | 是否给全套组件套了同一个颜色蒙版或 `filter: grayscale/sepia/hue-rotate/saturate(0)`；遮罩只用于文字对比（局部渐变）、模态背景、hover 或装饰，风格化去色要可关 / 可调浓度并默认保持原色 |
 | 改一份组件，其他实例也变色 | 改用 context.root 查询，排查全局变量、固定 ID、共享参数和 body/:root 样式 |
 
 验收要同时看到可点击色板与色值框，逐字段选色并确认对应预览改变；再检查手动 HEX、重置、手机预览和两个实例不串色。值变了但组件不变不算接入完成。未运行真实工作台时，明确写“Schema/组件初始化已检查，真实编辑器及浏览器视觉待验证”。
@@ -559,28 +552,6 @@ if (typeof context.onParamsChange === 'function') context.onParamsChange(render)
 可直接追加给外部 AI：
 
 > 所有可编辑纯色字段必须使用 type=string，并在字段自身声明 x-editor.control=color，右侧必须有可点击色板加色值输入框，不要只有普通文本框。同步字段默认值和 defaultParams，把参数实际应用到本实例 DOM/CSS 变量。试稿与最终 JSON 使用同一份 Schema；嵌套对象和数组里的颜色字段同样处理。参照 v2-open-color-card.json，验证选色、手动 HEX、重置和多实例隔离，不发明未实现的调色板/透明度能力。
-
-### 4.2.3 配置面板要相对完善（不能只有基础文字项）
-
-**配置面板要相对完善，不能只有基础文字项。** 定好组件功能之后，`paramsSchema` 要覆盖商家日常会调的配置面，**不能只给「标题 / 描述 / 数量」这类基础文字框**——例如商品列表组件只暴露 3 项文字，商家改不了列数、图片比例、配色、价格显示和交互，等于把装修工作推回代码。各类组件的主要调整项清单见 [component-params-spec.md](component-params-spec.md)（不用面面俱到，按功能取用，但清单里的主要项要覆盖到）。按组件实际功能覆盖下面相关的类别：
-
-| 类别 | 常见可配置字段 | 建议控件 |
-|---|---|---|
-| 内容与数据 | 数据源（专辑 / 商品 / 菜单 / 文章 / 博客 / 页面）、条目数量、排序、筛选条件、显示哪些字段（价格、划线价、评分、规格、库存、标签、商家回复）、跳转链接、图片与双端图片、空态与占位文案 | `select` / `x-editor.options` 动态选择器 / `link` / `image` / `integer` / `boolean` |
-| 布局 | 桌面 / 平板 / 手机列数、卡片间距、卡片圆角、图片比例、内容最大宽度、网格或横滑形态、每屏数量、对齐方式、是否显示分隔线或序号 | `select` / `integer` + `unit` |
-| 外观 | 背景色、文字色、强调色、边框色、字号档位、按钮样式（实心 / 描边 / 胶囊）、遮罩浓度、暗色适配 | `color` / `select` / `integer` |
-| 交互 | 动效开关与时长、自动播放间隔、指示器与箭头、hover 效果、点击行为（跳详情 / 开抽屉 / 打开弹窗）、分页或加载更多、折叠与吸顶默认态 | `boolean` / `number` / `select` |
-| 业务开关 | 加购 / 立即购买 / 快捷加购、折扣标签、库存与缺货提示、评价摘要、订阅、社媒链接数组 | `boolean` / `array`，并与 `x-editor.functions` 一致 |
-| 文案与语言 | 标题、副标题、按钮文字、空态与错误提示、单位（面向顾客用英文，字段标题用中文） | `string` / `textarea` |
-
-- **数量参考**：展示类组件建议 ≥ 6 项，页面主体或复杂区块建议 ≥ 10 项；按功能取舍，不堆无意义字段。
-- **每一项都要真实生效**：JS 读取 `context.params`，样式类通过 CSS 变量 / class / `data-*` 落到本实例；改参数即时更新，纯样式改动不重新取数；不生效的字段不要声明（沿用「只暴露能编辑并生效的字段」）。
-- **控件用对**：颜色 `x-editor.control:"color"`、图片 `"image"`、跳转 `"link"`、固定单选 `enum` + `choices`（中文 `label`、英文 `value`）、数量 `integer` + `minimum` / `maximum` + `unit` 或 `countUnit`、开关 `boolean`、多条内容 `array` + `itemTitleField` / `itemLabel`。
-- **默认值三处一致**：`paramsSchema.properties.<key>.default`、`defaultParams.<key>` 与 CSS / JS 兜底值相同；数组字段也给 `default`。
-- **减少面板噪音**：相关字段用 `x-editor.showWhen` / `hiddenWhenSet` 在开关打开时才出现；需要层级时用普通对象分组并给中文 `title`，用 `propertyOrder` 排序（基础设置在前，布局 / 外观 / 交互在后）。
-- **同类组件参数面对齐**：例如所有商品卡片组件都有列数、间距、圆角、价格与折扣开关，商家横向比较时不用猜。
-- **交付说明列出可配置项清单**（字段名 + 中文标题 + 作用），并注明哪些值由接口数据决定、商家改不了。
-- **验收**：在右侧面板逐项改动、清空、恢复默认，确认画面与行为都变化、两个实例互不影响；颜色 / 图片 / 链接类字段确认用的是对应专用控件而不是文本框。
 
 ### 4.3 分组、折叠、显隐和字段说明
 
@@ -1088,13 +1059,7 @@ function update() {
   const sku = currentSku(), valid = validate();
   const readOnly = sdk.runtime?.readOnly === true && sdk.cart?.preview !== true;
   add.disabled = buy.disabled = pending || !valid || readOnly;
-  // 顶部价格按当前 SKU 单价 × 数量计算；数量非法时按 1 显示，避免出现 NaN 或 0 元。
-  const count = Number(quantity.value);
-  const qtySafe = Number.isSafeInteger(count) && count >= 1 && count <= 999 ? count : 1;
-  if (sku && currency) {
-    const total = Number(sku.price) * qtySafe;
-    $('[data-product-price]').textContent = sdk.currency.formatMoney(sdk.currency.convertMinorUnits(total, currency), currency);
-  }
+  if (sku && currency) $('[data-product-price]').textContent = sdk.currency.formatMoney(sdk.currency.convertMinorUnits(Number(sku.price), currency), currency);
 }
 async function submit(goCheckout) {
   if (pending) return;
@@ -1175,20 +1140,6 @@ try {
 | 金额被重复换算或乘100 | snapshot金额已是目标币种整数分；只用formatMoney显示 |
 | 连点重复加购 | pending必须在await之前置true并禁用按钮，错误后恢复，不只改变按钮文案 |
 | 换规格后仍加旧SKU | 点击时重新读取当前SKU与数量，不能固定第一次初始化的闭包值 |
-| 顶部价格不随数量变化 / 加购金额没同步 | 价格渲染是否只取 `sku.price` 而没乘数量；数量控件的 `input` / `change` 是否触发价格重算；现价与划线原价都应按 `单价 × 数量` 计算 |
-| 购物车改数量后金额 / 小计不变 | `sdk.cart.update` / `remove` 成功后是否重新读取 `sdk.cart.snapshot` 并重绘；是否只改了数量输入框或只等 `cart:changed` 事件；行金额应为 `unitPriceCents × quantity`、小计用新 `subtotalCents`，不能沿用旧快照金额 |
-| 订单里评价提交后就改不了 / 已评价又冒出空表单 | 每次进入、切单、提交后是否重新读取 `sdk.review.v2.order({orderId}, {signal})` 渲染行状态；修改是否复用同一 `itemKey` 覆盖提交而不是新建一条；状态是否被写进 `localStorage` 冒充服务端结果 |
-| 改评价把原图弄丢了 | 未增删图片时是否误传空 `uploadIds`（应省略该字段）；回显图片没有可提交媒体编号时是否先补传或保持原集合；上传中的图片是否被允许一起提交 |
-| 删除评价点了没生效 / 刷新又回来 | SDK 2.26.0 已提供 `sdk.review.v2.remove({reviewId}, {signal})`（返回 `{reviewId, deleted: true}`）：`reviewId` 是否取自 `sdk.review.v2.order` 返回行的字符串编号（不能用 `itemKey` / 商品 ID / SKU 充当）；成功后是否重新读取 `review.v2.order` 回显；没有 `reviewId` 时是否隐藏删除按钮；是否误用本地隐藏 / `localStorage` 伪装删除 |
-| 个人中心「我的评价」列不出评价过的商品 | `sdk.review.v2.orders({orderIds}, {signal})` 只回待评价计数时，入口显示真实计数并跳对应 `/account/orders/{id}`，不要伪造历史评价列表；该入口是选做项，可用参数关闭 |
-| 桌面默认 3 列，但网格显示成 1 列、4:5 图片占满整行 | 列数 class / `[data-cols]` 是否只写了 2 列与 4 列、漏了 3 列；桌面基础规则是否只有 `display:grid` 没写默认 `repeat(3, minmax(0, 1fr))`；列数是否被只放进平板 / 手机媒体查询（桌面无匹配规则就会退化为单列）；JS 是否把列数参数写入 `data-cols`、非法值是否回退 3 列；逐个切 2 / 3 / 4 列在三档宽度确认 |
-| 手机端商品 / 专辑一排只显示 1 个，页面拉得很长 | 手机媒体查询是否把网格写成 `1fr`，或用 `auto-fill` + `minmax(160px,1fr)` 在 320–375px 宽度只算得下 1 列；应显式 `repeat(2, minmax(0, 1fr))`；卡片标题是否 `-webkit-line-clamp:2` 截断、次要信息是否收敛、是否有横向溢出；横滑卡片每屏是否约 2 张 |
-| 手机端画面臃肿冗长 | 是否保留桌面超大 `min-height` / 大字号 / 大内边距；弹层 / 抽屉窄屏是否未改全宽或底部抽屉、未限制 `max-height` 与内部滚动；筛选是否整屏纵向铺开（应收成抽屉或横向滚动）；`loadingBox.mobile` 是否仍沿用桌面高度 |
-| 组件没有过渡动画 / 动画写得乱 | 卡片和按钮是否只有静态样式、没有 hover 抬升 / 图片微缩放 / `:active` 按压；是否写了 `transition: all` 或动画 `width/height/top/left`；是否缺 `@media (prefers-reduced-motion: reduce)` 降级；是否默认 `opacity:0` 靠动画事件才显示（必须静态可见）；是否误引入 framer-motion / 外部脚本等 21st.dev 的依赖（只能借鉴思路，用内联 CSS 重写） |
-| 专辑没显示副标题 / 渲染出空行 | `sdk.collection.list` / `sdk.collection.detail` 返回的 `subtitle` 是否用 `textContent` 展示在专辑名下方或卡片标题下；`null` / 空串 / 缺省时是否不渲染空元素；是否把 `description` 当副标题或写死文案；是否误把 `productCount` 又显示出来 |
-| 配置面板只有标题 / 描述 / 数量几项 | 是否漏了布局（列数、间距、圆角、图片比例、最大宽度）、外观（背景 / 文字 / 强调色、按钮样式）、交互（动效、自动播放、点击行为、分页或加载更多）与业务开关（价格、折扣标签、加购、评价摘要）；按六类补齐并逐项实测生效，见[配置面板要相对完善](component-editor.md) | 
-| 图片插入后失去本身颜色 / 整套组件发灰 | 是否把同一个颜色蒙版或去色滤镜套到全套组件（同色 `rgba` 罩层、`filter: grayscale/sepia/saturate(0)`、`mix-blend-mode`、共用 `::after`）；商品卡 / 专辑卡 / 评价图应保原色，遮罩只用于文字对比（局部渐变）、模态背景、hover 或装饰；风格化去色要能关 / 能调浓度并默认原色，见[色彩蒙版与图片本色](component-basics.md#color-overlay) |
-| 组件缺图时留空 / 用本机路径 / 假占位 | 先看参考制作链接（源码 / CSS 背景 / `srcset` / 网络请求）里是否有能直接复用的图片 URL，有就直接复用；没有、不可直链或防盗链时到公开图库（Pinterest、Unsplash、Pexels、Pixabay 等）找可商用直链；都不行才用生图能力按目标比例生成并注明；默认图不能是本机路径 / `blob:` / `data:` / 过期签名地址，图片字段要可编辑 |
 | 组件删除后仍刷新或弹出 | events.on返回函数是否onCleanup，定时器/请求是否随signal销毁 |
 
 验收至少覆盖：绑定/取消菜单、多层菜单、错误/空菜单、同一页两份组件、游客及登录、加购成功/失败/连点、赠品、抽屉关闭与Escape、SKU切换及库存不足、预览不写真实数据、后台演示不可用提示。只有浏览器/导入器真实跑过的项目才写“已验证”，不能以文档声明代替验收。
@@ -1316,7 +1267,7 @@ try {
 | 商品卡片、商品轮播、列表、详情、推荐商品 | SKU price/originalPrice、minPrice等主币整数分 | 用bindPrice自动更新；或者在currency:changed时用convertMinorUnits＋formatMoney重绘 |
 | 商品最低/最高价、划线原价 | 多个主币金额 | 每个独立价格节点分别绑定，保留原始金额，不只更新现价符号 |
 | 本地主币商品行小计 | 原始单价×数量 | 组件校验整数运算，更新binding.update(baseUnitPrice*quantity) |
-| 页头购物车、购物车页的snapshot | unitPriceCents/subtotalCents已是选择币种整数分 | 变化后重新snapshot，然后只formatMoney；不能再次convertMinorUnits；改数量后必须重新 snapshot 重绘行金额（unitPriceCents × quantity）与小计，不能沿用旧金额 |
+| 页头购物车、购物车页的snapshot | unitPriceCents/subtotalCents已是选择币种整数分 | 变化后重新snapshot，然后只formatMoney；不能再次convertMinorUnits |
 | 商品价格筛选条件 | 接口约定的价格单位和币种 | 不把显示币种金额直接当主币参数发送；先明确筛选接口契约，SDK没有现成反向换算方法 |
 | 服务器结账quote | 当前quote.currency下的已报价金额 | 显示该币种金额；币种变化必须使报价失效、阻止下单并重新按服务端规则计算 |
 | 运费、优惠金额、税、邮包险 | 取决于业务接口；通常属报价上下文 | 核对接口单位和币种，不独立把旧报价乘汇率后冒充新报价 |

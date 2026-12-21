@@ -79,9 +79,6 @@
               "default": true
             }
           }
-        },
-        "x-editor": {
-          "itemLabel": "图文"
         }
       }
     }

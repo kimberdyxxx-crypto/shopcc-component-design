@@ -40,478 +40,12 @@ const sharedCss = `
 .ai-ac .skel{height:72px;border-radius:10px;background:linear-gradient(90deg,#eee,#f7f7f7,#eee);background-size:200% 100%}
 `;
 
-/** 评价区样式（仅账户中心与订单详情组件引入，避免影响登录等组件）。 */
-const reviewCss = `
-.ai-ac__rev{border-top:1px solid #e2e8f0;margin-top:10px;padding-top:10px;display:grid;gap:10px}
-.ai-ac__revrow{display:grid;gap:8px;border:1px solid #e2e8f0;border-radius:10px;padding:10px;background:#f8fafc}
-.ai-ac__revhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.ai-ac__revhead img{width:44px;height:44px;object-fit:cover;border-radius:8px;background:#eef2f7}
-.ai-ac__revtitle{font-size:14px;font-weight:600}
-.ai-ac__revname{font-size:12px;color:#64748b}
-.ai-ac textarea{width:100%;box-sizing:border-box;min-height:72px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;resize:vertical}
-.ai-ac__star{position:relative;display:inline-block;width:22px;height:22px;color:#cbd5e1}
-.ai-ac__star svg{width:22px;height:22px;display:block}
-.ai-ac__star-fill{position:absolute;inset:0;overflow:hidden;color:#f59e0b}
-.ai-ac__stars{display:inline-flex;gap:2px;align-items:center}
-.ai-ac__stars--pick button{padding:0;border:0;background:none;cursor:pointer;line-height:0;color:#cbd5e1;border-radius:6px}
-.ai-ac__stars--pick button.is-on{color:#f59e0b}
-.ai-ac__stars--pick button:focus-visible{outline:2px solid #0f172a;outline-offset:2px}
-.ai-ac__thumbs{display:flex;flex-wrap:wrap;gap:8px}
-.ai-ac__thumb{position:relative;width:72px;height:72px;border-radius:8px;overflow:hidden;background:#f1f5f9;border:1px solid #e2e8f0}
-.ai-ac__thumb img{width:100%;height:100%;object-fit:cover;display:block;opacity:.55}
-.ai-ac__thumb.is-ready img{opacity:1}
-.ai-ac__thumb span{position:absolute;left:0;right:0;bottom:0;font-size:10px;text-align:center;background:rgba(15,23,42,.6);color:#fff}
-.ai-ac__thumb button{position:absolute;top:2px;right:2px;width:20px;height:20px;padding:0;border:0;border-radius:50%;background:rgba(15,23,42,.72);color:#fff;cursor:pointer;display:grid;place-items:center;line-height:0}
-.ai-ac__thumb button svg{width:12px;height:12px}
-.ai-ac__revnote{font-size:12px;color:#64748b}
-@media (width < 768px){
-  .ai-ac__revhead{align-items:flex-start}
-  .ai-ac__thumb{width:64px;height:64px}
-}
-`;
-
 /** 账户/订单金额格式化。 */
 const moneyFn = `
 function money(cents, currency){
   try{ return sdk.currency.formatMoney(Number(cents)||0, currency); }
   catch{ return ((Number(cents)||0)/100).toFixed(2); }
 }
-`;
-
-/**
- * 订单详情评价区：已送达才展示入口；星级 + 文字 + 最多 5 张本人图片；
- * 已评价行可改（同 itemKey 覆盖提交）；有 reviewId 时通过 sdk.review.v2.remove({reviewId}) 删除。
- */
-const reviewCoreJs = `
-const REVIEW_MAX = 5;
-const SVGNS = 'http://www.w3.org/2000/svg';
-let reviewRows = [];
-let reviewMounted = false;
-let focusReviewKey = '';
-const reviewUrls = [];
-
-function revNote(t){ setText(root.querySelector('[data-rev-note]'), t || ''); }
-
-function svgEl(name, attrs){
-  const el = document.createElementNS(SVGNS, name);
-  for(const k in attrs) el.setAttribute(k, attrs[k]);
-  return el;
-}
-
-function starSvg(){
-  const svg = svgEl('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' });
-  svg.append(svgEl('path', { d: 'M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.9 6.2 21l1.1-6.5L2.6 9.9l6.5-.9z', fill: 'currentColor' }));
-  return svg;
-}
-
-function crossSvg(){
-  const svg = svgEl('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round' });
-  svg.append(svgEl('path', { d: 'M6 6l12 12M18 6L6 18' }));
-  return svg;
-}
-
-function cameraSvg(){
-  const svg = svgEl('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
-  svg.append(svgEl('path', { d: 'M4 8h3l1.5-2h7L17 8h3v11H4z' }));
-  svg.append(svgEl('circle', { cx: '12', cy: '13', r: '3.4' }));
-  return svg;
-}
-
-function paintStars(box, value){
-  box.replaceChildren();
-  for(let i = 1; i <= 5; i += 1){
-    const ratio = Math.min(1, Math.max(0, value - (i - 1)));
-    const wrap = document.createElement('span');
-    wrap.className = 'ai-ac__star';
-    wrap.append(starSvg());
-    if(ratio > 0){
-      const fill = document.createElement('span');
-      fill.className = 'ai-ac__star-fill';
-      fill.style.width = (ratio * 100).toFixed(0) + '%';
-      fill.append(starSvg());
-      wrap.append(fill);
-    }
-    box.append(wrap);
-  }
-}
-
-function isDelivered(o){
-  const text = [o?.status, o?.orderStatus, o?.statusText, o?.fulfillmentStatus].map((v) => String(v || '').toLowerCase()).join(' ');
-  if(/deliver|received|complete|finished|closed/.test(text)) return true;
-  return Boolean(o?.deliveredAt || o?.receivedAt || o?.finishTime);
-}
-
-function photoObjects(value){
-  if(!Array.isArray(value)) return [];
-  const out = [];
-  for(const raw of value){
-    if(typeof raw === 'string'){ if(raw) out.push({ id: '', url: raw }); continue; }
-    const url = raw?.url || raw?.src || raw?.fullUrl || '';
-    if(!url) continue;
-    out.push({ id: String(raw.id ?? raw.mediaId ?? ''), url: String(url) });
-  }
-  return out.slice(0, REVIEW_MAX);
-}
-
-function normalizeRows(payload){
-  const src = payload && typeof payload.data === 'object' && payload.data ? payload.data : payload;
-  const eligible = !(src && !Array.isArray(src) && src.eligible === false);
-  const list = Array.isArray(src) ? src
-    : Array.isArray(src?.items) ? src.items
-    : Array.isArray(src?.orderItems) ? src.orderItems
-    : Array.isArray(src?.reviewableItems) ? src.reviewableItems
-    : Array.isArray(src?.records) ? src.records
-    : Array.isArray(src?.rows) ? src.rows : [];
-  const rows = [];
-  for(const raw of list){
-    if(!raw || typeof raw !== 'object') continue;
-    const key = raw.itemKey ?? raw.key ?? raw.id;
-    if(key == null || key === '') continue;
-    const done = raw.review && typeof raw.review === 'object' ? raw.review : raw;
-    const rating = Math.min(5, Math.max(0, Number(done.rating ?? raw.rating) || 0));
-    const content = String(done.content ?? done.comment ?? raw.content ?? raw.comment ?? '');
-    const photos = photoObjects(done.images ?? raw.images ?? done.photos ?? raw.photos);
-    const indexes = (Array.isArray(raw.orderItemIndexes) ? raw.orderItemIndexes : [raw.orderItemIndex]).map(Number).filter(Number.isInteger);
-    const reviewId = String(raw.reviewId ?? done.reviewId ?? '');
-    const moderation = String(raw.moderation ?? done.moderation ?? '').toLowerCase();
-    const audit = String(raw.auditStatus ?? done.auditStatus ?? '').toLowerCase();
-    rows.push({
-      itemKey: String(key),
-      indexes,
-      canReview: eligible && raw.canReview !== false && raw.reviewable !== false && raw.eligible !== false,
-      reviewed: raw.reviewed === true || raw.hasReview === true || Boolean(reviewId) || rating > 0 || Boolean(content) || photos.length > 0,
-      reviewId,
-      moderation,
-      pending: /pending/i.test(moderation) || /pending|unreview|auditing|reviewing/i.test(audit),
-      hidden: /hidden/i.test(moderation),
-      productName: String(raw.productName ?? ''),
-      skuName: String(raw.skuName ?? ''),
-      image: String(raw.image ?? ''),
-      editable: raw.editable !== false && raw.canEdit !== false,
-      busy: false,
-      base: { rating, content, photos },
-      draft: { rating, content, photos: photos.slice(), editing: false, photosChanged: false },
-    });
-  }
-  return rows;
-}
-
-function rowProduct(row){
-  const items = (order && (order.items || order.orderItems)) || [];
-  for(const i of row.indexes){ if(items[i]) return items[i]; }
-  if(row.productName || row.image) return { productName: row.productName, skuName: row.skuName, image: row.image };
-  return null;
-}
-
-function resetDraft(row){
-  row.draft = { rating: row.base.rating, content: row.base.content, photos: row.base.photos.slice(), editing: false, photosChanged: false };
-}
-
-async function loadReviews(silent){
-  const card = root.querySelector('[data-reviews]');
-  if(!card) return;
-  reviewRows = [];
-  revNote('');
-  if(cfg().enableReviews === false || !order?.id){ card.hidden = true; return; }
-  if(!isDelivered(order)){ card.hidden = true; return; }
-  if(!sdk.review?.v2?.order){
-    card.hidden = true;
-    if(!reviewMounted && sdk.review?.mountOrder){
-      reviewMounted = true;
-      try{ await sdk.review.mountOrder(context, order); }
-      catch{ reviewMounted = false; }
-    }
-    return;
-  }
-  if(silent !== true) revNote('Loading reviews…');
-  try{
-    const res = await sdk.review.v2.order({ orderId: String(order.id) }, { signal });
-    if(signal.aborted) return;
-    reviewRows = normalizeRows(res);
-    card.hidden = !reviewRows.length;
-    if(!card.hidden && !reviewRows.some((r) => r.reviewed)) revNote('Each delivered item can be reviewed once.');
-    renderReviews();
-  }catch{
-    if(signal.aborted) return;
-    reviewRows = [];
-    card.hidden = true;
-    revNote('');
-  }
-}
-
-async function uploadPhotos(row, files){
-  if(!files || !files.length) return;
-  const room = REVIEW_MAX - row.draft.photos.length;
-  if(room <= 0){ revNote('Up to ' + REVIEW_MAX + ' photos.'); return; }
-  const list = Array.from(files).slice(0, room);
-  if(list.length < files.length) revNote('Only the first ' + room + ' photos were added.');
-  for(const file of list){
-    const slot = { id: '', url: '', uploading: true, error: '' };
-    try{ slot.url = URL.createObjectURL(file); reviewUrls.push(slot.url); }catch{ slot.url = ''; }
-    row.draft.photos.push(slot);
-    row.draft.photosChanged = true;
-    renderReviews();
-    try{
-      const res = await sdk.review.uploadPhoto(file, String(order.id), { signal });
-      if(signal.aborted) return;
-      slot.id = String(res?.id || '');
-      if(res?.url) slot.url = String(res.url);
-      slot.uploading = false;
-      slot.error = slot.id ? '' : 'No media id';
-    }catch(err){
-      slot.uploading = false;
-      slot.error = err?.message || 'Upload failed';
-    }
-    renderReviews();
-  }
-}
-
-async function submitReview(row){
-  if(row.busy) return;
-  if(!row.draft.rating){ revNote('Choose a star rating first.'); return; }
-  if(row.draft.photos.some((p) => p.uploading)){ revNote('Wait for the uploads to finish.'); return; }
-  if(row.draft.photosChanged && !row.draft.photos.every((p) => p.id)){ revNote('Remove or re-upload the failed photos first.'); return; }
-  const body = { orderId: String(order.id), itemKey: row.itemKey, rating: row.draft.rating, content: row.draft.content.slice(0, 1000) };
-  if(row.draft.photosChanged) body.uploadIds = row.draft.photos.map((p) => p.id);
-  row.busy = true;
-  renderReviews();
-  try{
-    await sdk.review.v2.submit(body, { signal });
-    if(signal.aborted) return;
-    revNote(row.reviewed ? 'Review updated. It stays pending until approved.' : 'Thanks! Your review is pending approval.');
-    resetDraft(row);
-    await loadReviews(true);
-  }catch(err){
-    revNote(err?.message || 'Submit failed. Try again.');
-  }finally{
-    row.busy = false;
-    renderReviews();
-  }
-}
-
-async function deleteReview(row){
-  if(row.busy) return;
-  if(!row.reviewId){ revNote('This review has no removable id.'); return; }
-  if(typeof sdk.review?.v2?.remove !== 'function'){ revNote('Deleting is not available in this SDK.'); return; }
-  row.busy = true;
-  renderReviews();
-  try{
-    // 只传订单评价返回的字符串编号，身份由当前店铺登录会话确定。
-    await sdk.review.v2.remove({ reviewId: row.reviewId }, { signal });
-    if(signal.aborted) return;
-    revNote('Review deleted.');
-    resetDraft(row);
-    await loadReviews(true);
-  }catch(err){
-    revNote(err?.message || 'Delete failed. Try again.');
-  }finally{
-    row.busy = false;
-    renderReviews();
-  }
-}
-
-function buildRow(row){
-  const box = document.createElement('div');
-  box.className = 'ai-ac__revrow';
-  const head = document.createElement('div');
-  head.className = 'ai-ac__revhead';
-  const it = rowProduct(row) || {};
-  const src = it.skuImage || it.productImage || it.image || '';
-  if(src){
-    const img = document.createElement('img');
-    img.src = withImageWidth(src, 96);
-    img.alt = it.productName || '';
-    head.append(img);
-  }
-  const mid = document.createElement('div');
-  const title = document.createElement('div');
-  title.className = 'ai-ac__revtitle';
-  title.textContent = it.productName || 'Item';
-  const sub = document.createElement('div');
-  sub.className = 'ai-ac__revname';
-  sub.textContent = [it.skuName, it.quantity ? '×' + it.quantity : ''].filter(Boolean).join(' · ');
-  mid.append(title, sub);
-  head.append(mid);
-  box.append(head);
-
-  if(row.reviewed && !row.draft.editing){
-    const state = document.createElement('div');
-    const stars = document.createElement('div');
-    stars.className = 'ai-ac__stars';
-    stars.setAttribute('role', 'img');
-    stars.setAttribute('aria-label', row.draft.rating + ' out of 5');
-    paintStars(stars, row.draft.rating);
-    state.append(stars);
-    if(row.draft.content){
-      const p = document.createElement('p');
-      p.className = 'ai-ac__revnote';
-      p.textContent = row.draft.content;
-      state.append(p);
-    }
-    if(row.draft.photos.length){
-      const thumbs = document.createElement('div');
-      thumbs.className = 'ai-ac__thumbs';
-      for(const ph of row.draft.photos){
-        const cell = document.createElement('div');
-        cell.className = 'ai-ac__thumb is-ready';
-        const im = document.createElement('img');
-        im.src = withImageWidth(ph.url, 192);
-        im.alt = '';
-        cell.append(im);
-        thumbs.append(cell);
-      }
-      state.append(thumbs);
-    }
-    if(row.pending || row.hidden){
-      const n = document.createElement('p');
-      n.className = 'ai-ac__revnote';
-      n.textContent = row.hidden ? 'Not published.' : 'Pending approval before it shows publicly.';
-      state.append(n);
-    }
-    box.append(state);
-    const actions = document.createElement('div');
-    actions.className = 'ai-ac__row';
-    if(row.editable && row.canReview){
-      const edit = document.createElement('button');
-      edit.type = 'button';
-      edit.dataset.secondary = '';
-      edit.textContent = 'Edit review';
-      edit.addEventListener('click', () => { row.draft.editing = true; focusReviewKey = row.itemKey; renderReviews(); }, { signal });
-      actions.append(edit);
-    }
-    if(row.reviewId && typeof sdk.review?.v2?.remove === 'function'){
-      const del = document.createElement('button');
-      del.type = 'button';
-      del.dataset.secondary = '';
-      del.append(document.createTextNode('Delete review'));
-      del.addEventListener('click', () => deleteReview(row), { signal });
-      actions.append(del);
-    }
-    if(actions.childNodes.length) box.append(actions);
-    return box;
-  }
-
-  if(!row.canReview){
-    const lock = document.createElement('p');
-    lock.className = 'ai-ac__revnote';
-    lock.textContent = 'Review opens once this item is delivered.';
-    box.append(lock);
-    return box;
-  }
-
-  const form = document.createElement('div');
-  form.className = 'ai-ac__rev';
-  const pick = document.createElement('div');
-  pick.className = 'ai-ac__stars ai-ac__stars--pick';
-  pick.setAttribute('role', 'radiogroup');
-  pick.setAttribute('aria-label', 'Rating');
-  for(let i = 1; i <= 5; i += 1){
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.setAttribute('role', 'radio');
-    btn.setAttribute('aria-checked', row.draft.rating >= i ? 'true' : 'false');
-    btn.setAttribute('aria-label', i + (i > 1 ? ' stars' : ' star'));
-    if(row.draft.rating >= i) btn.className = 'is-on';
-    btn.append(starSvg());
-    btn.addEventListener('click', () => { row.draft.rating = i; renderReviews(); }, { signal });
-    pick.append(btn);
-  }
-  form.append(pick);
-
-  const ta = document.createElement('textarea');
-  ta.rows = 3;
-  ta.maxLength = 1000;
-  ta.placeholder = 'Share your experience (optional)';
-  ta.setAttribute('aria-label', 'Review text');
-  ta.value = row.draft.content;
-  ta.addEventListener('input', () => { row.draft.content = ta.value.slice(0, 1000); }, { signal });
-  form.append(ta);
-
-  const thumbs = document.createElement('div');
-  thumbs.className = 'ai-ac__thumbs';
-  row.draft.photos.forEach((ph, idx) => {
-    const cell = document.createElement('div');
-    cell.className = 'ai-ac__thumb' + (ph.uploading ? '' : ' is-ready');
-    const im = document.createElement('img');
-    im.src = ph.url.startsWith('blob:') ? ph.url : withImageWidth(ph.url, 192);
-    im.alt = '';
-    cell.append(im);
-    if(ph.uploading || ph.error){
-      const badge = document.createElement('span');
-      badge.textContent = ph.uploading ? 'Uploading' : 'Failed';
-      cell.append(badge);
-    }
-    const rm = document.createElement('button');
-    rm.type = 'button';
-    rm.setAttribute('aria-label', 'Remove photo');
-    rm.append(crossSvg());
-    rm.addEventListener('click', () => {
-      if(ph.url.startsWith('blob:')){ try{ URL.revokeObjectURL(ph.url); }catch{ /* 已释放 */ } }
-      row.draft.photos.splice(idx, 1);
-      row.draft.photosChanged = true;
-      renderReviews();
-    }, { signal });
-    cell.append(rm);
-    thumbs.append(cell);
-  });
-  form.append(thumbs);
-
-  const controls = document.createElement('div');
-  controls.className = 'ai-ac__row';
-  const file = document.createElement('input');
-  file.type = 'file';
-  file.accept = 'image/*';
-  file.multiple = true;
-  file.hidden = true;
-  file.setAttribute('aria-label', 'Add review photos');
-  file.addEventListener('change', () => { uploadPhotos(row, file.files); file.value = ''; }, { signal });
-  const add = document.createElement('button');
-  add.type = 'button';
-  add.dataset.secondary = '';
-  add.append(cameraSvg(), document.createTextNode('Add photos (' + row.draft.photos.length + '/' + REVIEW_MAX + ')'));
-  add.addEventListener('click', () => {
-    if(row.draft.photos.length >= REVIEW_MAX){ revNote('Up to ' + REVIEW_MAX + ' photos.'); return; }
-    file.click();
-  }, { signal });
-  controls.append(file, add);
-  const submit = document.createElement('button');
-  submit.type = 'button';
-  submit.dataset.primary = '';
-  submit.textContent = row.reviewed ? 'Update review' : 'Submit review';
-  submit.disabled = row.busy || !sdk.review?.v2?.submit;
-  submit.addEventListener('click', () => submitReview(row), { signal });
-  controls.append(submit);
-  if(row.reviewed){
-    const cancel = document.createElement('button');
-    cancel.type = 'button';
-    cancel.dataset.secondary = '';
-    cancel.textContent = 'Cancel';
-    cancel.addEventListener('click', () => { resetDraft(row); renderReviews(); }, { signal });
-    controls.append(cancel);
-  }
-  form.append(controls);
-  box.append(form);
-  return box;
-}
-
-function renderReviews(){
-  const box = root.querySelector('[data-rev-rows]');
-  if(!box) return;
-  box.replaceChildren();
-  for(const row of reviewRows) box.append(buildRow(row));
-  if(focusReviewKey){
-    const editing = reviewRows.find((r) => r.itemKey === focusReviewKey && r.draft.editing);
-    if(editing){
-      const ta = box.querySelector('textarea');
-      if(ta) ta.focus();
-    }
-    focusReviewKey = '';
-  }
-}
-
-context.onCleanup(() => {
-  for(const u of reviewUrls){ try{ URL.revokeObjectURL(u); }catch{ /* 已释放 */ } }
-});
 `;
 
 const accountJs = (withProfile) => `
@@ -539,58 +73,10 @@ function showLogin(show){
 function clearOrders(){
   clearKeepSlots(root.querySelector('[data-list]'));
   setText(root.querySelector('[data-page]'), '');
-  root.querySelector('[data-myreviews]')?.setAttribute('hidden', '');
-  root.querySelector('[data-myreviews-links]')?.replaceChildren();
   const prev=root.querySelector('[data-prev]');
   const next=root.querySelector('[data-next]');
   if(prev) prev.disabled=true;
   if(next) next.disabled=true;
-}
-
-/** 「我的评价」入口（选做）：待评价数来自 sdk.review.v2.orders，取不到就只做订单跳转。 */
-function reviewPendingCount(src, rows){
-  const direct=[src?.pendingTotal, src?.pending, src?.pendingCount, src?.waitReviewCount, src?.unreviewedCount]
-    .map(Number).find((n)=>Number.isFinite(n) && n>=0);
-  if(direct!=null) return direct;
-  if(!rows.length) return null;
-  const sum=rows.reduce((n,r)=>n+(Number(r?.pendingCount ?? r?.pending ?? r?.unreviewedCount ?? r?.count ?? 0)||0),0);
-  return sum||null;
-}
-
-async function loadMyReviews(records){
-  const card=root.querySelector('[data-myreviews]');
-  const links=root.querySelector('[data-myreviews-links]');
-  if(!card) return;
-  if(cfg().showMyReviews===false){ card.hidden=true; links?.replaceChildren(); return; }
-  const rowsAll=(records||[]).filter((o)=>o?.id);
-  if(!rowsAll.length){ card.hidden=true; links?.replaceChildren(); return; }
-  const ids=rowsAll.map((o)=>String(o.id)).slice(0,48);
-  let pending=null;
-  if(sdk.review?.v2?.orders){
-    try{
-      const res=await sdk.review.v2.orders({orderIds: ids.join(',')}, {signal});
-      if(signal.aborted) return;
-      const src=res&&typeof res.data==='object'&&res.data?res.data:res;
-      const list=Array.isArray(src)?src:(Array.isArray(src?.orders)?src.orders:Array.isArray(src?.items)?src.items:Array.isArray(src?.records)?src.records:[]);
-      pending=reviewPendingCount(src, list);
-    }catch{ pending=null; }
-  }
-  const rateable=rowsAll.filter((o)=>/deliver|received|complete|finish/i.test(String(o?.status||'')+' '+String(o?.statusText||'')));
-  const targets=(pending? rowsAll : rateable).slice(0,3);
-  card.hidden=!targets.length && !pending;
-  setText(root.querySelector('[data-myreviews-text]'), [
-    pending? pending+' awaiting review' : '',
-    targets.length? 'Open an order to rate items or read your reviews' : ''
-  ].filter(Boolean).join(' · '));
-  links?.replaceChildren();
-  for(const o of targets){
-    const a=document.createElement('a');
-    a.className='btn';
-    a.dataset.secondary='';
-    a.textContent=(o.orderNo || 'Order') + (rateable.indexOf(o)>=0 ? ' · rate items' : ' · reviews');
-    links?.append(a);
-    bindAnyLink(sdk, a, '/account/orders/'+encodeURIComponent(String(o.id)), signal);
-  }
 }
 
 async function paintOrders(records){
@@ -630,7 +116,6 @@ async function loadOrders(){
     if(my!==seq) return;
     total=Number(res?.total)||0;
     await paintOrders(res?.records||[]);
-    await loadMyReviews(res?.records||[]);
     setText(root.querySelector('[data-page]'), page+' / '+Math.max(1, Math.ceil(total/size)||1));
     root.querySelector('[data-prev]').disabled=page<=1;
     root.querySelector('[data-next]').disabled=!(page*size<total);
@@ -752,7 +237,6 @@ const orderDetailJs = `
 const root=context.root, sdk=context.sdk, signal=context.signal;
 const cfg=()=>context.params||{};
 ${moneyFn}
-${reviewCoreJs}
 let seq=0;
 let order=null;
 
@@ -770,9 +254,6 @@ function clearView(){
   setText(root.querySelector('[data-totals]'), '');
   clearKeepSlots(root.querySelector('[data-items]'));
   setText(root.querySelector('[data-ship]'), '');
-  reviewRows = [];
-  renderReviews();
-  root.querySelector('[data-reviews]')?.setAttribute('hidden', '');
 }
 
 async function loadShipment(orderId){
@@ -819,7 +300,6 @@ async function paint(detail){
     items.append(row);
   }
   await loadShipment(String(detail.id));
-  await loadReviews();
 }
 
 async function load(){
@@ -959,11 +439,6 @@ const accountHtml = (withProfile) => `<section class="ai-ac">
   <div data-panel hidden>
     <div class="ai-ac__profile" data-profile>${withProfile ? '' : ''}</div>
     <div data-plugin-slot="account-overview-after"></div>
-    <div class="ai-ac__card" data-myreviews hidden>
-      <h3>My reviews</h3>
-      <div class="ai-ac__meta" data-myreviews-text aria-live="polite"></div>
-      <div class="ai-ac__row" data-myreviews-links></div>
-    </div>
     <div class="ai-ac__list" data-list></div>
     <div class="ai-ac__pager">
       <button type="button" data-prev data-secondary>Prev</button>
@@ -987,11 +462,6 @@ const orderHtml = `<section class="ai-ac">
     <h3>Shipment</h3>
     <div data-ship></div>
     <button type="button" data-ship-retry data-secondary hidden>Retry shipment</button>
-  </div>
-  <div class="ai-ac__card" data-reviews hidden>
-    <h3>Rate your items</h3>
-    <p class="ai-ac__revnote" data-rev-note aria-live="polite"></p>
-    <div data-rev-rows></div>
   </div>
   <div class="ai-ac__row">
     <button type="button" data-retry data-secondary>Retry</button>
@@ -1035,19 +505,16 @@ export const batch4Account = [
     acceptanceRef: 'classic-account',
     componentKey: 'ai-checklist-account',
     componentName: 'AI-经典账户中心',
-    description: '经典账户中心：登录态、个人资料、订单分页、退出，另有可选的「我的评价」入口；可选 account-overview-after。',
+    description: '账户中心：登录态、个人资料、订单分页、退出；可选 account-overview-after。',
     category: '页面组件',
     pageType: '个人中心页',
-    functions: ['account', 'reviews'],
+    functions: ['account'],
     loadingBox: LB.page,
-    propertyOrder: ['pageSize', 'showMyReviews'],
-    defaultParams: { pageSize: 10, showMyReviews: true },
-    properties: {
-      pageSize: { type: 'number', title: '每页订单数', default: 10 },
-      showMyReviews: { type: 'boolean', title: '显示我的评价入口（选做）', default: true },
-    },
+    propertyOrder: ['pageSize'],
+    defaultParams: { pageSize: 10 },
+    properties: { pageSize: { type: 'number', title: '每页订单数', default: 10 } },
     htmlCode: accountHtml(true),
-    cssCode: sharedCss + reviewCss,
+    cssCode: sharedCss,
     jsBody: accountJs(true),
   },
   {
@@ -1055,19 +522,16 @@ export const batch4Account = [
     acceptanceRef: 'v2-default-account',
     componentKey: 'ai-checklist-default-account',
     componentName: 'AI-默认我的订单',
-    description: '我的订单：会话校验、分页列表、详情入口与退出，另有可选的「我的评价」入口；会话切换清空旧数据。',
+    description: '我的订单：会话校验、分页列表、详情入口与退出；会话切换清空旧数据。',
     category: '页面组件',
     pageType: '个人中心页',
-    functions: ['account', 'reviews'],
+    functions: ['account'],
     loadingBox: LB.page,
-    propertyOrder: ['pageSize', 'showMyReviews'],
-    defaultParams: { pageSize: 10, showMyReviews: true },
-    properties: {
-      pageSize: { type: 'number', title: '每页订单数', default: 10 },
-      showMyReviews: { type: 'boolean', title: '显示我的评价入口（选做）', default: true },
-    },
+    propertyOrder: ['pageSize'],
+    defaultParams: { pageSize: 10 },
+    properties: { pageSize: { type: 'number', title: '每页订单数', default: 10 } },
     htmlCode: accountHtml(false),
-    cssCode: sharedCss + reviewCss,
+    cssCode: sharedCss,
     jsBody: accountJs(false),
   },
   {
@@ -1075,19 +539,16 @@ export const batch4Account = [
     acceptanceRef: 'classic-order-detail',
     componentKey: 'ai-checklist-order-detail',
     componentName: 'AI-经典订单详情',
-    description: '订单详情：授权快照、金额、可选物流，已送达订单可评价（星级 + 文字 + 最多 5 图，支持修改，有 reviewId 时走 sdk.review.v2.remove 删除）。槽 order-detail-summary-after。',
+    description: '订单详情：授权快照、金额、可选物流；槽 order-detail-summary-after。',
     category: '页面组件',
     pageType: '订单详情页',
-    functions: ['order-detail', 'reviews'],
+    functions: ['order-detail'],
     loadingBox: LB.detail,
-    propertyOrder: ['enableShipment', 'enableReviews'],
-    defaultParams: { enableShipment: true, enableReviews: true },
-    properties: {
-      enableShipment: { type: 'boolean', title: '查询物流', default: true },
-      enableReviews: { type: 'boolean', title: '已送达订单显示评价入口', default: true },
-    },
+    propertyOrder: ['enableShipment'],
+    defaultParams: { enableShipment: true },
+    properties: { enableShipment: { type: 'boolean', title: '查询物流', default: true } },
     htmlCode: orderHtml,
-    cssCode: sharedCss + reviewCss,
+    cssCode: sharedCss,
     jsBody: orderDetailJs,
   },
   {
@@ -1095,19 +556,16 @@ export const batch4Account = [
     acceptanceRef: 'v2-default-order-detail',
     componentKey: 'ai-checklist-default-order-detail',
     componentName: 'AI-默认订单详情',
-    description: '默认订单详情：归属校验、无物流/失败重试、摘要槽，已送达订单可评价（星级 + 文字 + 最多 5 图，支持修改，有 reviewId 时走 sdk.review.v2.remove 删除）。',
+    description: '默认订单详情：归属校验、无物流/失败重试、摘要槽。',
     category: '页面组件',
     pageType: '订单详情页',
-    functions: ['order-detail', 'reviews'],
+    functions: ['order-detail'],
     loadingBox: LB.detail,
-    propertyOrder: ['enableShipment', 'enableReviews'],
-    defaultParams: { enableShipment: true, enableReviews: true },
-    properties: {
-      enableShipment: { type: 'boolean', title: '查询物流', default: true },
-      enableReviews: { type: 'boolean', title: '已送达订单显示评价入口', default: true },
-    },
+    propertyOrder: ['enableShipment'],
+    defaultParams: { enableShipment: true },
+    properties: { enableShipment: { type: 'boolean', title: '查询物流', default: true } },
     htmlCode: orderHtml,
-    cssCode: sharedCss + reviewCss,
+    cssCode: sharedCss,
     jsBody: orderDetailJs,
   },
 ];

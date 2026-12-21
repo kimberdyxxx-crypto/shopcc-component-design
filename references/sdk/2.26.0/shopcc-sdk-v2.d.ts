@@ -1487,8 +1487,6 @@ declare namespace ShopccV2 {
         id: string;
         name: string;
         routeName: string;
-        /** 商品副标题（商家在商品编辑中填写）；商品详情接口返回，未填写时为空字符串或 null。 */
-        subtitle?: string | null;
         [key: string]: unknown;
     }
     /** 商品列表价格为店铺主币种最小单位；划线价只对应最低售价所取的同一规格。 */
@@ -1501,9 +1499,84 @@ declare namespace ShopccV2 {
         total: number;
     }
     interface CollectionDetail extends JsonObject {
-        /** 专辑副标题（商家在专辑编辑中填写）；专辑列表/详情接口返回，未填写时可能为 null、空字符串或缺省。 */
-        subtitle?: string | null;
         products: ProductPage;
+    }
+    interface BundleOption extends JsonObject {
+        id: string;
+        groupId: string;
+        productId: string;
+        skuId: string;
+        extraPrice: number;
+        active: boolean;
+        available: boolean;
+        stock?: number | null;
+        price?: number | null;
+        productName?: string | null;
+        productRouteName?: string | null;
+        skuName?: string | null;
+        image?: string | null;
+        productImage?: string | null;
+        specs?: string | null;
+    }
+    interface BundleGroup extends JsonObject {
+        id: string;
+        name?: string;
+        options: BundleOption[];
+    }
+    interface BundleGroupRule extends JsonObject {
+        groupId: string;
+        minQuantity: number;
+        maxQuantity: number;
+        allowRepeat: boolean;
+        additional?: boolean;
+        defaultSelections?: Record<string, number>;
+    }
+    interface BundleTier extends JsonObject {
+        id: string;
+        name?: string;
+        basePrice: number;
+        requiredQuantity: number;
+        groupRules: BundleGroupRule[];
+    }
+    interface BundleDetail extends JsonObject {
+        id: string;
+        name: string;
+        routeName: string;
+        href: string;
+        images: string[];
+        description: string | null;
+        currency: string | null;
+        version: number | null;
+        startsAt: string | null;
+        endsAt: string | null;
+        pricingMode: 'FIXED_TIER';
+        couponStackingAllowed: boolean;
+        groups: BundleGroup[];
+        tiers: BundleTier[];
+    }
+    interface BundleComboMember extends JsonObject {
+        bundleId: string;
+        label: string;
+        name: string;
+        available: boolean;
+        images: string[];
+        routeName?: string;
+        href?: string;
+        currency?: string | null;
+        version?: number | null;
+        minPrice?: number | null;
+    }
+    interface BundleComboDetail extends JsonObject {
+        id: string;
+        name: string;
+        routeName: string;
+        href: string;
+        kind: 'bundle-combo';
+        images: string[];
+        description: string | null;
+        version: number | null;
+        available: boolean;
+        members: BundleComboMember[];
     }
     interface Currency {
         code: string;
@@ -1786,6 +1859,14 @@ declare namespace ShopccV2 {
         };
         collection: {
             detail: (query?: JsonObject, request?: RequestOptions) => Promise<CollectionDetail>;
+        };
+        bundle: {
+            detail: ({ routeName }: {
+                routeName: string;
+            }, request?: RequestOptions) => Promise<BundleDetail>;
+            comboDetail: ({ routeName }: {
+                routeName: string;
+            }, request?: RequestOptions) => Promise<BundleComboDetail>;
         };
         tag: Record<string, DomainMethod>;
         review: {
@@ -2102,6 +2183,14 @@ declare namespace ShopccV2 {
             };
             collection: {
                 detail: (query?: JsonObject, request?: RequestOptions) => Promise<CollectionDetail>;
+            };
+            bundle: {
+                detail: ({ routeName }: {
+                    routeName: string;
+                }, request?: RequestOptions) => Promise<BundleDetail>;
+                comboDetail: ({ routeName }: {
+                    routeName: string;
+                }, request?: RequestOptions) => Promise<BundleComboDetail>;
             };
             tag: Record<string, DomainMethod>;
             review: {
@@ -2427,6 +2516,14 @@ declare namespace ShopccV2 {
             collection: {
                 detail: (query?: JsonObject, request?: RequestOptions) => Promise<CollectionDetail>;
             };
+            bundle: {
+                detail: ({ routeName }: {
+                    routeName: string;
+                }, request?: RequestOptions) => Promise<BundleDetail>;
+                comboDetail: ({ routeName }: {
+                    routeName: string;
+                }, request?: RequestOptions) => Promise<BundleComboDetail>;
+            };
             tag: Record<string, DomainMethod>;
             review: {
                 v2: Record<string, DomainMethod> & {
@@ -2581,4 +2678,25 @@ declare namespace ShopccV2 {
     /** 为现有订单商品行追加评价动作，权限失败只在当前区块显示。 */
     export function mountOrderReviews(context: ComponentContext, order: NativeData): Promise<void>;
     export {};
+}
+declare namespace ShopccV2 {
+    function managedCommerce(sdk: Sdk): {
+        quote: (rawCode?: string) => Promise<{
+            items: Record<string, any>[];
+            subtotal: number;
+            discount: number;
+            total: number;
+            currency: string;
+        } | null>;
+        begin: () => Promise<void>;
+        buyNow: (skuId: string, quantity: number) => Promise<void>;
+        ownCheckout: () => void;
+        update: (skuId: string, quantity: number) => Promise<{
+            items: Record<string, any>[];
+            currency: Currency;
+            subtotalCents: number;
+        }>;
+        select: (ids: string[], selected: boolean) => void;
+        readonly canCheckout: boolean;
+    };
 }

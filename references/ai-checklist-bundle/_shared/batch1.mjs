@@ -49,12 +49,10 @@ export const batch1 = [
     category: '页头',
     functions: ['header'],
     loadingBox: LB.header,
-    propertyOrder: ['brandName', 'logoUrl', 'logoDesktopSize', 'logoMobileSize', 'menuNavigationId', 'manualLinks', 'showCart', 'showDrawerSlots', 'cartPath', 'homePath'],
+    propertyOrder: ['brandName', 'logoUrl', 'menuNavigationId', 'manualLinks', 'showCart', 'showDrawerSlots', 'cartPath', 'homePath'],
     defaultParams: {
       brandName: 'Store',
       logoUrl: '',
-      logoDesktopSize: 40,
-      logoMobileSize: 28,
       menuNavigationId: '',
       manualLinks: [{ label: 'Shop all', href: '/collections/all' }],
       showCart: true,
@@ -64,9 +62,7 @@ export const batch1 = [
     },
     properties: {
       brandName: { type: 'string', title: '品牌名', default: 'Store' },
-      logoUrl: { type: ['string', 'null'], title: '品牌标志图片', default: '', 'x-editor': { control: 'image' } },
-      logoDesktopSize: { type: 'integer', title: '电脑端标志尺寸（px）', default: 40, minimum: 16, maximum: 300, 'x-editor': { inputWidth: 'narrow', unit: 'px' } },
-      logoMobileSize: { type: 'integer', title: '手机端标志尺寸（px）', default: 28, minimum: 16, maximum: 300, 'x-editor': { inputWidth: 'narrow', unit: 'px' } },
+      logoUrl: { type: ['string', 'null'], title: 'Logo', default: '', 'x-editor': { control: 'image' } },
       ...menuField,
       manualLinks: {
         type: 'array',
@@ -105,7 +101,7 @@ export const batch1 = [
 .ai-hdr{position:relative;z-index:20;background:#fff;border-bottom:1px solid #e5e7eb;font-family:Georgia,"Times New Roman",serif;color:#111}
 .ai-hdr__bar{display:flex;align-items:center;gap:16px;padding:12px 20px;max-width:1200px;margin:0 auto}
 .ai-hdr__brand{display:inline-flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font-weight:700;letter-spacing:.04em}
-.ai-hdr__brand img{height:var(--logo-h-desktop,40px);width:auto;display:block}
+.ai-hdr__brand img{height:28px;width:auto;display:block}
 .ai-hdr__nav{display:flex;flex:1;flex-wrap:wrap;gap:14px;justify-content:center}
 .ai-hdr__nav a,.ai-hdr__panel a{color:#222;text-decoration:none;font-size:14px}
 .ai-hdr__actions{display:flex;align-items:center;gap:12px}
@@ -114,7 +110,7 @@ export const batch1 = [
 .ai-hdr__menu-btn{display:none;border:1px solid #d1d5db;background:#fff;padding:6px 10px;border-radius:6px;cursor:pointer}
 .ai-hdr__panel{padding:12px 20px 16px;border-top:1px solid #eee;background:#fafafa}
 .ai-hdr__panel nav{display:flex;flex-direction:column;gap:10px}
-@media(max-width:767.98px){.ai-hdr__nav{display:none}.ai-hdr__menu-btn{display:inline-flex}.ai-hdr__brand img{height:var(--logo-h-mobile,28px)}}
+@media(max-width:767.98px){.ai-hdr__nav{display:none}.ai-hdr__menu-btn{display:inline-flex}}
 `),
     jsBody: `
 const root = context.root;
@@ -198,22 +194,15 @@ async function loadNav(params) {
   renderLinkList(mobile, entries, params);
 }
 
-function applyChrome(params, shopInfo) {
-  const size = (value, fallback) => {
-    const n = Number(value);
-    return Number.isFinite(n) ? Math.min(300, Math.max(16, Math.round(n))) : fallback;
-  };
-  header.style.setProperty('--logo-h-desktop', size(params.logoDesktopSize, 40) + 'px');
-  header.style.setProperty('--logo-h-mobile', size(params.logoMobileSize, 28) + 'px');
-  const brandName = params.brandName || shopInfo?.name || '';
-  setText(root.querySelector('[data-brand]'), brandName);
+function applyChrome(params) {
+  setText(root.querySelector('[data-brand]'), params.brandName || '');
   const logo = root.querySelector('[data-logo]');
-  const logoUrl = withImageWidth(params.logoUrl || shopInfo?.favicon?.url || '', 128);
+  const logoUrl = withImageWidth(params.logoUrl || '', 128);
   if (logo) {
     if (logoUrl) {
       logo.hidden = false;
       logo.src = logoUrl;
-      logo.alt = String(brandName || 'Logo');
+      logo.alt = String(params.brandName || 'Logo');
     } else {
       logo.hidden = true;
       logo.removeAttribute('src');
@@ -244,15 +233,8 @@ menuBtn?.addEventListener('keydown', (e) => {
   }
 }, { signal });
 
-async function loadShopInfo() {
-  if (!sdk.shop?.info) return null;
-  try { return await sdk.shop.info({ signal }); } catch { return null; }
-}
-
 async function boot(params) {
-  const shopInfo = await loadShopInfo();
-  if (signal.aborted) return;
-  applyChrome(params, shopInfo);
+  applyChrome(params);
   await Promise.all([loadNav(params), refreshBadge(params)]);
 }
 
@@ -287,12 +269,10 @@ if (typeof context.onParamsChange === 'function') {
     category: '页头',
     functions: ['header', 'search'],
     loadingBox: LB.header,
-    propertyOrder: ['brandName', 'logoUrl', 'logoDesktopSize', 'logoMobileSize', 'menuNavigationId', 'manualLinks', 'showSearch', 'searchPath', 'showAccount', 'accountPath', 'showCart', 'cartPath'],
+    propertyOrder: ['brandName', 'logoUrl', 'menuNavigationId', 'manualLinks', 'showSearch', 'searchPath', 'showAccount', 'accountPath', 'showCart', 'cartPath'],
     defaultParams: {
       brandName: 'Store',
       logoUrl: '',
-      logoDesktopSize: 36,
-      logoMobileSize: 26,
       menuNavigationId: '',
       manualLinks: [{ label: 'Collections', href: '/collections' }],
       showSearch: true,
@@ -304,9 +284,7 @@ if (typeof context.onParamsChange === 'function') {
     },
     properties: {
       brandName: { type: 'string', title: '品牌名', default: 'Store' },
-      logoUrl: { type: ['string', 'null'], title: '品牌标志图片', default: '', 'x-editor': { control: 'image' } },
-      logoDesktopSize: { type: 'integer', title: '电脑端标志尺寸（px）', default: 36, minimum: 16, maximum: 300, 'x-editor': { inputWidth: 'narrow', unit: 'px' } },
-      logoMobileSize: { type: 'integer', title: '手机端标志尺寸（px）', default: 26, minimum: 16, maximum: 300, 'x-editor': { inputWidth: 'narrow', unit: 'px' } },
+      logoUrl: { type: ['string', 'null'], title: 'Logo', default: '', 'x-editor': { control: 'image' } },
       ...menuField,
       manualLinks: {
         type: 'array',
@@ -329,7 +307,7 @@ if (typeof context.onParamsChange === 'function') {
     htmlCode: `<header class="ai-chdr" data-storefront-header>
   <div class="ai-chdr__row">
     <button type="button" class="ai-chdr__toggle" data-toggle aria-expanded="false">Menu</button>
-    <a class="ai-chdr__brand" data-home><img data-logo hidden alt=""/><span data-brand></span></a>
+    <a class="ai-chdr__brand" data-home><span data-brand></span></a>
     <nav class="ai-chdr__nav" data-nav></nav>
     <div class="ai-chdr__tools">
       <a data-search hidden>Search</a>
@@ -343,14 +321,13 @@ if (typeof context.onParamsChange === 'function') {
 .ai-chdr{background:#0f172a;color:#f8fafc;font-family:system-ui,sans-serif}
 .ai-chdr__row{display:flex;align-items:center;gap:12px;padding:10px 16px;max-width:1200px;margin:0 auto}
 .ai-chdr a{color:inherit;text-decoration:none;font-size:13px}
-.ai-chdr__brand{display:inline-flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
-.ai-chdr__brand img{height:var(--logo-h-desktop,36px);width:auto;display:block}
+.ai-chdr__brand{font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 .ai-chdr__nav{display:flex;flex:1;gap:12px;justify-content:center;flex-wrap:wrap}
 .ai-chdr__tools{display:flex;gap:10px;align-items:center}
 .ai-chdr__toggle{display:none;background:transparent;border:1px solid #334155;color:inherit;padding:4px 8px;border-radius:4px}
 .ai-chdr__drawer{padding:12px 16px;border-top:1px solid #1e293b}
 .ai-chdr__drawer nav{display:flex;flex-direction:column;gap:8px}
-@media(max-width:767.98px){.ai-chdr__nav{display:none}.ai-chdr__toggle{display:inline-flex}.ai-chdr__brand img{height:var(--logo-h-mobile,26px)}}
+@media(max-width:767.98px){.ai-chdr__nav{display:none}.ai-chdr__toggle{display:inline-flex}}
 `,
     jsBody: `
 const root = context.root; const sdk = context.sdk; const signal = context.signal;
@@ -406,30 +383,8 @@ async function badge(params) {
     if (el) { el.hidden = n <= 0; el.textContent = String(n); }
   } catch { if (el) el.hidden = true; }
 }
-function chrome(params, shopInfo) {
-  const hdr = root.querySelector('.ai-chdr');
-  const size = (value, fallback) => {
-    const n = Number(value);
-    return Number.isFinite(n) ? Math.min(300, Math.max(16, Math.round(n))) : fallback;
-  };
-  if (hdr) {
-    hdr.style.setProperty('--logo-h-desktop', size(params.logoDesktopSize, 36) + 'px');
-    hdr.style.setProperty('--logo-h-mobile', size(params.logoMobileSize, 26) + 'px');
-  }
-  const brandName = params.brandName || shopInfo?.name || '';
-  setText(root.querySelector('[data-brand]'), brandName);
-  const logo = root.querySelector('[data-logo]');
-  const logoUrl = withImageWidth(params.logoUrl || shopInfo?.favicon?.url || '', 128);
-  if (logo) {
-    if (logoUrl) {
-      logo.hidden = false;
-      logo.src = logoUrl;
-      logo.alt = String(brandName || 'Logo');
-    } else {
-      logo.hidden = true;
-      logo.removeAttribute('src');
-    }
-  }
+function chrome(params) {
+  setText(root.querySelector('[data-brand]'), params.brandName || '');
   bindAnyLink(sdk, root.querySelector('[data-home]'), '/', signal);
   const search = root.querySelector('[data-search]');
   if (search) {
@@ -457,20 +412,14 @@ document.addEventListener('keydown', (e) => {
   }
 }, { signal });
 
-async function loadShopInfo() {
-  if (!sdk.shop?.info) return null;
-  try { return await sdk.shop.info({ signal }); } catch { return null; }
-}
 async function boot(params) {
-  const shopInfo = await loadShopInfo();
-  if (signal.aborted) return;
-  chrome(params, shopInfo);
+  chrome(params);
   await Promise.all([loadNav(params), badge(params)]);
 }
 await boot(read());
 sdk.events?.on?.('cart:changed', () => badge(read()));
-sdk.events?.on?.('auth:changed', () => boot(read()));
-sdk.events?.on?.('auth:expired', () => boot(read()));
+sdk.events?.on?.('auth:changed', () => chrome(read()));
+sdk.events?.on?.('auth:expired', () => chrome(read()));
 if (typeof context.onParamsChange === 'function') context.onParamsChange((p) => boot(read(p)));
 `,
   },

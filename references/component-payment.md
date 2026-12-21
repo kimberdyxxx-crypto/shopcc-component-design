@@ -1,5 +1,33 @@
 # 结账与支付结果
 
+> 交易页发布准入变更尚未上线。选用平台登记的结账和结果主体，保留原始来源与版本。复制或改写主体、同页添加未登记代码、通过参数自报身份均无法取得交易能力。商品清单后的说明沿用组件已声明的 `orderItemsAfter`。新版受控主体已接入 `transactionExtensions`，部署前或组件 Schema 未声明时请勿填写。同一修订的历史实现可能不具备这项能力。以下 SDK 方法供受控主体和已获支持的场景使用。
+
+历史页面的页头、页脚、公告和客服可能由平台按原页面与原实例兼容。这些兼容权限不随组件复制、模板导入或跨店引用转移。新作品请使用平台已登记的区块；修改旧实例前核对当前装修的发布预检，不要在页头或页脚中处理订单或支付结果。
+
+## 金额限制与支付方式
+
+先按配送、优惠、税费和保障费用取得最终报价，再按金额范围选取可用支付方式。选择支付方式本身不改变当前报价，创单传递最终选择。更改商品、配送、优惠或保障仍须重新报价，由服务端复核渠道可用性、库存和应付金额。禁止因为没有可用方式而自行指定隐藏渠道。
+
+## 提交前扩展
+
+单页和分步共用可选的 `params.transactionExtensions`。未配置时不增加区块。安全说明与服务说明可分别省略，标题最多 60 个 UTF-16 单元，说明最多 240 个。政策确认可省略，启用后必须由顾客手动勾选。前缀最多 120 个单元，错误文案最多 180 个。链接提供 1 至 4 个不同的本站文章路径，标签最多 64 个单元，路径最多 160 个，必须为 `/article/` 加小写字母或数字开头的 slug，后续仅允许小写字母、数字、下划线和连字符。先核对店内文章存在。所有字段使用非空纯文本。
+
+```json
+{
+  "transactionExtensions": {
+    "security": {"title": "Payment", "description": "Review the payment method before confirming."},
+    "service": {"title": "Order support", "description": "Contact us with your order number."},
+    "policy": {
+      "prefix": "I agree to the",
+      "links": [{"label": "Terms of Service", "path": "/article/terms-of-service"}],
+      "error": "Please confirm the terms before ordering."
+    }
+  }
+}
+```
+
+平台视图使用 `sdk.checkout.mountExtensions(actions, config)`，在提交按钮区域前插入说明。分步在最终复核时调用返回对象的 `setVisible(true)`，其他步骤隐藏。提交前 `accepted()` 返回 false 时聚焦复选框并中止。普通扩展只提供参数，不得传入脚本、默认勾选、支付事件或自定义创单逻辑。该状态只在当前视图挂载期间保留，不代表服务器留存了同意记录。
+
 独立优惠展示区块与结账主体联动时，见[优惠活动指南](discount-activities-guide.md#结账主体分享当前输入)：SDK2.26.0提供`checkout.createActivitySource`，按真实勾选项及当前配送、币种、优惠码分享输入，变化时清除旧状态；不要让展示区块自行拿全购物车冒充当前结账。
 
 购物车或抽屉的优惠码输入可先使用[APPLY 试算](component-cart.md#cart-discount-apply)。默认结账通过 `filter.discount_codes` 接收优惠码，并在当前结账条件下重新核算。
@@ -8,7 +36,7 @@
 
 ## 结账主体
 
-声明「页面组件 / 其他页面」，通常装入已配置的 `/checkout`。单页、多步只改变表单编排。推荐使用随附[结账适配脚本](checkout/shopcc-checkout.js)和[类型](checkout/shopcc-checkout.d.ts)。采用适配层时，将脚本置于组件初始化代码之前，再调用 `window.ShopCCCheckout.create(context)`。也可直接组合宿主 SDK 2.26.0 的公开方法，两种方式执行相同的报价、下单、未知结果核实和支付动作验收。
+声明「页面组件 / 其他页面」，通常装入已配置的 `/checkout`。单页和分步采用同一宿主会话。通过 `sdk.checkout.createSession({ signal: context.signal })` 取得会话并登记 `context.onCleanup(session.dispose)`。界面只负责收集输入、呈现报价和执行已确认的支付动作。旧版[适配脚本](checkout/shopcc-checkout.js)仍支持同一会话。
 
 单页和多步都必留 `checkout-summary-after` 与 `checkout-payment-after`。`checkout-summary-after` 放在摘要金额区后、最终提交控件前。 `checkout-payment-after` 放在支付方式选择组后、支付 iframe 外。刷新报价或切换步骤时保留槽节点。保险主动挂载见[结账进阶](checkout-integration.md#checkout-insurance-slot)。
 
@@ -24,7 +52,7 @@ r003 本地试稿可选 `sections[].icon` 及 `paymentLogos[]`。每个 Logo 配
 | 弃单恢复 | `mode === 'recovery'` 使用成对的 `recoveryOrderNo / recoveryKey`。READY 才用 `checkout.createSession({insuranceEnabled,recovery:data.recovery})`，待支付用 `checkout.recovery.continue(orderNo,key)` 检查并继续已有付款。 |
 | 代客结账链接 | `mode === 'assisted'` 读 `snapshot.phase`。ready 时用 `checkout.createAssistedSession()` 的 `calculate/submit({shippingMethodId,paymentMethodId}, insured)`，保留原订单商品、地址与优惠；pending/processing 继续已有付款或查询。需要承接代客链接时在 paramsSchema 根声明布尔 `"x-assisted-checkout": true`，并在目标装修验证生成链接确实进入该已发布页面。 |
 
-直接接入时通过 `sdk.cart.snapshot`、`sdk.country.list`、`sdk.shipping.methods` 和 `sdk.payment.methods` 读取结账上下文。用 `sdk.checkout.quote` 报价，通过 `sdk.order.createV2` 按公开契约提交，用 `sdk.checkout.paymentTarget` 解析本次结果。普通结账结果未知时按已有订单号用 `sdk.checkout.refreshPending(orderNo, {signal})` 核实；弃单恢复、代客结账沿用各自的状态查询。
+通过 `sdk.checkout.snapshot({signal})` 读取当前选购范围，调用 `session.calculate(input, insured)` 报价和 `session.submit(input, insured)` 提交。服务端确认前不重复提交，具体流程见[结账会话](checkout-integration.md)。
 
 创建普通结账会话后，已登录回填、建 lead、地区候选、保险等按需要添加。赠品、完整表单字段、插件细节和复杂模式回归见[结账进阶](checkout-integration.md)及[示例 JSON](examples/v2-open-checkout-sdk.json)。预览用受控演示数据，实际写入必须处于允许的正式流程。支付跳转、报价成功、关闭付款窗口均不可当作已付款。
 
@@ -77,12 +105,16 @@ async function returnToCart() {
 ### 组件声明与布局
 
 - 声明「页面组件 / 支付结果页」，使用标准组件 JSON，`sdkMajor` 填 `2`，`minimumSdkVersion` 与 `paramsSchema.x-editor.sdkVersion` 均填 `2.26.0`。
-- 固定路由为 `/payment-result/{orderNo}`。同页保持一个支付结果主体，由主体负责查单、轮询、状态展示和结果操作。标题、提示文案和轮询参数可以通过 `paramsSchema` 配置。订单号、金额和实际支付状态从 SDK 获取。
+- 固定路由为 `/payment-result/{orderNo}`。同页保持一个支付结果主体，宿主管理查单和轮询，主体负责状态展示和结果操作。标题、提示文案和轮询参数可以通过 `paramsSchema` 配置。订单号、金额和实际支付状态从 SDK 获取。
 - 页面依次显示结果标题、状态和说明、可用的订单摘要以及操作组。状态区使用 `role="status"` 或 `aria-live="polite"` 通知状态变化。状态和说明之后、操作组之前保留 `payment-result-status-after` 插槽。每次查单只更新相关内容，保留插槽节点和已有操作的键盘焦点。
 
 ### 查询与状态处理
 
-新组件调用 `sdk.paymentResult.read(renderResult, {signal: context.signal})`。SDK 从当前 `/payment-result/{orderNo}` 路由取得订单号，查询当前店铺并校验返回订单号，然后同步调用作者提供的 `renderResult`。正式页面缺少有效订单号时显示结果无法查询。旧组件原有的 `sdk.order.paymentResult({orderNo}, {signal})` 仍可查询。组件只消费页面所需字段 `orderNo`、`status`、`currency`、`payAmount` 和可选的 `msg`、`checkoutRetryable`。金额使用返回币种和整数最小单位，经 SDK 格式化，字段缺失时省略金额行。文案和服务端提示使用文本渲染，优先采用用户可读的状态说明。
+需要自动刷新的组件使用 `sdk.paymentResult.watch({ signal: context.signal, onState, onBusy })`。首次查询立即开始，返回 `ready`、`refresh()` 和 `dispose()`。将 `dispose` 登记到卸载回调。可配置 `intervalMs`、`maxWaitMs`。预览仅渲染示例数据，不启动监听。
+
+`onState(state, result)` 接收 success、failure、refunded、cancelled、incomplete、pending、timeout 或 error。异常和超时可能没有 result，不能作为支付失败处理。状态分类使用 `sdk.paymentResult.state(status)`。插件只读核实当前路由可调用 `sdk.paymentResult.inspect({signal})`，仅返回 orderNo、status 和 state，不派发事件。
+
+单次读取调用 `sdk.paymentResult.read(renderResult, {signal: context.signal})`。SDK 从当前 `/payment-result/{orderNo}` 路由取得订单号，查询当前店铺并校验返回订单号，然后同步调用作者提供的 `renderResult`。正式页面缺少有效订单号时显示结果无法查询。旧组件原有的 `sdk.order.paymentResult({orderNo}, {signal})` 仍可查询。组件只消费页面所需字段 `orderNo`、`status`、`currency`、`payAmount` 和可选的 `msg`、`checkoutRetryable`。金额使用返回币种和整数最小单位，经 SDK 格式化，字段缺失时省略金额行。文案和服务端提示使用文本渲染，优先采用用户可读的状态说明。
 
 | 服务端状态或查询结果 | 页面展示与可用操作 |
 |---|---|
@@ -97,17 +129,6 @@ async function returnToCart() {
 首次挂载立即查单。待确认时串行轮询，默认间隔 3 秒，自动查询最长 120 秒。参照默认组件的可配范围，间隔为 1–30 秒，时限为 10–300 秒。自动轮询到达终态或时限后停止，手动刷新与自动查询共享同一个进行中请求。页面隐藏时暂停轮询，恢复可见时按剩余时限查单。离开页面或卸载时通过 `context.signal` 取消请求，通过 `context.onCleanup` 清理计时器。旧订单或旧组件实例的迟到结果应忽略。
 
 首屏请求与手动刷新沿用指南的无字加载占位。服务端已返回 `pending` 时显示待确认文案，后台轮询期间保留该状态。
-
-### 订单商品明细（按模板风格展示）
-
-支付结果页在模板风格允许的布局内展示买家购买的商品：商品图、商品名、规格和数量。数据必须来自订单查询接口，不得写死、伪造或从 URL 参数拼凑。
-
-- `sdk.paymentResult.read()` 只把 `orderNo/status/currency/payAmount/checkoutRetryable/msg` 传给 `renderResult`，**不包含订单商品**；商品明细用同一 SDK 的 `sdk.order.paymentResult({orderNo}, {signal: context.signal})` 读取返回订单的 `items`（缺失时回退 `orderItems`）。`orderNo` 用 `sdk.navigation.segment('/payment-result')` 取得，与 `read()` 同一路由来源。
-- 每行字段：`productName`（商品名）、`skuName`（规格）、`image`（为空时回退 `skuImage` / `productImage`）、`quantity`（数量），可选 `productRouteName` 用于站内商品链接；行金额用订单 `currency` 和整数最小单位，只 `formatMoney`、不再换算。字段缺失时省略对应元素，不输出 `undefined`。
-- 状态渲染、轮询与 `payment.succeeded` / `payment.failed` 分发仍由 `sdk.paymentResult.read()` 负责；商品查询与状态查询共享 `context.signal` 和请求序号，离开页面或旧实例的迟到结果忽略，不重复发起重叠请求。
-- 商品图使用订单缩略图档位（`64/96/128/192`），按 `component-basics.md#image-width-contract` 为受管公开位图 URL 补 `width`；商品名、规格用 `textContent` 写入，规格为空时不渲染空行。商品区的列表 / 卡片结构、间距、圆角、配色、字号跟随当前模板与站点风格，不套用与模板无关的默认样式。
-- 代客订单非 draft 状态只返回 `orderNo/status/payAmount/currency`，`items` 缺失或为空时隐藏整个商品区，不显示占位商品；商品查询失败时保留状态区与手动刷新，商品区可重试或隐藏，不得用假商品填充。装修预览使用本地示例商品，不调用真实订单接口。
-- 刷新或轮询只更新状态区，保留 `payment-result-status-after` 插槽节点、商品区与操作组现有焦点；商品区作为订单摘要放在状态说明与操作组之间，不移动必留槽位置。
 
 支付渠道回跳、订单创建、支付窗口关闭和 URL 中的状态参数都只作为进入或刷新查单的契机。结果展示、终态处理和回调以同店订单的服务端查询为准。重试入口复用既有结账恢复流程，由该流程核实资格并重新报价。二次查单期间继续保留明确的结果提示。
 
@@ -140,6 +161,5 @@ async function returnToCart() {
 | 过期、取消、退款、待确认、查询失败和超时 | 分别展示对应说明与可用操作，两个回调均不触发。 |
 | 切页、卸载后响应返回 | 取消轮询，旧实例不写页面或执行结果回调。 |
 | 装修预览 | 可查看示例成功、失败和待确认状态，预览交互使用隔离数据。 |
-| 商品明细（启用时） | 普通订单显示 `items` 的商品图、商品名、规格、数量，缩略图带 `width` 档位，商品区风格跟随模板；`items` 缺失 / 为空、代客订单非 draft 与商品查询失败时隐藏商品区且状态区、插槽与刷新可用。 |
 
 [现行支付结果 JSON 示例](examples/v2-open-payment-result-page.json)覆盖现有 SDK 查单、状态和轮询契约。

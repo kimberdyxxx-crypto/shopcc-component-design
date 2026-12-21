@@ -1069,7 +1069,6 @@ const forwarded = await sdk.controllers.FreePayProxyController.proxy({
 - 权限：`storefront`；顾客登录注解：否；响应：`data`，Java `Result<ProductDetail>`
 - 来源：[Java 实现](../../../backend/src/main/java/com/hxj/shopcc/controller/ProductController.java)
 - 参数：query `routeName`，Java `String`，必传
-- 返回：`data` 为 `ProductDetail`，含 `id`、`name`、`routeName`、`subtitle`（商品副标题，未填写时为空字符串）、`description`、`images`、`attr`、`skus`、`tags`、`collections`、`minPrice`、`weight`、`salesCount`、`realSales`、`virtualSales`、`createdAt`
 
 #### `skuBatch`
 

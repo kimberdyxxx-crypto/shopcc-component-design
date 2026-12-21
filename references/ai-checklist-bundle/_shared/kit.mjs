@@ -237,54 +237,6 @@ const {
 } = __kit;
 `;
 
-const defaultLoadingBox = {
-  desktop: { width: '100%', height: 280 },
-  tablet: { width: '100%', height: 300 },
-  mobile: { width: '100%', height: 360 },
-};
-
-/** 数组字段默认条目名（面板显示「幻灯片 1」而不是「条目 1」）。 */
-const ARRAY_ITEM_LABELS = {
-  slides: '幻灯片',
-  columns: '栏目',
-  socialLinks: '社媒账号',
-  manualLinks: '导航链接',
-  cards: '卡片',
-  steps: '层级',
-  channels: '客服渠道',
-  images: '图片',
-  cells: '媒体单元',
-  rows: '图文',
-  partners: '合作伙伴',
-  tabs: '页签',
-  pills: '标签',
-  badges: '徽标',
-};
-
-/**
- * 递归补齐数组字段的中文 itemLabel，并把非文字字段做 itemTitleField 的写法纠正过来。
- * 已有 itemLabel / 指向文字字段的 itemTitleField 不覆盖。
- */
-export function normalizePanelLabels(props) {
-  Object.entries(props || {}).forEach(([key, field]) => {
-    if (!field || typeof field !== 'object') return;
-    if (field.type === 'array') {
-      const xe = field['x-editor'] || (field['x-editor'] = {});
-      const titleField = String(xe.itemTitleField || '');
-      if (titleField && !/^(title|label|name|text|heading|question|answer|summary|caption|alt)$/.test(titleField)) {
-        delete xe.itemTitleField;
-      }
-      if (!xe.itemLabel && !xe.itemTitleField) {
-        const derived = String(field.title || '').replace(/[（(].*$/, '').trim();
-        const generic = !derived || /^(条目|内容|项|值|列表|数据|伙伴|渠道|单元|行)$/.test(derived);
-        xe.itemLabel = ARRAY_ITEM_LABELS[key] || (generic ? '内容' : derived);
-      }
-      if (field.items && field.items.properties) normalizePanelLabels(field.items.properties);
-    }
-    if (field.properties) normalizePanelLabels(field.properties);
-  });
-}
-
 /**
  * @param {string} body 作者逻辑
  * @param {{ useCheckoutAdapter?: boolean }} [opts]
@@ -299,18 +251,15 @@ export function wrapJs(body, opts = {}) {
 }
 
 export function baseXEditor({ category, functions, pageType, loadingBox, propertyOrder }) {
-  // loadingBox.width 只接受整数像素或 1%–100%；写成 "56px" 会被 component.schema 拒收。
-  const box = { ...(loadingBox || defaultLoadingBox) };
-  for (const bp of ['desktop', 'tablet', 'mobile']) {
-    const d = box[bp];
-    const px = typeof d?.width === 'string' ? /^(\d+(?:\.\d+)?)px$/i.exec(d.width) : null;
-    if (px) box[bp] = { ...d, width: Math.round(Number(px[1])) };
-  }
   const x = {
     category,
     sdkVersion: '2.26.0',
     functions,
-    loadingBox: box,
+    loadingBox: loadingBox || {
+      desktop: { width: '100%', height: 280 },
+      tablet: { width: '100%', height: 300 },
+      mobile: { width: '100%', height: 360 },
+    },
   };
   if (pageType) x.pageType = pageType;
   if (propertyOrder) x.propertyOrder = propertyOrder;
@@ -338,7 +287,6 @@ export function makeJson(spec) {
     schemaExtras,
   } = spec;
 
-  normalizePanelLabels(properties);
   const paramsSchema = {
     type: 'object',
     ...(schemaExtras || {}),

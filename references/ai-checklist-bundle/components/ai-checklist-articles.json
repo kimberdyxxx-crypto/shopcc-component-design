@@ -60,8 +60,7 @@
             },
             "slug": {
               "type": "string",
-              "title": "文章标识",
-              "description": "文章链接末尾的英文标识（routeName / slug）。"
+              "title": "slug"
             },
             "summary": {
               "type": "string",
@@ -76,10 +75,7 @@
             }
           }
         },
-        "default": [],
-        "x-editor": {
-          "itemLabel": "配置型卡片"
-        }
+        "default": []
       }
     }
   }

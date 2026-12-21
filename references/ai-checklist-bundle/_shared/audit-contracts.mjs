@@ -81,25 +81,25 @@ const rules = [
   {
     key: 'ai-checklist-account',
     slots: ['account-overview-after'],
-    sdk: ['auth.me', 'order.list', 'auth.logout', 'customer.profile', 'review.v2.orders'],
+    sdk: ['auth.me', 'order.list', 'auth.logout', 'customer.profile'],
     events: ['auth:changed', 'auth:expired'],
   },
   {
     key: 'ai-checklist-default-account',
     slots: ['account-overview-after'],
-    sdk: ['auth.me', 'order.list', 'review.v2.orders'],
+    sdk: ['auth.me', 'order.list'],
     events: ['auth:changed', 'auth:expired'],
   },
   {
     key: 'ai-checklist-order-detail',
     slots: ['order-detail-summary-after'],
-    sdk: ['order.detail', 'review.v2.order', 'review.v2.submit', 'uploadPhoto'],
+    sdk: ['order.detail'],
     events: ['auth:changed', 'auth:expired'],
   },
   {
     key: 'ai-checklist-default-order-detail',
     slots: ['order-detail-summary-after'],
-    sdk: ['order.detail', 'review.v2.order', 'review.v2.submit', 'uploadPhoto'],
+    sdk: ['order.detail'],
     events: ['auth:changed', 'auth:expired'],
   },
   { key: 'ai-checklist-article-content', slots: ['article-content-after'], sdk: ['article.detail', 'segment'], events: [] },
@@ -152,8 +152,8 @@ const deep = [
   },
   {
     key: 'ai-checklist-product-detail-new-b',
-    need: ['guestMessage'],
-    note: 'New B 应接询问 guestMessage（客户评价由独立评价组件承担）',
+    need: ['review.page', 'guestMessage'],
+    note: 'New B 应接评价分页与询问 guestMessage',
   },
   {
     key: 'ai-checklist-header',
@@ -212,36 +212,6 @@ const deep = [
     note: '默认页脚嵌入订阅应有表单槽与 subscribe',
     soft: true,
     any: false,
-  },
-  {
-    key: 'ai-checklist-order-detail',
-    need: ['isDelivered', 'review.v2.order', 'review.v2.submit', 'uploadPhoto', 'review.v2.remove', 'reviewId'],
-    note: '订单详情评价需送达判定 + 资格读取 + 提交 + 图片上传 + reviewId 删除',
-    soft: false,
-  },
-  {
-    key: 'ai-checklist-default-order-detail',
-    need: ['isDelivered', 'review.v2.order', 'review.v2.submit', 'uploadPhoto', 'review.v2.remove', 'reviewId'],
-    note: '默认订单详情评价需送达判定 + 资格读取 + 提交 + 图片上传 + reviewId 删除',
-    soft: false,
-  },
-  {
-    key: 'ai-checklist-partner-list',
-    need: ['grayLogos', 'data-gray'],
-    note: 'Logo 统一灰度应为可选风格开关（默认原色，hover / focus 恢复）',
-    soft: false,
-  },
-  {
-    key: 'ai-checklist-hero',
-    need: ['scrimOpacity', '--hero-scrim'],
-    note: '主图文字遮罩应可调浓度，且只压文字区域不给整图罩色',
-    soft: false,
-  },
-  {
-    key: 'ai-checklist-account',
-    need: ['showMyReviews'],
-    note: '账户中心「我的评价」入口（选做）应可关闭',
-    soft: true,
   },
   {
     key: 'ai-checklist-text',

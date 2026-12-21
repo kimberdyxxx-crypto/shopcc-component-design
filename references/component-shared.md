@@ -6,7 +6,7 @@
 
 商品基础价按 SDK 契约识别来源币种和整数最小单位。用 `sdk.currency.getCurrent()` 读取当前币种，`convertMinorUnits(baseCents, currency)` 换算，`formatMoney(convertedCents, currency)` 格式化。页头用 `setSelected` 切换币种，依赖方监听 `currency:changed` 后从基础价重算。
 
-也可用 `await sdk.currency.bindPrice(element, baseCents, {signal})`。变更 SKU 或修改数量时调用返回对象的 `update(baseCents)`：商品详情顶部价格传当前 SKU 单价 × 数量（`sku.price * count`），划线原价同样乘数量，不能只传单价；销毁时清理绑定。订单、支付结果及已换算的购物车快照金额使用响应中的值和币种。
+也可用 `await sdk.currency.bindPrice(element, baseCents, {signal})`。变更 SKU 时调用返回对象的 `update(baseCents)`，销毁时清理绑定。订单、支付结果及已换算的购物车快照金额使用响应中的值和币种。
 
 ## 翻译
 

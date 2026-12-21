@@ -1,5 +1,14 @@
 # 通用交付与分类
 
+## 装修版本与组件
+
+V2 和 V3 装修使用同一份商城 SDK。新组件的 minimumSdkVersion 与 x-editor.sdkVersion 均填写 2.26.0。组件只调用公开领域方法，不设置装修架构、交易接管或像素归属，也不自行发送成交事件。复制装修无需改写原件的版本声明。
+
+## 内容组合与商品上下文
+
+先检查工作台中可用组件和参数。存在 v2-content-composition 时，优先复用主副两栏 groups，每个条目有稳定且唯一的 id、type 和 label。image 使用 url 和 alt，text 与 link 使用 text，默认集合链接为 /collections/all。需要绑定商品时填写本店商品 routeName 到 productRoute，不能填写数字 ID。可在同一实例内组合 productImage、productTitle、price、variant、quantity 和 add。规格、数量、库存和忙碌状态按实例隔离。价格由商城货币方法换算，加购由商城 SDK 处理。不要在组件内补发像素事件或自行实现交易校验。旧页面保留原有组件及版本。
+
+
 ## 先决定交付对象
 
 每个组件交付一个采用 ShopCC V2 文件格式的 `<componentKey>.json`。把组件的 HTML、CSS 和 JS 分别写入同一 JSON 的 `htmlCode`、`cssCode` 和 `jsCode`，按[组件 Schema](component.schema.json)校验并附实际验证结果。通过 Admin2 导入或获授权的 MCP 装修草稿工具使用组件 JSON。独立 HTML 仅在需要试稿时提供，按[试稿指南](trial-preview-guide.md)与候选 JSON 保持同源。
@@ -109,24 +118,6 @@ context.onCleanup(() => placeholder.remove());
 - 仅对 ShopCC 受管公开位图加参数，例如公共媒体 CDN 或商城同源的公开 `/media/` 文件。外部来源、签名地址、`blob:`、`data:`、SVG、动画图和音视频源 URL 保留原地址。静态视频封面作为图片处理。
 - 即使当前 CDN 忽略 `width`，交付链接也必须携带该参数，图片仍可按原资源展示。交付验收在手机和桌面检查实际图片请求中的档位与加载结果，只有响应内容确实缩小时才记录为已缩放。
 
-<a id="image-sourcing"></a>
-
-### 图片素材获取顺序（参考图 → 公开图库 → 生图）
-
-组件需要插入图片时（主图、轮播、图集、视频封面、商品卡占位图、专辑封面、文章封面、Logo、背景和演示素材等），不要留空、不要编造本机路径，按以下顺序取素材：
-
-| 顺序 | 来源 | 做法 | 采用条件 |
-| --- | --- | --- | --- |
-| 1 参考制作链接 | 用户提供的参考主题 / 网页 / 设计稿 | 检查页面源码、CSS `background-image`、`img src/srcset`、`<picture>`、JSON 字段与网络请求里的图片地址；能直接复用的就**直接复用参考链接里的图片 URL** 作为组件默认素材或 `defaultParams` 默认值 | 可公开访问的 HTTPS 地址；非防盗链 / 登录墙 / 临时签名地址；相对路径补全为完整 URL |
-| 2 公开图库 | Pinterest、Unsplash、Pexels、Pixabay 等公开图库 / 素材站 | 没有参考链接、参考链接里没有可复用图片、或图片地址复制不到 / 不能直链（内联 SVG、雪碧图、签名 URL、防盗链等）时，到公开图库搜索风格匹配的图片并复用其 HTTPS 地址 | 风格与主题匹配、无 watermark、授权清晰且允许商用、地址稳定可直链；记录图库页面链接与授权信息 |
-| 3 生图兜底 | 当前可用的大模型生图能力（如 ImageGen 工具） | 前两步都拿不到合适图片时，按组件主题、风格、构图与目标比例（参照[图片展示规格](#image-width-contract)的图框比例）生成图片，保存到项目素材目录或上传到可访问的媒体位置后引用 | 在交付说明注明是生成素材（用于演示 / 占位），不当作真实商品实拍；不冒用品牌商标或真人肖像 |
-
-- **字段**：默认图片要放在可编辑的图片控件（`x-editor.control:"image"`）或图片字符串参数里，`defaultParams` 与字段 `default` 填所选地址，商家可在装修面板替换；不要写死在 CSS / JS 或 HTML 里。
-- **地址约束**：交付默认图必须是可公开访问的 HTTPS 地址；禁止本机路径（`C:\...`、`file://`）、`blob:`、`data:`（内联 SVG 图标按内联 SVG 规则）、`localhost` / 仅开发机可达的地址、很快过期的签名 URL、带防盗链校验的站点图片。外链图保留原地址，不套 `width`；ShopCC 受管公开位图按[图片展示规格](#image-width-contract)补 `width` 档位。
-- **稳定与回退**：声明 `width` / `height` 或 `aspect-ratio`，图片加载失败或为空时显示占位 / 回退（不留破图影响布局）；外链图片不可用时要让商家可替换或给可读提示。
-- **授权与记录**：交付说明逐张记录图片来源（参考链接原地址 / 图库页面与授权 / 生图说明）。版权、商标、真人肖像或授权不明的素材不做默认图，改选可商用图库素材或生图替代。
-- **验收**：在预览 CSP 与真实工作台打开组件，确认默认图可加载、无破图、比例正确、失败有回退，并可在参数面板替换图片。
-
 ### 三档加载包围盒（新交付必填）
 
 每个新生成或本次修改交付的组件必须提供 `paramsSchema["x-editor"].loadingBox`，同时填写 desktop、tablet、mobile，不把尺寸放进可编辑业务参数。按文档视口的 CSS 像素选择：桌面 ≥1024px，平板 ≥768px 且 <1024px，手机 <768px；独立预览 iframe 按自己的视口选择。媒体查询使用 `width < 768px` / `width < 1024px`，覆盖浏览器缩放产生的小数像素。组件 CSS 的主布局也应匹配这三档。
@@ -153,6 +144,32 @@ context.onCleanup(() => placeholder.remove());
 - 所有当前店铺页面链接必须使用 `context.sdk.navigation`：动作跳转用 navigate，原生链接用 bindLink，链接字符串用 buildLink/buildUrl。店铺域名可能更换，禁止固化域名、直接硬编码站内 href 或用 location/window.open 绕过 SDK；相对路径也先交给 SDK。路由及业务查询参数由作者确定，当前域名和临时入口作用域由 SDK 处理。历史域名地址先确认店铺归属并转为路由，不能冒充外链放行。详见[站内导航规则](component-navigation.md#店铺内链接必须使用-sdk)。
 - 初始化必须独立可运行。列表或详情准备加载、无数据、失败等状态；异步响应只更新仍有效的实例。设计同时检查移动端和桌面端。配置字段应实际影响画面或交互，验收不只看 Schema。
 - 正式商城、授权装修预览、模板演示和独立组件预览的能力不同。模拟数据仅用于演示，发布前确认目标宿主的能力与权限。普通参数更新走现有预览链路。涉及参数、选择器或生命周期时读[编辑器指南](component-editor.md)。
+
+<a id="component-tools"></a>
+
+### 组件工具 componentTools
+
+`context.componentTools()` 基于同一个 SDK 提供 DOM、格式化和常用页面主体辅助，可选用。调用时会把 `context.root` 的内容替换为一个 `.cc-wrap` 容器（返回值的 `box`），未指定父节点的工具都挂到该容器。组件已经自建并挂载 DOM 时，不要再对 `context.root` 调用；需要单独使用某个工具时，传入以离屏元素作为 `root` 的 `context` 副本。工具内置的界面文字为英文，监听随 `context.signal` 清理。
+
+| 工具 | 用途 |
+| --- | --- |
+| `el(tag, text?, parent?, attributes?)` | 创建并追加元素，文字按纯文本写入 |
+| `link(label, path, parent?)`、`links(value)` | 创建已绑定 SDK 导航的站内链接；`links` 把参数中的 `[{label,path}]` 过滤为有效站内链接，无效项丢弃 |
+| `button(label, parent?, action?)` | 创建 `type="button"` 按钮；`action` 抛错时用 `message` 显示错误 |
+| `field(form,name,label,value?,type?,required?)`、`select(form,name,label,choices,value?)` | 带标签的输入框和下拉框，`choices` 为 `[value,text]` 数组 |
+| `message(text)` | 在容器内的 `role="status"` 区域显示提示 |
+| `image(src, alt, parent?)` | 校验 http(s) 地址后懒加载，加载失败自动移除；地址无效时不创建并返回 `undefined` |
+| `safeUrl(value, external?)` | 返回规范化地址，默认只接受本站，`external=true` 时接受外站 http(s)；无效时抛错 |
+| `integer(value, fallback, min, max)`、`id(name)` | 把参数解析为范围内的安全整数，否则返回 `fallback`；生成实例内唯一的元素 ID |
+| `currency()`、`cents(base, selected)`、`money(amount, selected)` | 分别对应 `sdk.currency.getDefault()`、`convertMinorUnits`、`formatMoney` |
+| `snapshot()`、`segment(prefix, id?)` | 分别对应 `sdk.cart.snapshot({signal})`、`sdk.navigation.segment` |
+| `load(work, target?)` | 执行异步渲染，期间显示加载状态和 `aria-busy`；内容不存在时显示提示及继续浏览链接，其他失败显示错误和重试按钮 |
+| `account()` | 未登录或会话失效时跳转登录页并返回 `false`，会话有效时返回 `true` |
+| `watchAccount()`、`accountVersion()` | 登录状态变化时清空容器并提示重新登录或刷新；记下 `accountVersion()`，响应返回时不一致即丢弃 |
+| `richText(html, parent?, {editorial?})` | 安全渲染富文本，过滤脚本、表单和外链样式，站内链接走 SDK 导航；文章与博客正文见[正文排版](component-editorial.md) |
+| `pager(page,total,size,parent,onPage)` | 渲染上一页、页码和下一页 |
+| `productCards(records, selected, parent?)` | 用商品列表记录渲染图片、名称和按 `selected` 币种换算的最低价卡片 |
+| `listing(mode)` | 渲染完整的全部商品（`all`）、专辑商品（`collection`）或搜索（`search`）主体，含关键词、排序、标签与价格筛选、分页和地址同步；读取组件参数 `title`、`pageSize`、`showSort`、`showFilters` |
 
 <a id="delivery-validation"></a>
 
@@ -200,7 +217,7 @@ HTTP 400 表示 JSON、编码或请求体有误，HTTP 422 表示有阻断检查
 | 场景 | 通过条件 |
 | --- | --- |
 | 首屏、无路由、请求失败及重试 | 首屏等待详情和价格所需数据。无有效 `routeName` 时无详情请求。失败可见，重试成功后正确呈现 |
-| 规格、数量及价格 | 数组和具名规格映射各跑一次，用两个价格不同的可售 SKU、售罄 SKU、缺库存 SKU 和无效组合验证。切换后金额、原价、库存和主图正确刷新。**顶部价格必须随数量变化：数量从 1 改到 3、5 时，现价与划线原价都变为「单价 × 数量」并即时刷新（`input` / `change` 事件），切 SKU 或换币后仍按当前数量重算**；数量可编辑，非法或超库存阻止购买。换币后按当前 SKU 重新换算 |
+| 规格、数量及价格 | 数组和具名规格映射各跑一次，用两个价格不同的可售 SKU、售罄 SKU、缺库存 SKU 和无效组合验证。切换后金额、原价、库存和主图正确刷新。数量可编辑，非法或超库存阻止购买。换币后按当前 SKU 重新换算 |
 | 加购和立即购买 | 核对 SDK 收到 `skuId` 字符串与数量控件的正整数。并发提交只加一次。模拟 SDK 抛错，确认没有成功提示、打开抽屉或结账导航，购物车无新增且允许重试。启用立即购买时，加购成功后才用 SDK 导航 |
 | 插槽、参数与生命周期 | 用实际 DOM 检查价格后及存在的主购买操作组、规格选择区之后的对应槽。切 SKU 或换币后确认仍是原节点。改变每个声明参数都要实际生效。挂载两个实例，分别更新。先销毁再让请求返回，确认没有迟到的 DOM 写入、成功提示和导航 |
 
@@ -210,7 +227,7 @@ HTTP 400 表示 JSON、编码或请求体有误，HTTP 422 表示有阻断检查
 
 ## 冻结组件发布产物
 
-订单详情使用 `sdk.review.mountOrder(context, order)` 接入购买评价。评价资格返回的 `orderItemIndexes` 对应原订单商品数组的零起始位置，用于绑定对应行；旧快照的数字商品或 SKU 大编号在浏览器中可能损失精度，不应据此重算评价身份。提交仍使用服务端提供的 `itemKey` 并再次校验购买归属、付款与收货资格。SDK 2.26.0 同时提供 `sdk.review.v2.remove({reviewId}, {signal})` 删除本人已评价记录（`reviewId` 取自 `sdk.review.v2.order` 返回行的字符串编号，返回 `{reviewId, deleted: true}`），不得用 `itemKey` / 商品 ID / SKU 充当 `reviewId`。
+订单详情使用 `sdk.review.mountOrder(context, order)` 接入购买评价。评价资格返回的 `orderItemIndexes` 对应原订单商品数组的零起始位置，用于绑定对应行；旧快照的数字商品或 SKU 大编号在浏览器中可能损失精度，不应据此重算评价身份。提交仍使用服务端提供的 `itemKey` 并再次校验购买归属、付款与收货资格。
 
 新装修第一次主动发布页面时，该页面实际引用的本装修共享页头、页脚草稿会一起校验发布，包括首次发布前编辑后的草稿版本。创建装修和保存草稿本身不发布。已有页面发布历史的装修仍按原共享发布流程处理，不自动发布其他页面的独立草稿；组件内部不应自行请求发布接口或修改发布状态。
 
@@ -245,40 +262,11 @@ V2 商城宿主的顶部加载条用于提示整页文档正在加载。它由�
 
 成功、失败、取消和超时都应按当前有效请求的实际结果结束等待并恢复或切换相应控件。无需人为等待、骨架最低展示时间或成功停顿。取消旧读取后保留当前请求的等待态。写请求超时或取消时按对应公开业务能力核实结果，创单、支付等操作在结果未确认前保持防重保护。组件内图片声明宽高或 aspect-ratio，避免替换占位时明显跳动。
 
-<a id="animation"></a>
-
 ### 动画与操作反馈
 
 过渡服务于状态变化并沿用原稿，不强制给每个组件增加动画。小交互通常 120–240ms；明确写出 transition 属性，优先 transform/opacity，不使用 transition:all，不在滚动中反复动画 width/height/top/left 造成布局计算。prefers-reduced-motion 下移除非必要位移和循环；页面隐藏、组件离屏时暂停非必要持续动画。持续轮播提供合适的暂停控制，不能使用闪烁吸引注意。装饰动画或 transitionend 丢失不得阻止内容显示、按钮操作、弹层关闭或状态恢复。
 
-**推荐动画模式（借鉴 21st.dev，用内联 CSS 实现）**：制作组件时可为对应交互选用以下克制的过渡，时长与幅度按主题调整，不堆叠多种效果：
-
-| 交互 | 推荐过渡（时长 / 属性） | 做法 |
-|---|---|---|
-| 商品 / 专辑 / 内容卡片 hover | 160–260ms，`transform` / `opacity` | `translateY(-2~4px)` 轻抬升 + 图片 `scale(1.02~1.04)`（图片需 `overflow:hidden` 容器），可叠加轻微阴影过渡 |
-| 按钮 / 链接 hover 与按下 | 120–200ms，`transform` / `color` / `background-color` | hover 改色或箭头位移 `translateX(2~4px)`；`:active` `scale(.97)` 或 `translateY(1px)`；触屏无 hover，必须有 `:active` 反馈 |
-| Tab / 筛选 / 分段切换 | 150–250ms，`opacity` / `transform` | 面板或指示条淡入 + 轻微位移；`aria-selected` 状态同步 |
-| 展开 / 收起（FAQ、折叠） | 160–240ms，`opacity` / `grid-template-rows` 或高度过渡需谨慎 | 简单实现用内容淡入 + `translateY(-4px→0)`，避免频繁动画高度造成布局抖动 |
-| 弹窗 / 抽屉 / 菜单进出场 | 200–300ms，`opacity` / `transform` | 背景遮罩淡入；对话框 `scale(.96→1)` + `translateY(8px→0)`；抽屉 `translateX(100%→0)`；关闭动画结束后再移除或等 `transitionend`，并设安全超时兜底 |
-| 列表首次渲染 | ≤ 300ms，`opacity` / `transform` | 容器或卡片一次性淡入（`animation` 从 0 到 1），只播一次，不依赖事件回调显示；`prefers-reduced-motion: reduce` 下关闭 |
-| 加载骨架 | 循环 `background-position` | shimmer 仅用于无字骨架，`prefers-reduced-motion: reduce` 下改为静态灰块 |
-
-**参考与边界**：可到 **21st.dev**（https://21st.dev ）搜索交互 / 过渡灵感，例如 `community/components/s/hover-animation`（hover 效果集合）、`@ibelick/components/transition-panel`（面板进出场）、`hover-card`、`dialog`、`drawer`、`tabs` 等条目。21st.dev 的条目是 React + Tailwind / framer-motion 实现，**只借鉴动效思路、时长、位移方向和缓动**，必须用组件自身的内联 CSS `transition` / `@keyframes` 重写；不得引入 framer-motion、动画库、外部脚本、图标库或 CDN 资源，不得为动画新增宿主不支持的依赖。可为组件提供可选的 `boolean` 参数（如「关闭动画」）在减少动态或低端设备上禁用。
-
 原生 button/a/表单按语义使用；按钮及时反馈，忙碌状态、不可操作原因、成功与失败提示清楚。键盘焦点可见，不将 hover 作为触屏的唯一操作方式。弹窗/抽屉按其模态性质处理焦点、Escape、关闭后焦点恢复与背景交互，遵守宿主已有弹层机制，不全局抢焦点。错误不只依赖颜色；异步提示按需要使用 role=status/alert 或 aria-live，避免逐帧播报。
-
-<a id="mobile-grid"></a>
-
-### 手机端适配与网格列数
-
-商品、专辑等卡片型组件的两列布局与列数切换是三档响应式的必查项：
-
-- **列数覆盖**：组件提供列数选择（如 2 / 3 / 4 列，桌面默认 3 列）时，CSS 必须给**每个可选值**写规则（`[data-cols="2"]` / `[data-cols="3"]` / `[data-cols="4"]` 或对应 class），并且桌面端基础规则本身有 3 列默认定义 `grid-template-columns: repeat(3, minmax(0, 1fr))`。不能只写 2 列和 4 列、把 3 列放在平板 / 手机的媒体查询里——那样桌面端没有匹配规则会退化为单列，每张卡片占满整行，4:5 的图片会被拉得特别大。JS 写入 `data-cols` / class，非法值回退默认 3 列；只改列数是纯样式变化，不得重新请求数据。平板（`width < 1024px`）与手机（`width < 768px`）在媒体查询中给出各档列数（如平板最多 3 列、手机固定 2 列）。
-- **手机端两列**：`width < 768px` 时商品卡片、全部商品页、商品卡片横滑（每屏 2 张）、专辑卡片、专辑列表页、专辑商品网格、商品选项卡等卡片型组件默认 `grid-template-columns: repeat(2, minmax(0, 1fr))`，不要用 `auto-fill` + 最小宽度（如 `minmax(160px,1fr)`）或单列 `1fr` 导致窄屏只剩 1 列。手机端卡片：图片统一比例（商品卡 1:1 / 4:5，专辑 4:3），标题最多 2 行（`-webkit-line-clamp:2` + `overflow:hidden`），次要信息单行省略或隐藏，内边距 / 间距 8–12px，`min-width:0` + `overflow-wrap:anywhere` 防止长词溢出。
-- **整体移动适配**：目标是手机端画面不臃肿、不冗长。首屏 / 列表一屏尽量看到 2 排（约 4 张）卡片；弹窗 / 抽屉 / 菜单在窄屏改全宽或底部抽屉，内部滚动并限制 `max-height`；按钮与可点区域 ≥ 40–44px，字号 ≥ 12–13px；筛选 / 排序在手机端折叠成抽屉或横向滚动条，不做整屏纵向铺开；不写死超大 `min-height` 撑长页面；`loadingBox.mobile` 按手机端真实首屏重新估算。
-- **不适用两列的内容**：客户评价组件手机端保持 1 列 × 最多 4 条；商品详情左右分栏、单个商品展示、表单 / 表格 / 结账步骤等本来不适合并排的结构保持单列。
-
-验收：每次改动网格布局后，在 360 / 375 / 390 等手机宽度与桌面宽度逐档切换 2 / 3 / 4 列，确认无横向溢出、无单列退化、4:5 图片尺寸随列数正常变化。
 
 ### 防抖、节流与并发
 
@@ -308,26 +296,8 @@ V2 商城宿主的顶部加载条用于提示整页文档正在加载。它由�
 
 业务确实需要多条记录时，优先选择指南已记录、返回字段符合用途的公开列表或批量 SDK 方法。没有相应能力时，使用可见区域按需读取。联调时在无交互打开页面、改纯样式、轮播切换和快速重复打开的场景下，检查累计请求量以及同一读取是否被重复发出。
 
-<a id="color-overlay"></a>
-
-### 色彩蒙版与图片本色
-
-定下模板与组件的风格、色调之后，**不要给全套组件套同一个颜色蒙版**：统一的同色半透明罩层、整图 `filter: grayscale() / sepia() / hue-rotate() / saturate(0)`、`mix-blend-mode` 覆盖层，或所有区块共用同色 `::after`，都会让插入的商品图、专辑封面、主图、文章配图失去本身颜色，整站发灰发脏、区块之间也失去层次。
-
-| 场景 | 是否允许遮罩 / 滤镜 | 做法 |
-|---|---|---|
-| 商品卡、专辑卡、评价图、详情图、图集等内容图片 | 不允许色彩罩或去色滤镜 | 保持原色；hover 只做 `transform: translateY / scale`、阴影或边框变化 |
-| 图片上叠文字（主图、轮播、活动横幅） | 允许，但只在文字区域用局部渐变遮罩 | `linear-gradient(to top, rgba(0,0,0,.45), transparent 65%)` 一类，不给整图套纯色罩；正文对比 ≥ 4.5:1、大字与按钮 ≥ 3:1；浓度做成参数（如百分比），默认适中或 0 |
-| 弹窗 / 抽屉 / 全屏菜单背景 | 允许模态遮罩 | 只覆盖页面背景层，不影响组件内图片色彩 |
-| hover / 选中反馈、装饰层 | 允许轻微叠加 | 低浓度，只作用在容器、角标或分隔装饰上，不给内容图整图罩色 |
-| 风格化整体处理（黑白画册、双色品牌海报、伙伴 Logo 统一灰度） | 属于「风格需要」，允许 | 只在需要的组件使用；给商家可关 / 可调参数（`boolean` 开关或浓度百分比），默认保持原色；灰度 Logo 在 hover / focus 恢复彩色；交付说明写清覆盖范围与浓度 |
-
-- 颜色本身是卖点的商品（服饰、鞋包、饰品、家具、美妆色号等）在任何位置都不加色彩罩或去色滤镜，顾客需要看到真实颜色。
-- 同一模板内不同组件不复用同一套遮罩参数；`defaultParams`、字段 `default` 与 CSS 默认值一致；面向配置的字段用中文标题（如「统一灰度效果」「文字遮罩浓度」）。
-- 验收：插入真实商品图后在桌面与手机端与原图目视对比，确认颜色未被整体压暗 / 去色；逐个组件检查遮罩与滤镜并非同一套；遮罩上的文字可读；开关与浓度参数改变实际生效。
-
 ### 验收范围
 
-至少覆盖三档屏幕（含手机端商品 / 专辑卡片两列与列数切换 2 / 3 / 4 列，见[手机端适配与网格列数](#mobile-grid)）、同组件多实例、快速连点与键盘提交、连续输入及中文输入法、节流末次值、慢请求与乱序响应、空数据、失败/重试、卸载和减少动态效果。确认写操作不重复、旧结果不覆盖新参数、占位按时释放、最终值不丢失，重复初始化/销毁不累积监听和定时任务。上述毫秒数属于建议，不应拿等待时长代替正确的业务状态、并发与可达性处理。
+至少覆盖三档屏幕、同组件多实例、快速连点与键盘提交、连续输入及中文输入法、节流末次值、慢请求与乱序响应、空数据、失败/重试、卸载和减少动态效果。确认写操作不重复、旧结果不覆盖新参数、占位按时释放、最终值不丢失，重复初始化/销毁不累积监听和定时任务。上述毫秒数属于建议，不应拿等待时长代替正确的业务状态、并发与可达性处理。
 
 每种业务的必接接口由对应专用指南决定。静态域无需调用业务接口。用 [llms.txt](llms.txt) 返回分类入口。

@@ -30,12 +30,11 @@
       "batch": 4,
       "acceptanceRef": "classic-account",
       "functions": [
-        "account",
-        "reviews"
+        "account"
       ],
       "category": "页面组件",
       "status": "generated",
-      "bytes": 22259
+      "bytes": 17256
     },
     {
       "componentKey": "ai-checklist-article-content",
@@ -62,7 +61,7 @@
       ],
       "category": "页面组件",
       "status": "generated",
-      "bytes": 13036
+      "bytes": 12910
     },
     {
       "componentKey": "ai-checklist-blog-content",
@@ -102,7 +101,7 @@
       ],
       "category": "多媒体",
       "status": "generated",
-      "bytes": 10538
+      "bytes": 10501
     },
     {
       "componentKey": "ai-checklist-cart",
@@ -115,7 +114,7 @@
       ],
       "category": "页面组件",
       "status": "generated",
-      "bytes": 19020
+      "bytes": 18768
     },
     {
       "componentKey": "ai-checklist-cart-drawer",
@@ -128,7 +127,7 @@
       ],
       "category": "自定义",
       "status": "generated",
-      "bytes": 21285
+      "bytes": 21033
     },
     {
       "componentKey": "ai-checklist-checkout",
@@ -169,7 +168,7 @@
       ],
       "category": "页脚",
       "status": "generated",
-      "bytes": 58485
+      "bytes": 10399
     },
     {
       "componentKey": "ai-checklist-classic-header",
@@ -183,7 +182,7 @@
       ],
       "category": "页头",
       "status": "generated",
-      "bytes": 15710
+      "bytes": 13984
     },
     {
       "componentKey": "ai-checklist-collection-card-list",
@@ -196,7 +195,7 @@
       ],
       "category": "专辑",
       "status": "generated",
-      "bytes": 14548
+      "bytes": 9792
     },
     {
       "componentKey": "ai-checklist-collection-list-page",
@@ -209,7 +208,7 @@
       ],
       "category": "页面组件",
       "status": "generated",
-      "bytes": 11839
+      "bytes": 9526
     },
     {
       "componentKey": "ai-checklist-collection-orbit",
@@ -222,7 +221,7 @@
       ],
       "category": "专辑",
       "status": "generated",
-      "bytes": 12137
+      "bytes": 12067
     },
     {
       "componentKey": "ai-checklist-collection-products-press",
@@ -235,7 +234,7 @@
       ],
       "category": "页面组件",
       "status": "generated",
-      "bytes": 12454
+      "bytes": 11420
     },
     {
       "componentKey": "ai-checklist-collections",
@@ -248,7 +247,7 @@
       ],
       "category": "专辑",
       "status": "generated",
-      "bytes": 10317
+      "bytes": 9574
     },
     {
       "componentKey": "ai-checklist-content-list",
@@ -261,7 +260,7 @@
       ],
       "category": "多媒体",
       "status": "generated",
-      "bytes": 10981
+      "bytes": 10947
     },
     {
       "componentKey": "ai-checklist-conversion-funnel",
@@ -274,7 +273,7 @@
       ],
       "category": "自定义",
       "status": "generated",
-      "bytes": 9633
+      "bytes": 9599
     },
     {
       "componentKey": "ai-checklist-custom-code",
@@ -296,12 +295,11 @@
       "batch": 4,
       "acceptanceRef": "v2-default-account",
       "functions": [
-        "account",
-        "reviews"
+        "account"
       ],
       "category": "页面组件",
       "status": "generated",
-      "bytes": 21800
+      "bytes": 16803
     },
     {
       "componentKey": "ai-checklist-default-order-detail",
@@ -310,12 +308,11 @@
       "batch": 4,
       "acceptanceRef": "v2-default-order-detail",
       "functions": [
-        "order-detail",
-        "reviews"
+        "order-detail"
       ],
       "category": "页面组件",
       "status": "generated",
-      "bytes": 34577
+      "bytes": 14883
     },
     {
       "componentKey": "ai-checklist-default-payment-result",
@@ -342,7 +339,7 @@
       ],
       "category": "商品",
       "status": "generated",
-      "bytes": 11204
+      "bytes": 11134
     },
     {
       "componentKey": "ai-checklist-default-product-detail",
@@ -357,7 +354,7 @@
       ],
       "category": "页面组件",
       "status": "generated",
-      "bytes": 18907
+      "bytes": 18995
     },
     {
       "componentKey": "ai-checklist-faq",
@@ -370,7 +367,7 @@
       ],
       "category": "文本",
       "status": "generated",
-      "bytes": 9464
+      "bytes": 9430
     },
     {
       "componentKey": "ai-checklist-float-contact",
@@ -383,7 +380,7 @@
       ],
       "category": "自定义",
       "status": "generated",
-      "bytes": 10136
+      "bytes": 10108
     },
     {
       "componentKey": "ai-checklist-footer",
@@ -397,7 +394,7 @@
       ],
       "category": "页脚",
       "status": "generated",
-      "bytes": 62065
+      "bytes": 13643
     },
     {
       "componentKey": "ai-checklist-gallery",
@@ -410,7 +407,7 @@
       ],
       "category": "多媒体",
       "status": "generated",
-      "bytes": 10027
+      "bytes": 9993
     },
     {
       "componentKey": "ai-checklist-gallery-slider",
@@ -423,7 +420,7 @@
       ],
       "category": "多媒体",
       "status": "generated",
-      "bytes": 10076
+      "bytes": 10042
     },
     {
       "componentKey": "ai-checklist-grid-box",
@@ -436,7 +433,7 @@
       ],
       "category": "多媒体",
       "status": "generated",
-      "bytes": 10306
+      "bytes": 9658
     },
     {
       "componentKey": "ai-checklist-header",
@@ -449,7 +446,7 @@
       ],
       "category": "页头",
       "status": "generated",
-      "bytes": 16924
+      "bytes": 15741
     },
     {
       "componentKey": "ai-checklist-hero",
@@ -462,7 +459,7 @@
       ],
       "category": "主图",
       "status": "generated",
-      "bytes": 15933
+      "bytes": 11631
     },
     {
       "componentKey": "ai-checklist-image-text-list",
@@ -475,7 +472,7 @@
       ],
       "category": "多媒体",
       "status": "generated",
-      "bytes": 9919
+      "bytes": 9885
     },
     {
       "componentKey": "ai-checklist-link-card-list",
@@ -488,7 +485,7 @@
       ],
       "category": "文本",
       "status": "generated",
-      "bytes": 9618
+      "bytes": 9584
     },
     {
       "componentKey": "ai-checklist-login",
@@ -575,12 +572,11 @@
       "batch": 4,
       "acceptanceRef": "classic-order-detail",
       "functions": [
-        "order-detail",
-        "reviews"
+        "order-detail"
       ],
       "category": "页面组件",
       "status": "generated",
-      "bytes": 34583
+      "bytes": 14889
     },
     {
       "componentKey": "ai-checklist-partner-list",
@@ -593,7 +589,7 @@
       ],
       "category": "店铺信任",
       "status": "generated",
-      "bytes": 9717
+      "bytes": 9150
     },
     {
       "componentKey": "ai-checklist-partners",
@@ -606,7 +602,7 @@
       ],
       "category": "店铺信任",
       "status": "generated",
-      "bytes": 9409
+      "bytes": 9369
     },
     {
       "componentKey": "ai-checklist-payment-result",
@@ -633,7 +629,7 @@
       ],
       "category": "商品",
       "status": "generated",
-      "bytes": 12724
+      "bytes": 12009
     },
     {
       "componentKey": "ai-checklist-product-carousel",
@@ -646,7 +642,7 @@
       ],
       "category": "商品",
       "status": "generated",
-      "bytes": 11082
+      "bytes": 11012
     },
     {
       "componentKey": "ai-checklist-product-detail",
@@ -661,7 +657,7 @@
       ],
       "category": "页面组件",
       "status": "generated",
-      "bytes": 18905
+      "bytes": 18993
     },
     {
       "componentKey": "ai-checklist-product-detail-new-a",
@@ -672,11 +668,12 @@
       "functions": [
         "product-detail",
         "product-variants",
-        "product-purchase"
+        "product-purchase",
+        "reviews"
       ],
       "category": "页面组件",
       "status": "generated",
-      "bytes": 18814
+      "bytes": 18870
     },
     {
       "componentKey": "ai-checklist-product-detail-new-b",
@@ -687,11 +684,12 @@
       "functions": [
         "product-detail",
         "product-variants",
-        "product-purchase"
+        "product-purchase",
+        "reviews"
       ],
       "category": "页面组件",
       "status": "generated",
-      "bytes": 18794
+      "bytes": 18870
     },
     {
       "componentKey": "ai-checklist-product-list",
@@ -704,7 +702,7 @@
       ],
       "category": "页面组件",
       "status": "generated",
-      "bytes": 21866
+      "bytes": 15379
     },
     {
       "componentKey": "ai-checklist-product-list-page",
@@ -718,7 +716,7 @@
       ],
       "category": "页面组件",
       "status": "generated",
-      "bytes": 13091
+      "bytes": 12596
     },
     {
       "componentKey": "ai-checklist-product-reviews",
@@ -729,9 +727,9 @@
       "functions": [
         "reviews"
       ],
-      "category": "店铺信任",
+      "category": "商品",
       "status": "generated",
-      "bytes": 22515
+      "bytes": 11285
     },
     {
       "componentKey": "ai-checklist-product-tabs",
@@ -744,7 +742,7 @@
       ],
       "category": "商品",
       "status": "generated",
-      "bytes": 12264
+      "bytes": 11573
     },
     {
       "componentKey": "ai-checklist-single-product",
@@ -758,7 +756,7 @@
       ],
       "category": "商品",
       "status": "generated",
-      "bytes": 10840
+      "bytes": 10770
     },
     {
       "componentKey": "ai-checklist-single-row-images",
@@ -771,7 +769,7 @@
       ],
       "category": "多媒体",
       "status": "generated",
-      "bytes": 9220
+      "bytes": 9186
     },
     {
       "componentKey": "ai-checklist-slogan",
@@ -784,7 +782,7 @@
       ],
       "category": "店铺信任",
       "status": "generated",
-      "bytes": 9537
+      "bytes": 9503
     },
     {
       "componentKey": "ai-checklist-spacer",
@@ -836,7 +834,7 @@
       ],
       "category": "公告栏",
       "status": "generated",
-      "bytes": 10229
+      "bytes": 10195
     },
     {
       "componentKey": "ai-checklist-video",
@@ -852,5 +850,5 @@
       "bytes": 9303
     }
   ],
-  "updatedAt": "2026-12-21T06:24:27.504Z"
+  "updatedAt": "2026-12-10T13:08:15.945Z"
 }

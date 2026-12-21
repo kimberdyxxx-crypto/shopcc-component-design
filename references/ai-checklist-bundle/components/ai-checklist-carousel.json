@@ -82,9 +82,6 @@
               "title": "文案"
             }
           }
-        },
-        "x-editor": {
-          "itemLabel": "幻灯片"
         }
       },
       "autoplaySeconds": {

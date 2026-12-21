@@ -44,8 +44,7 @@
     "properties": {
       "collectionRouteName": {
         "type": "string",
-        "title": "专辑路径标识",
-        "description": "专辑编辑页里的英文标识（routeName）。",
+        "title": "专辑 routeName",
         "default": ""
       },
       "pageSize": {

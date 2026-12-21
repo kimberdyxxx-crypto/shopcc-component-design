@@ -22,8 +22,6 @@
 
 快照的 unitPriceCents 已换算成 snapshot.currency 的最小单位，行金额为有效单价乘数量，使用 sdk.currency.formatMoney 金额格式化一次。赠品按 SDK 标记和零价显示。subtotalCents 是 SDK 快照小计；仅展示已选小计时计算同时可售且选中的行，不能把不可售行或赠品算入应付。若提供已选商品结账，按已配置 /checkout 和它支持的 filter.checkout_skus 传选中且可售的 SKU 字符串列表，空选时禁用。以默认页头的逗号分隔参数为例，不自行创建订单。
 
-**改数量后价格必须同步（购物车页与抽屉）**：数量控件变化（`change` 或步进按钮）调用 `await sdk.cart.update(skuId, quantity)`，数量归零或点移除用 `await sdk.cart.remove(skuId)`。**操作成功后必须重新读取 `sdk.cart.snapshot({signal})` 并重绘整行与摘要**：单行金额 = `unitPriceCents × quantity`，小计 = 新 `subtotalCents`（启用勾选时为有效且选中行 `unitPriceCents × quantity` 之和），用 `sdk.currency.formatMoney` 格式化一次、不再 `convertMinorUnits`；不能只改数量输入框、不能沿用旧快照的单价 / 小计，也不能只等 `cart:changed` 事件而不主动刷新。`cart:changed` 到达时同样刷新，主动刷新与事件刷新共用请求序号，旧响应忽略。更新期间禁用该行数量 / 移除控件防重复；失败时把数量回滚为原值、保留原金额并给出可重试提示。
-
 手动点击和事件到达共用幂等的打开逻辑；同一次点击不能刚打开又被外部关闭处理器关掉。支持关闭按钮、遮罩、Escape 并恢复焦点。空车、读取失败、快速开关和数量请求乱序要可验收。
 
 授权装修预览直接使用SDK 2.26.0的内存购物车及cart.preview。不能只凭runtime.readOnly禁用本来可用的内存购物车，也不能借此开启真实交易写入。独立组件预览、模板演示和线上访客分别检查。
@@ -34,7 +32,7 @@
 
 购物车页使用 `cart-items-after` 和 `cart-summary-after`，按[插槽分类表](component-shared.md#component-plugin-slots)保留在对应业务区域。
 
-使用已配置的 `/cart`，声明「页面组件 / 其他页面」。首次加载 `sdk.cart.snapshot({signal})`，随后订阅 `cart:changed`。可编辑数量用 `await sdk.cart.update(skuId, quantity)`，明确移除用 `await sdk.cart.remove(skuId)`。**数量修改成功后必须重新读取 `sdk.cart.snapshot({signal})` 并重绘**，让单行金额（`unitPriceCents × quantity`）和小计（新 `subtotalCents`，或勾选时有效选中行合计）同步增加 / 减少；不能只改输入框数字或等事件而不刷新，也不能沿用旧快照金额。单行提交中禁重复操作，失败保留原状态并可重试。总价、可售性和赠品处理沿用本指南抽屉表。独立购物车页面无需发送或消费 `cart:open`。
+使用已配置的 `/cart`，声明「页面组件 / 其他页面」。首次加载 `sdk.cart.snapshot({signal})`，随后订阅 `cart:changed`。可编辑数量用 `await sdk.cart.update(skuId, quantity)`，明确移除用 `await sdk.cart.remove(skuId)`。已渲染的数量和金额随新快照更新，单行提交中禁重复操作，失败保留原状态并可重试。总价、可售性和赠品处理沿用本指南抽屉表。独立购物车页面无需发送或消费 `cart:open`。
 
 全量结账跳已配置的 `/checkout`；只结算已选行时沿用本指南的 `filter.checkout_skus` 条件，禁用空购物车或只有不可售行的提交。加载、空车、错误与慢请求都要有可见状态。
 
