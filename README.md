@@ -2,7 +2,7 @@
 
 ShopCC V2 storefront component development kit & **AI Skill** — SDK 2.26.0, component schema, page & component acceptance checklist, 62 reference components, 14 importable examples.
 
-把这份仓库当作一个 **Agent Skill（技能）** 使用：根目录的 `SKILL.md` 是入口，`references/` 是官方 ShopCC V2 组件开发规范（2026-12-15 版 `external-ai-component-kit`）。任何支持读取本地文件 / Skill 的 AI 都能据此生成、修改和审查 **ShopCC V2 原生组件导入 JSON**（`format: "shopcc-v2-component"`）。
+把这份仓库当作一个 **Agent Skill（技能）** 使用：根目录的 `SKILL.md` 是入口，`references/` 是官方 ShopCC V2 组件开发规范（2026-12-21 最新同步版 `external-ai-component-kit`，并保留本仓库追加的自定义规则 / 参数清单 / 社媒 SVG 图标等）。任何支持读取本地文件 / Skill 的 AI 都能据此生成、修改和审查 **ShopCC V2 原生组件导入 JSON**（`format: "shopcc-v2-component"`）。
 
 > 仓库同时收录第二个 Skill：**`shopoem-shopcc-admin/`** —— SHOPOEM 与 ShopCC 商家后台的 Agent 操作手册（实测 API、登录态、装修/发布流程、踩坑铁律与验证清单）。详见下方「仓库内的 Skills」。
 
@@ -82,11 +82,13 @@ curl --silent --show-error --write-out '\nHTTP %{http_code}\n' \
 
 - **交付物**：`<componentKey>.json` 单个 JSON 文件，UTF-8，可上传到 ShopCC V2 后台组件库
 - **SDK**：单商城单 SDK，`minimumSdkVersion` 与 `x-editor.sdkVersion` 均为 `2.26.0`
+- **结账会话**：单页 / 多步结账直接使用宿主 `sdk.checkout.createSession` / `createAssistedSession`（`calculate` → `submit`，卸载 `dispose`），读取上下文用 `sdk.checkout.snapshot`；旧版 `checkout/shopcc-checkout.js` 适配层（1.0.0）委托同一宿主会话。缺少会话方法时停止提交并提示宿主升级，禁止自写创单；提交前扩展用 `transactionExtensions` + `sdk.checkout.mountExtensions` / `accepted()`，未配置时不添加空白说明区
 - **必填**：`paramsSchema.x-editor.category` / `sdkVersion` / `loadingBox`（desktop / tablet / mobile 三档）；页面组件加 `pageType` 与 `functions`
 - **图片**：ShopCC 受管公开位图 URL 展示位必须补 `?width=档位`
 - **评价**：公开评价 `sdk.review.*` / `review.v2.*`；订单内评价 `sdk.review.mountOrder` 或 `review.v2.order` + `submit`；制作商品详情页组件时必须同步制作独立的客户评价组件（商品详情内不放评价内容），有评价显示真实评价、空评价显示虚拟评价，电脑端 4 列 / 手机端 1 列各最多 4 条，带 View all reviews 按钮（弹窗含关闭按钮或平铺含 Collapse reviews 收起按钮）
 - **订单评价**：订单详情页在已送达且本人时提供评价入口（`sdk.review.v2.order` 取 `eligible`、`itemKey`、`reviewId`、`moderation`，`sdk.review.uploadPhoto` 传最多 5 张图，`sdk.review.v2.submit` 提交 / 修改）。评价可维护：提交 / 删除后重新读取回显；已评价行给「修改评价」（同一 `itemKey` 覆盖提交，未改图片不传 `uploadIds`）与「删除评价」（`sdk.review.v2.remove({reviewId})` → `{reviewId, deleted: true}`，`reviewId` 来自 `review.v2.order` 返回行，没有则不显示删除）；个人中心「我的评价」入口为选做项（`sdk.order.list` + `sdk.review.v2.orders` 的真实计数）
-- **支付结果**：新制用 `sdk.paymentResult.read(renderResult, {signal})`；按模板风格展示订单商品（商品图、商品名、规格）时，用 `sdk.order.paymentResult({orderNo}, {signal})` 读取 `items`，`read()` 不含订单商品
+- **支付结果**：自动刷新用 `sdk.paymentResult.watch({signal, onState, onBusy})`（宿主管理轮询、可见性与终态，预览不启动监听），单次读取用 `sdk.paymentResult.read(renderResult, {signal})`，只读核实用 `sdk.paymentResult.inspect({signal})`，状态分类用 `sdk.paymentResult.state(status)`，`onState` 的 error / timeout 不当作支付失败；按模板风格展示订单商品（商品图、商品名、规格、数量）时，用 `sdk.order.paymentResult({orderNo}, {signal})` 读取 `items`，`watch` / `read` 不含订单商品
+- **最新增量**：`context.componentTools()` 可选工具（DOM / 金额格式化 / 分页 / `productCards` / `listing`，内置英文界面文字）；`ShopCC.managedCommerce` 为本地构建、尚未上线，仅目标宿主确认提供时使用；新增 `sdk.tag.list`、`sdk.product.titles`、`sdk.wishlist.has/toggle`、`sdk.navigation.query/updateQuery/replaceQuery`、`sdk.navigation.loginPath`、`sdk.order.cancel`、`sdk.customer.updateProfile/addresses` 等；V2 / V3 装修共用同一 SDK，`v2-content-composition` 内容组合按新契约；`runtimeReview` 的 `NOT_RUN` 不能当交互通过；Rust 公开媒体缩图站点静态 JPEG/PNG 公开素材可设单个 `w` 参数（80–1920 向上匹配，不放大，不改写第三方/签名/私有 URL）
 - **页头 / 页脚**：Logo 必须提供电脑端与手机端两个大小参数（`logoDesktopSize` / `logoMobileSize`，`integer` + `unit:"px"`）；页尾社媒账号内置内联 SVG 图标（19 枚，见 `references/assets/social-icons/`），**只列海外主流平台，不含微信 / 微博 / QQ 等国内社媒**
 - **主图**：配置必须同时有电脑端图片与手机端图片；只填电脑端时手机端按手机端比例裁切电脑端图片显示
 - **专辑列表**：专辑列表页与专辑卡片不显示专辑内商品数量（不渲染 `productCount`）；`sdk.collection.list` / `sdk.collection.detail` 返回的 `subtitle`（专辑副标题，空值不渲染）在专辑卡片 / 列表 / 详情展示；手机端一排 2 个、列数 2/3/4 可选（桌面默认 3 列有规则）
@@ -104,9 +106,9 @@ curl --silent --show-error --write-out '\nHTTP %{http_code}\n' \
 
 ## 版本
 
-- 规范来源：`external-ai-component-kit` 2026-12-19 版（第 7 版，新增商品详情 `subtitle` 副标题接口）
+- 规范来源：`external-ai-component-kit` 2026-12-21 最新同步版（新增结账会话、支付结果 watch / inspect / state、transactionExtensions、componentTools、标签 / 商品名称索引、心愿单、地址栏 query、登录回跳、取消待付款、资料与地址更新等；保留商品详情 / 专辑 `subtitle` 副标题与仓库自定义规则）
 - SDK：2.26.0
-- 更新日期：2026-12-20（新增 `shopoem-shopcc-admin` skill；2026-12-19 更新组件规范至第 7 版）
+- 更新日期：2026-12-21（同步最新官方组件资料包；此前 2026-12-20 新增 `shopoem-shopcc-admin` skill）
 
 ## License
 
