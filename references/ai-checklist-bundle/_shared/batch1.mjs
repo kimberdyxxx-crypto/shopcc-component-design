@@ -64,9 +64,9 @@ export const batch1 = [
     },
     properties: {
       brandName: { type: 'string', title: '品牌名', default: 'Store' },
-      logoUrl: { type: ['string', 'null'], title: 'Logo', default: '', 'x-editor': { control: 'image' } },
-      logoDesktopSize: { type: 'integer', title: '电脑端 Logo 大小（px）', default: 40, minimum: 16, maximum: 300, 'x-editor': { inputWidth: 'narrow', unit: 'px' } },
-      logoMobileSize: { type: 'integer', title: '手机端 Logo 大小（px）', default: 28, minimum: 16, maximum: 300, 'x-editor': { inputWidth: 'narrow', unit: 'px' } },
+      logoUrl: { type: ['string', 'null'], title: '品牌标志图片', default: '', 'x-editor': { control: 'image' } },
+      logoDesktopSize: { type: 'integer', title: '电脑端标志尺寸（px）', default: 40, minimum: 16, maximum: 300, 'x-editor': { inputWidth: 'narrow', unit: 'px' } },
+      logoMobileSize: { type: 'integer', title: '手机端标志尺寸（px）', default: 28, minimum: 16, maximum: 300, 'x-editor': { inputWidth: 'narrow', unit: 'px' } },
       ...menuField,
       manualLinks: {
         type: 'array',
@@ -304,9 +304,9 @@ if (typeof context.onParamsChange === 'function') {
     },
     properties: {
       brandName: { type: 'string', title: '品牌名', default: 'Store' },
-      logoUrl: { type: ['string', 'null'], title: 'Logo', default: '', 'x-editor': { control: 'image' } },
-      logoDesktopSize: { type: 'integer', title: '电脑端 Logo 大小（px）', default: 36, minimum: 16, maximum: 300, 'x-editor': { inputWidth: 'narrow', unit: 'px' } },
-      logoMobileSize: { type: 'integer', title: '手机端 Logo 大小（px）', default: 26, minimum: 16, maximum: 300, 'x-editor': { inputWidth: 'narrow', unit: 'px' } },
+      logoUrl: { type: ['string', 'null'], title: '品牌标志图片', default: '', 'x-editor': { control: 'image' } },
+      logoDesktopSize: { type: 'integer', title: '电脑端标志尺寸（px）', default: 36, minimum: 16, maximum: 300, 'x-editor': { inputWidth: 'narrow', unit: 'px' } },
+      logoMobileSize: { type: 'integer', title: '手机端标志尺寸（px）', default: 26, minimum: 16, maximum: 300, 'x-editor': { inputWidth: 'narrow', unit: 'px' } },
       ...menuField,
       manualLinks: {
         type: 'array',

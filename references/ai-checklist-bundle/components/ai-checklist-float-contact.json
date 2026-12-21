@@ -29,15 +29,15 @@
       ],
       "loadingBox": {
         "desktop": {
-          "width": "56px",
+          "width": 56,
           "height": 56
         },
         "tablet": {
-          "width": "56px",
+          "width": 56,
           "height": 56
         },
         "mobile": {
-          "width": "56px",
+          "width": 56,
           "height": 56
         }
       },
@@ -85,6 +85,9 @@
               "title": "文案"
             }
           }
+        },
+        "x-editor": {
+          "itemLabel": "客服渠道"
         }
       }
     }

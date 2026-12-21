@@ -40,7 +40,7 @@ export const batch2Collections = [
           type: 'object',
           properties: {
             label: { type: 'string', title: '名称' },
-            collectionRouteName: { type: 'string', title: '专辑 routeName' },
+            collectionRouteName: { type: 'string', title: '专辑路径标识', description: '专辑编辑页里的英文标识（routeName）。' },
           },
         },
       },
@@ -113,7 +113,7 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(()=>{ acti
     propertyOrder: ['productRouteName', 'enablePurchase'],
     defaultParams: { productRouteName: '', enablePurchase: true },
     properties: {
-      productRouteName: { type: 'string', title: '商品 routeName', default: '' },
+      productRouteName: { type: 'string', title: '商品路径标识', description: '商品编辑页里的英文标识（routeName）。', default: '' },
       enablePurchase: { type: 'boolean', title: '允许加购', default: true },
     },
     htmlCode: `<section class="ai-sp"><div data-media></div><div class="ai-sp__copy"><h2 data-name></h2><div data-price></div><button type="button" data-add hidden>Add to cart</button><p data-status></p></div></section>`,
@@ -422,7 +422,7 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(load);
     propertyOrder: ['collectionRouteName', 'pageSize'],
     defaultParams: { collectionRouteName: '', pageSize: 8 },
     properties: {
-      collectionRouteName: { type: 'string', title: '专辑 routeName', default: '' },
+      collectionRouteName: { type: 'string', title: '专辑路径标识', description: '专辑编辑页里的英文标识（routeName）。', default: '' },
       pageSize: { type: 'number', title: '数量', default: 8 },
     },
     htmlCode: `<section class="ai-orbit"><div class="ai-orbit__stage" data-stage tabindex="0"></div><button type="button" data-prev>‹</button><button type="button" data-next>›</button><div data-plugin-slot="catalog-section-after"></div><p data-status></p></section>`,

@@ -82,11 +82,14 @@
               "title": "文案"
             }
           }
+        },
+        "x-editor": {
+          "itemLabel": "合作伙伴"
         }
       },
       "grayLogos": {
         "type": "boolean",
-        "title": "Logo 统一灰度（风格需要时开启）",
+        "title": "统一灰度效果",
         "default": false
       }
     }

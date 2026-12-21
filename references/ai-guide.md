@@ -126,7 +126,7 @@ const titles = await sdk.controllers.BlogController.titles({}, { signal: context
 7. 按第 5.5 节核对每种预览宿主的能力，自检类型、默认值、CSS 作用域、多实例、清理、空数据、请求失败、只读预览和手机布局。无法实际运行时如实说明，不能声称已经通过后台导入或浏览器验收。
 8. 对照原设计逐项记录布局、社媒图标、涂鸦、图片、SVG、伪元素、字体、主题变量及交互的去向；代码和素材缺失要明确指出，不能只提取文字/链接后套普通页脚，不能把“JSON 可导入”写成“视觉已还原”。输出 JSON 外的转换说明和待验证差异，格式见保真指南。
 
-### 操作面板中文命名：四条强制规则
+### 操作面板中文命名：七条强制规则
 
 以下规则同时适用于 HTML 试稿与最终 JSON，不能只把模拟面板改成中文、最终 Schema 仍保留英文。
 
@@ -134,6 +134,10 @@ const titles = await sdk.controllers.BlogController.titles({}, { signal: context
 2. **分组及操作说明用中文。** 对象/数组分组标题、组件声明的选项显示文案、字段说明、输入提示、添加条目文案和空状态等面向操作人员的文字统一中文；例如“品牌名称”“按钮背景颜色”“添加链接”。仅使用现有控件支持的 Schema 属性，不为翻译新增未实现属性或硬编码修改通用编辑器。
 3. **引用当前商店菜单的配置项统一叫“商店菜单”。** 无论页头、页尾或其他导航组件，选择后台商店菜单的字段 `title` 固定为“商店菜单”，不要写成 `Menu`、“菜单导航”“选择菜单”或“页脚菜单”。沿用 `menuNavigationId`、`x-editor.control: "select"`、`x-editor.options: "getMenuNavigations"` 的现有契约；动态下拉项仍显示后台真实菜单名称，不把每个选项都改名为“商店菜单”。完整读取和渲染方式见第 5.1.1 节。
 4. **中文规则只约束操作界面，不擅自翻译商城内容。** 商品/专辑/菜单的真实名称、商家填写的标题正文、英文站按钮与导航文案、URL 和标识值按原始数据保留。人工声明的枚举选项显示名用中文，实际 `value` 不变。交付前逐项核对试稿及最终 Schema，确保没有遗漏英文操作标题或错误翻译业务数据。
+
+5. **面板标题不出现英文。** 字段 `title`、分组标题、选项 `label`、单位和提示文字一律中文；专有名词用中文或「中文（英文）」写法（品牌标志（Logo）、商品规格（SKU）、跳转链接（URL）、常见问题（FAQ）），不要写成 `Logo`、`Button label`、`Story image`。
+6. **数组条目必须有中文条目名。** 每个数组字段写 `x-editor.itemLabel`（如「幻灯片」「栏目」「社媒账号」「问答」「合作伙伴」「页签」「徽标」「公告」「图片」「卡片」「层级」「渠道」），或用 `itemTitleField` 指向条目内的**文字**字段；不得让面板显示「条目 1 / 条目 2」，也不得把 `itemTitleField` 指向 `icon` / `image`。
+7. **不用无含义占位标题、标题要短。** 内层字段禁止「值」「项」「条目」这类标题，改写具体含义（文字、说明、副文案、链接、图片、图标、数值、标签、颜色、数量）；标题控制在 12 个汉字以内，避免面板截断成「Place image on…」「Text panel back…」，说明放 `description`。命名对照表见 [component-params-spec.md](component-params-spec.md)。
 
 示例（字段片段；放在 `paramsSchema.properties` 中）：
 
@@ -376,7 +380,7 @@ HTML可显示并不等于右侧自动出现编辑控件。可编辑内容必须�
 
 ### 4.2.1 平台已有社交媒体图标（直接复用）
 
-> **本 skill 另内置 24 枚社媒 SVG 图标**（24×24 `currentColor` 内联 SVG，见 [references/assets/social-icons/](assets/social-icons/icons.json)）：制作页尾社媒账号时必须内置这些 SVG，不再依赖下面的平台 PNG 路径；可在此基础上增删、改色或照搬。图标标识与平台：`facebook`、`instagram`、`x`、`youtube`、`tiktok`、`linkedin`、`pinterest`、`snapchat`、`reddit`、`telegram`、`whatsapp`、`threads`、`discord`、`vimeo`、`tumblr`、`wechat`、`line`、`messenger`、`weibo`、`qq`、`bilibili`、`zhihu`、`share`、`link`。配置用 `socialLinks`（`label` / `href` / `icon`）+ `image-select`（`choices[].image` 为该 SVG 的 `data:image/svg+xml;base64,...`），运行时用 `createElementNS` 创建 `<svg><path/></svg>`，未知 `icon` 跳过。
+> **本 skill 另内置 19 枚社媒 SVG 图标**（24×24 `currentColor` 内联 SVG，见 [references/assets/social-icons/](assets/social-icons/icons.json)）：制作页尾社媒账号时必须内置这些 SVG，不再依赖下面的平台 PNG 路径；可在此基础上增删、改色或照搬。图标标识与平台：`facebook`、`instagram`、`x`、`youtube`、`tiktok`、`linkedin`、`pinterest`、`snapchat`、`reddit`、`telegram`、`whatsapp`、`threads`、`discord`、`vimeo`、`tumblr`、`line`、`messenger`、`share`、`link`。**出海定位：不提供国内社媒**——`wechat`、`weibo`、`qq`、`bilibili`、`zhihu` 已从图标库移除，`enum` / `choices` / `defaultParams` 里也不要出现微信、微博、QQ、哔哩哔哩、知乎。配置用 `socialLinks`（`label` / `href` / `icon`）+ `image-select`（`choices[].image` 为该 SVG 的 `data:image/svg+xml;base64,...`），运行时用 `createElementNS` 创建 `<svg><path/></svg>`，未知 `icon` 跳过。
 
 平台已经提供下列11种PNG图标，无需AI重画、安装图标包或让用户重复上传。素材使用当前店铺同源路径；不要硬编码开发机地址、来源商店域名或第三方CDN。后台构建通过Maven resources把现有classics素材打包到这些路径；目标环境必须部署相应静态资源，导入JSON本身不会上传图片。
 

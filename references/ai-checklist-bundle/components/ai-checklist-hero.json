@@ -114,6 +114,9 @@
               "title": "按钮链接"
             }
           }
+        },
+        "x-editor": {
+          "itemLabel": "幻灯片"
         }
       },
       "scrimOpacity": {
@@ -235,7 +238,7 @@
       },
       "autoplaySeconds": {
         "type": "number",
-        "title": "自动播放间隔（秒，0 为关闭）",
+        "title": "自动播放秒数（0 关闭）",
         "default": 0,
         "minimum": 0,
         "maximum": 60,

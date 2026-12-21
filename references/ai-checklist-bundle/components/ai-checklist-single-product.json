@@ -45,7 +45,8 @@
     "properties": {
       "productRouteName": {
         "type": "string",
-        "title": "商品 routeName",
+        "title": "商品路径标识",
+        "description": "商品编辑页里的英文标识（routeName）。",
         "default": ""
       },
       "enablePurchase": {

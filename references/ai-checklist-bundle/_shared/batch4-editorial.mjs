@@ -262,7 +262,7 @@ export const batch4Editorial = [
           type: 'object',
           properties: {
             title: { type: 'string', title: '标题' },
-            slug: { type: 'string', title: 'slug' },
+            slug: { type: 'string', title: '文章标识', description: '文章链接末尾的英文标识（routeName / slug）。' },
             summary: { type: 'string', title: '摘要' },
             coverImage: { type: 'string', title: '封面', 'x-editor': { control: 'image' } },
           },

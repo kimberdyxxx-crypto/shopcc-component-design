@@ -572,7 +572,7 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(load);
     propertyOrder: ['collectionRouteName', 'pageSize'],
     defaultParams: { collectionRouteName: '', pageSize: 10 },
     properties: {
-      collectionRouteName: { type: 'string', title: '专辑 routeName', default: '' },
+      collectionRouteName: { type: 'string', title: '专辑路径标识', description: '专辑编辑页里的英文标识（routeName）。', default: '' },
       pageSize: { type: 'number', title: '数量', default: 10 },
     },
     htmlCode: `<section class="ai-pcar"><button type="button" data-prev aria-label="Prev">‹</button><div class="ai-pcar__viewport" data-view></div><button type="button" data-next aria-label="Next">›</button><div data-plugin-slot="catalog-section-after"></div><p data-status></p></section>`,
@@ -630,7 +630,7 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(load);
     propertyOrder: ['collectionRouteName', 'pageSize', 'enableQuickAdd', 'openDrawer'],
     defaultParams: { collectionRouteName: '', pageSize: 8, enableQuickAdd: true, openDrawer: true },
     properties: {
-      collectionRouteName: { type: 'string', title: '专辑 routeName', default: '' },
+      collectionRouteName: { type: 'string', title: '专辑路径标识', description: '专辑编辑页里的英文标识（routeName）。', default: '' },
       pageSize: { type: 'number', title: '数量', default: 8 },
       enableQuickAdd: { type: 'boolean', title: '快捷加购', default: true },
       openDrawer: { type: 'boolean', title: '加购后开抽屉', default: true },

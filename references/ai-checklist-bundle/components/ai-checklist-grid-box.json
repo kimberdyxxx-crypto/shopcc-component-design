@@ -81,6 +81,9 @@
               "title": "链接"
             }
           }
+        },
+        "x-editor": {
+          "itemLabel": "媒体单元"
         }
       }
     }

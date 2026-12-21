@@ -30,7 +30,7 @@ const linkItem = {
 
 const logoDesktopField = {
   type: 'integer',
-  title: '电脑端 Logo 大小（px）',
+  title: '电脑端标志尺寸（px）',
   default: 40,
   minimum: 16,
   maximum: 300,
@@ -39,7 +39,7 @@ const logoDesktopField = {
 
 const logoMobileField = {
   type: 'integer',
-  title: '手机端 Logo 大小（px）',
+  title: '手机端标志尺寸（px）',
   default: 28,
   minimum: 16,
   maximum: 300,
@@ -59,7 +59,7 @@ const socialLinksField = {
   title: '社交媒体',
   default: defaultSocialLinks,
   maxItems: 12,
-  'x-editor': { collapsible: true, itemTitleField: 'icon' },
+  'x-editor': { collapsible: true, itemTitleField: 'label', itemLabel: '社媒账号' },
   items: {
     type: 'object',
     default: { label: 'Instagram', href: 'https://www.instagram.com/', icon: 'instagram' },
@@ -102,7 +102,7 @@ export const batch1More = [
       subscribeTitle: 'Newsletter',
     },
     properties: {
-      logoUrl: { type: ['string', 'null'], title: 'Logo', default: '', 'x-editor': { control: 'image' } },
+      logoUrl: { type: ['string', 'null'], title: '品牌标志图片', default: '', 'x-editor': { control: 'image' } },
       logoDesktopSize: logoDesktopField,
       logoMobileSize: logoMobileField,
       ...menuField,
@@ -113,7 +113,7 @@ export const batch1More = [
           type: 'object',
           properties: {
             title: { type: 'string', title: '栏目标题' },
-            links: { type: 'array', items: linkItem },
+            links: { type: 'array', title: '栏目链接', items: linkItem },
           },
         },
       },
@@ -328,7 +328,7 @@ if (typeof context.onParamsChange === 'function') context.onParamsChange((p) => 
       copyright: '© Store',
     },
     properties: {
-      logoUrl: { type: ['string', 'null'], title: 'Logo', default: '', 'x-editor': { control: 'image' } },
+      logoUrl: { type: ['string', 'null'], title: '品牌标志图片', default: '', 'x-editor': { control: 'image' } },
       logoDesktopSize: logoDesktopField,
       logoMobileSize: logoMobileField,
       ...menuField,
@@ -339,7 +339,7 @@ if (typeof context.onParamsChange === 'function') context.onParamsChange((p) => 
           type: 'object',
           properties: {
             title: { type: 'string', title: '标题' },
-            links: { type: 'array', items: linkItem },
+            links: { type: 'array', title: '栏目链接', items: linkItem },
           },
         },
       },
@@ -665,7 +665,7 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(render);
       showDots: { type: 'boolean', title: '显示切换圆点', default: true },
       autoplaySeconds: {
         type: 'number',
-        title: '自动播放间隔（秒，0 为关闭）',
+        title: '自动播放秒数（0 关闭）',
         default: 0,
         minimum: 0,
         maximum: 60,

@@ -22,7 +22,7 @@
 | 顶部公告 / 公告栏 notice、top-banner | `items`（array：文案 text、链接 href、可选起止）；`dismissible`（boolean 可关闭）；`rotateSeconds`（number，0 不轮播）；`background` / `textColor`（color）；`enabled`（boolean 显示开关） | 每项配色；关闭后记忆；图标；链接 `link` |
 | 页头 header | `logoUrl`（image）；**`logoDesktopSize` / `logoMobileSize`（integer px，必做）**；`brandName`（文字回退）；`menuNavigationId`（options getMenuNavigations）；`manualLinks`（array label/href，仅未绑菜单时）；`showSearch` + `searchPath`；`showAccount` + `accountPath`；`showCart` + `cartPath`；`showDrawerSlots`（boolean） | 吸顶；背景 / 文字 / 强调色；菜单悬停样式；公告条；启用时 `showCurrency` 币种选择 |
 | 页脚 footer | `logoUrl` + **`logoDesktopSize` / `logoMobileSize`（必做）**；`menuNavigationId` 或 `columns`（array：title + links）；**`socialLinks`（array：label / href / icon，icon 用 `image-select` + 内置 SVG，必做）**；`contact`（邮箱 / 电话 / 地址）；`copyright`；`enableSubscribe`（boolean）+ `subscribeTitle` | 背景 / 文字色；订阅表单 `emailTemplateId`；支付方式图标 `paymentLogos`；栏数；栏目标题 |
-| 悬浮客服 float-contact | `channels`（array：type 选择 whatsapp / messenger / email / phone / wechat / instagram 等 + 账号或号码）；`label`（按钮文案）；`position`（select 右下 / 左下）；`showLabel`（boolean） | 欢迎语 / 预设消息；颜色；延迟出现；移动端隐藏；`channelIcons` 用内联 SVG |
+| 悬浮客服 float-contact | `channels`（array：type 选择 whatsapp / messenger / email / phone / instagram 等海外渠道 + 账号或号码；**不列微信等国内平台**）；`label`（按钮文案）；`position`（select 右下 / 左下）；`showLabel`（boolean） | 欢迎语 / 预设消息；颜色；延迟出现；移动端隐藏；`channelIcons` 用内联 SVG |
 | 滚动字幕 marquee | `text` 或 `items`（array）；`speed`（number 或 select 慢/中/快）；`link`；`background` / `textColor`；`pauseOnHover`（boolean） | 方向；分隔符；图标；循环次数 |
 
 ## 二、首页与展示组件
@@ -108,6 +108,73 @@
 | 404 页面 not-found | `title`；`message`；`homeLabel` + `homePath`；`browseLabel` + `browsePath`；`background`（color）；`illustration`（image） | 搜索框入口；热门链接；推荐商品组 |
 | 维护页 maintenance | `title`；`message`；`contactEmail`；`contactPhone`；`homeLabel` / `homePath`；`showContact`（boolean）；`brandLogo`（image） | 倒计时；订阅通知；社媒链接；背景色 |
 | 其他页面（自定义落地页等） | `heading`；`body`（textarea）；`image`；`primaryText` + `primaryLink`；`align`；`background` / `textColor`（color） | 内容最大宽度；卡片样式；多段数组 `sections` |
+
+## 配置面板中文命名规范
+
+面板上的每一个字都要中文、具体、看得懂。以下三类是常见问题，必须避免。
+
+### 1）字段标题：中文、具体、不截断
+
+| 语义 | 推荐中文标题 | 不要写成 |
+|---|---|---|
+| 品牌标志图片 | 品牌标志图片 | `Logo`、Logo 图片地址 |
+| 标志尺寸（双端） | 电脑端标志尺寸（px）/ 手机端标志尺寸（px） | `Logo Desktop Size`、电脑端 Logo 大小（px） |
+| 商品规格 | 商品规格（SKU） | `SKU` |
+| 跳转链接 | 跳转链接 | `Link URL`、URL |
+| 区块标题 / 副标题 | 区块标题 / 副标题 | `Heading`、`Subtitle` |
+| 正文说明 | 正文说明 | `Body Text` |
+| 按钮文字 | 按钮文字 | `Button label` |
+| 占位提示 | 输入提示 | `Placeholder` |
+| 图片（单张） | 图片 | `Story image`、Image |
+| 图片位置 | 图片位置 | `Place image on…`（过长被截断） |
+| 文字面板背景色 | 文字区背景色 | `Text panel back…` |
+| 遮罩浓度 | 文字遮罩浓度（%） | `Overlay opacity` |
+| 自动播放 | 自动播放秒数（0 关闭） | `Autoplay Seconds` |
+| 空态提示 | 空结果提示文案 | `Empty text` |
+| 强调色 | 强调色 | `Accent Color` |
+| 圆角 / 间距 | 卡片圆角 / 卡片间距 | `Radius`、`Gap` |
+| 是否显示某字段 | 显示价格 / 显示折扣标签 / 显示副标题 / 显示简介 | `Show Price` |
+| 动效开关 | 卡片淡入动画 / 悬停动效 | `Enable Animation` |
+| 统一灰度（风格开关） | 统一灰度效果 | `Gray Logos` |
+| 商店菜单 | 商店菜单 | `Menu Navigation ID` |
+
+- 标题长度控制在 **12 个汉字以内**（含单位括注），否则面板会截断成「Place image on…」；需要解释就写 `description`。
+- 专有名词优先中文；确需保留英文时用「中文（英文）」写法：品牌标志（Logo）、商品规格（SKU）、跳转链接（URL）、常见问题（FAQ）。
+- 面向顾客的默认文案（按钮文字、空态提示、占位符内容）仍用英文——**中文只约束面板，不翻译商城内容**。
+
+### 2）数组条目名：不得出现「条目 1 / 条目 2」
+
+数组字段必须写 `x-editor.itemLabel`（中文），工作台就会显示「幻灯片 1」「栏目 2」；或用 `itemTitleField` 指向条目内的文字字段（如 `title`、`label`），**不要指向 `icon` / `image` 这类非文字字段**。
+
+| 组件 | 数组字段 | 建议 `itemLabel` |
+|---|---|---|
+| 主图 / 轮播 | `slides` | 幻灯片 |
+| 顶部公告 | `items` | 公告 |
+| 页头手填导航 | `manualLinks` | 导航链接 |
+| 页脚栏目 | `columns` | 栏目 |
+| 页脚栏目内链接 | `links` | 链接 |
+| 页脚社媒 | `socialLinks` | 社媒账号 |
+| 画廊 / 单排图片 | `images` | 图片 |
+| 网格盒子 | `cells` | 媒体单元 |
+| 链接卡片 / 卡片列表 | `cards` | 卡片 |
+| 图文列表 | `rows` | 图文 |
+| FAQ | `items` | 问答 |
+| 信任徽标 | `items` | 徽标 |
+| 合作伙伴 | `partners` | 合作伙伴 |
+| 悬浮客服 | `channels` | 客服渠道 |
+| 转化漏斗 | `steps` | 层级 |
+| 商品选项卡 | `tabs` | 页签 |
+| 文章 / 博客配置卡片 | `items` | 文章卡片 / 博客卡片 |
+
+### 3）内层字段标题：不得写「值」
+
+| 反例 | 正例 |
+|---|---|
+| 条目 1 → 值：Vet-designed | 标签 1 → 标签文字：Vet-designed |
+| 层级 1 → 值：45 | 层级 1 → 数值：45 |
+| 社媒账号 → 图标（`itemTitleField: icon`） | 社媒账号 1（标题取 `label`，图标另作字段） |
+| `title: 'slug'` | `title: '文章标识'` |
+| `title: 'Logo'` | `title: '品牌标志图片'` |
 
 ## 交付前快速检查
 

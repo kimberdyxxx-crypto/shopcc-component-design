@@ -78,7 +78,7 @@
           "string",
           "null"
         ],
-        "title": "Logo",
+        "title": "品牌标志图片",
         "default": "",
         "x-editor": {
           "control": "image"
@@ -86,7 +86,7 @@
       },
       "logoDesktopSize": {
         "type": "integer",
-        "title": "电脑端 Logo 大小（px）",
+        "title": "电脑端标志尺寸（px）",
         "default": 36,
         "minimum": 16,
         "maximum": 300,
@@ -97,7 +97,7 @@
       },
       "logoMobileSize": {
         "type": "integer",
-        "title": "手机端 Logo 大小（px）",
+        "title": "手机端标志尺寸（px）",
         "default": 26,
         "minimum": 16,
         "maximum": 300,
@@ -130,6 +130,9 @@
               "title": "链接"
             }
           }
+        },
+        "x-editor": {
+          "itemLabel": "导航链接"
         }
       },
       "showSearch": {

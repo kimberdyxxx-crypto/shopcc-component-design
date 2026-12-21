@@ -4,7 +4,7 @@
 
 组件内部的反馈、并发控制和清理见[通用运行约束](component-basics.md#content-and-pending-states)。
 
-- 参数来自 context.params，声明通过 paramsSchema/defaultParams 保持字段、类型和值一致。操作面板用简明中文字段名，面向顾客的示例文案按需求语言。只暴露能编辑并生效的字段。固定单选用 enum 或明确 choices，纯色用颜色控件，媒体用媒体控件。常用声明见下表。
+- 参数来自 context.params，声明通过 paramsSchema/defaultParams 保持字段、类型和值一致。操作面板用简明中文字段名（≤ 12 个汉字，避免截断），**不得出现英文标题**，数组字段必须写中文 `x-editor.itemLabel` 或用 `itemTitleField` 指向条目内的文字字段，**不得显示「条目 1 / 条目 2」**，内层字段不得用「值」「项」这类无含义标题；面向顾客的示例文案按需求语言。命名对照表见 [component-params-spec.md](component-params-spec.md)。只暴露能编辑并生效的字段。固定单选用 enum 或明确 choices，纯色用颜色控件，媒体用媒体控件。常用声明见下表。
 - 业务选择器从宿主提供的能力中选择。先核对返回值是 ID、routeName、slug 还是已组装的路径。未选、清空、删除目标后处理空值，避免数字 ID 回填成公开链接。吸顶用声明打开宿主能力，并响应实例参数变化。
 - 通过 `context.onParamsChange(handler)` 注册同步回调。宿主先更新 `context.params`，再把新参数传给回调。新组件完成同步渲染或已接管异步取数时显式返回 `true`。当前宿主也接受同步返回 `undefined`。无法接管时在改 DOM 或发请求前返回 `false`；返回 `false`、Promise 或抛错会走宿主回退。接管异步取数时，在返回前进入无字等待态，并处理错误、取消和迟到响应。预览更新独立于草稿保存。
 - 初始化与销毁成对处理监听、计时器和观察器；预览等待时使用无字反馈，确认空结果或失败后再显示对应状态。参数更新后使用当前实例值；空串或显式 null 按字段自己的约定处理。联调至少覆盖相同组件多实例、连续改值、清空、失败和迟到响应。
