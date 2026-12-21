@@ -8,9 +8,24 @@
 
 - [shopcc-checkout.js](checkout/shopcc-checkout.js)：可直接合并进组件的业务 SDK，所有业务请求仍经宿主 `context.sdk`。
 - [shopcc-checkout.d.ts](checkout/shopcc-checkout.d.ts)：方法和数据类型，供作者开发时引用。
-- [完整结账JSON示例](examples/v2-open-checkout-sdk.json)：已打包上述SDK，复用现有单页布局、使用公开会话；可按标准组件JSON导入测试，不是平台安装SQL。
+- [完整结账JSON示例](examples/v2-open-checkout-sdk.json)：示例直接使用宿主会话，保留单页布局与插件插槽，不需要内联业务脚本。
 
-使用适配层时用 `window.ShopCCCheckout.create(context)` 创建适配对象。直接组合宿主 SDK 公开方法也可交付，按[结账主体要求](component-payment.md#checkout-flow)完成同一套验收。两种方式都声明宿主版本 `2.26.0`。
+单页和分步共用商城 SDK `2.26.0` 的结账会话。示例需要包含本次能力的宿主。历史组件使用的 `window.ShopCCCheckout.create(context)` 适配层仍保留，更新后的适配层也委托同一宿主。部署时先确认目标页面有 `sdk.checkout.createSession`。旧宿主缺少能力时停止提交，禁止退回自写创单流程。
+
+### 新布局的接入方式
+
+```js
+const { sdk, signal } = context;
+const cart = await sdk.checkout.snapshot({ signal });
+const session = sdk.checkout.createSession({ signal, insuranceEnabled: false });
+context.onCleanup(session.dispose);
+```
+
+以上为普通结账示意。当前选购范围来自同店购物车。页面按下文输入模型组装字段，调用 `session.calculate(input, insured)`，返回空值说明报价已经失效。仅用仍有效且顾客已确认的输入调用 `session.submit(input, insured)`。禁止在页面再创建订单、清购物车或自行发送支付结果事件。恢复结账需传入已验证的 recovery，代客结账使用 `sdk.checkout.createAssistedSession(signal)`，不可切换到普通结账。
+
+恢复结账先调用 `sdk.checkout.recoveryOrder(orderNo, key, signal)`。仅在 READY 时用 `sdk.checkout.recoveryCart(recovery, cart, signal)` 按当前 SKU 恢复商品，再传入会话。处于 PAYMENT_PENDING 的订单由顾客点击后调用 `sdk.checkout.resumePayment(orderNo, key, signal)` 重新确认。不要将恢复凭据写进参数或日志。
+
+主动关闭已取得支付目标的弹窗后才调用 `session.allowPaymentReplace()`。网络断开、网关超时等未知结果保留原订单，使用 `session.refreshPending()` 核实。不得把关窗当作付款成功。下文适配脚本的初始化方法供既有集成使用。
 
 推荐交付方式：把配套 `shopcc-checkout.js` 全文放在组件 `jsCode` 的最前面，后接作者的初始化逻辑。组件自包含，装修 iframe 与正式页面都能加载，不依赖作者注入第二个商城 SDK、动态 import 或跨域脚本。
 
@@ -71,6 +86,8 @@ if (context.signal.aborted) return;
 | 邮箱填写有效/联系信息修改 | 约800ms防抖 `session.captureLead(input)` | 自动留存初始化订单，**不是创建成功付款**；失败显示可重试提示 |
 | 购物车 `cart:changed` | 正在付款时不重建会话；否则invalidate → `checkout.cart()` → 重建input → calculate | 更新商品、赠品身份、数量、可用性及金额，旧报价不可提交 |
 | `currency:changed` / `auth:changed` / `auth:expired` | 停用旧报价并重新加载当前组件数据/会话 | 不使用旧币种或旧顾客的报价继续付款；无需因此刷新整个工作台 |
+| 运输险组件加载失败 | 提示当前不可用，顾客确认不投保后用不启用运输险的会话重新计算 | 新报价成功前不可提交。保费为零，不沿用原来的投保选择或保费 |
+| 普通订单提交复核 | 宿主会话检查购物车、库存和商品价格。未投保、无优惠码和折扣、输入一致且报价未满 30 秒时可复用已展示金额 | 最终金额由服务端复核，冲突后重新报价并让顾客确认 |
 | 点击支付/下单 | 验证字段 → 锁定重复提交并显示等待反馈 → `session.submit(input,insured)` | 使用返回target决定iframe、redirect或结果页；不要直接自己重发create-v2 |
 | 下单返回409 | 清旧quote → calculate → 展示新价格并让顾客确认 | 不把变化后的总价静默提交 |
 | 下单返回明确422 | 在当前付款区醒目显示 SDK 提供的拒绝文案，允许更改信息后重新报价 | 只有会话确认可重试才恢复普通提交；不复用已失效价格 |
@@ -94,7 +111,7 @@ if (context.signal.aborted) return;
 | `paymentMethods()` | `sdk.payment.methods` | 当前店铺启用支付数组；id始终作为字符串使用，保留name/paymentName/icon等展示字段 |
 | `enabledPlugins()` | `sdk.plugin.enabled` | 当前启用插件数组，按pluginId查shipping-insurance；配置configJson可能是JSON文本 |
 | `customer()` | `sdk.auth.me` | 已登录顾客资料；按宿主auth状态决定是否调用，不能要求所有结账都先登录 |
-| `quote(body)` | `sdk.discount.apply` | 服务端商品、运费、优惠和税试算；下面列完整字段 |
+| `quote(body)` | `sdk.checkout.quote` | 服务端商品、运费、优惠和税试算；下面列完整字段 |
 | `insuranceQuote(body)` | `sdk.insurance.calcPrice` | XCOTTON报价，输入为主币单位小数字符串，返回premium/currency/rcAction/rcMsg |
 | `createSession(options)` | 复用内置结账会话 | 提供calculate/invalidate/captureLead/submit/refreshPending/current/pending/busy/uncertain/dispose |
 | `session.captureLead(input)` | `sdk.order.createLead` | 返回/复用orderNo；适配层防抖共享中的请求，预览不创建真实lead |
