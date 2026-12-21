@@ -88,6 +88,7 @@
 | 解析本次支付动作 | `sdk.checkout.paymentTarget(result)` 返回 `{type,url}`，`type` 为 `iframe`、`redirect` 或 `result`。付款状态以查询结果为准。 |
 | 核实未知结果与读取支付状态 | 已有订单号时用 `sdk.checkout.refreshPending(orderNo, {signal})` 核实普通结账的未知结果。新制支付结果页用 `sdk.paymentResult.read(renderResult, {signal})`，由 SDK 按当前路由查单、先渲染再分发结果。 |
 | 成功与失败通知 | 结果组件用 `sdk.paymentResult.onPaymentSuccess(handler, {consumerId, signal})` 与 `onPaymentFailure` 注册。插件通过宿主订阅 `payment.succeeded` 和 `payment.failed`。 |
+| 埋点与广告像素 | 像素由 SDK 按店铺配置自动分发，组件不加载广告脚本。商品浏览、加购、付款尝试和下单像素自动记录。结账步骤、付款方式和购物车改量用 `sdk.tracking.track(eventType, data)` 上报，事件与数据见[结账埋点与广告像素](checkout-integration.md#checkout-tracking)。 |
 
 见[结账与支付动作](component-payment.md#checkout-flow)、[支付结果状态](component-payment.md#payment-result)及[结账适配层、表单和恢复流程](checkout-integration.md)。
 

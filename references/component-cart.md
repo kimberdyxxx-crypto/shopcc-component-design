@@ -1,6 +1,6 @@
 # 购物车、加购与页头抽屉
 
-- 发起方先取真实商品规格与库存，校验当前 SKU、数量和按钮状态，防重复提交。通过支持该能力的 SDK await cart.add(skuId, quantity)。赠品模式才按版本约定传 items／giftItems。成功后需要打开抽屉时显式调用 cart.open()，失败显示可恢复提示并保持抽屉现状。
+- 发起方先取真实商品规格与库存，校验当前 SKU、数量和按钮状态，防重复提交。通过支持该能力的 SDK await cart.add(skuId, quantity)。赠品模式才按版本约定传 items／giftItems。成功后需要打开抽屉时显式调用 cart.open()，失败显示可恢复提示并保持抽屉现状。加购埋点和像素由 SDK 在 `cart.add` 成功后自动记录，组件不要再调用 tracking。
 - 接收方监听 cart:open 开抽屉，监听 cart:changed 刷新角标或数据；两者语义独立。读取使用 cart.get／cart.snapshot；有增删改操作才用 update／remove／clear，有勾选才用 cart.selection。快照中的可售状态、币种、金额及赠品标记用 SDK 的实际返回。
 - 同页组件共享 SDK 2.26.0 和事件总线。加购成功后，按交互约定调用 `sdk.cart.open()`。装修预览使用当前 iframe 的内存购物车。
 - 不定义全局事件总线。初始化、打开后及操作完成后显示可信快照。取消监听与废弃旧响应，处理加载、空车、错误和重新打开。
@@ -32,7 +32,7 @@
 
 购物车页使用 `cart-items-after` 和 `cart-summary-after`，按[插槽分类表](component-shared.md#component-plugin-slots)保留在对应业务区域。
 
-使用已配置的 `/cart`，声明「页面组件 / 其他页面」。首次加载 `sdk.cart.snapshot({signal})`，随后订阅 `cart:changed`。可编辑数量用 `await sdk.cart.update(skuId, quantity)`，明确移除用 `await sdk.cart.remove(skuId)`。已渲染的数量和金额随新快照更新，单行提交中禁重复操作，失败保留原状态并可重试。总价、可售性和赠品处理沿用本指南抽屉表。独立购物车页面无需发送或消费 `cart:open`。
+使用已配置的 `/cart`，声明「页面组件 / 其他页面」。首次加载 `sdk.cart.snapshot({signal})`，随后订阅 `cart:changed`。可编辑数量用 `await sdk.cart.update(skuId, quantity)`，明确移除用 `await sdk.cart.remove(skuId)`。已渲染的数量和金额随新快照更新，单行提交中禁重复操作，失败保留原状态并可重试。普通商品数量经新快照确认确实改变后，调用一次 `sdk.tracking.track('cart_update', {skuId, quantity, cartItemCount})`，字段见[结账埋点与广告像素](checkout-integration.md#checkout-tracking)。总价、可售性和赠品处理沿用本指南抽屉表。独立购物车页面无需发送或消费 `cart:open`。
 
 全量结账跳已配置的 `/checkout`；只结算已选行时沿用本指南的 `filter.checkout_skus` 条件，禁用空购物车或只有不可售行的提交。加载、空车、错误与慢请求都要有可见状态。
 

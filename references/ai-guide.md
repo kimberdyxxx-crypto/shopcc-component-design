@@ -1563,18 +1563,7 @@ countrySelect.value = countries.some(row => row.code === previous) ? previous : 
 
 #### 普通结账埋点
 
-统一通过 `sdk.tracking.track(eventType, data)` 上报。SDK 负责会话、访客 ID 和像素分发。运行时自动记录页面浏览，同一业务动作只调用一次 tracking。组件的埋点失败按非阻塞处理，保持报价和付款结果独立。
-
-| 事件 | 触发节点 | 数据 |
-|---|---|---|
-| `checkout_start` | 实际进入结账，完成购买项快照读取后 | `items: [{ skuId, quantity }]`，以及 `itemCount`、`currency`、`payAmount`。SKU ID 用字符串，数量用整数。只发送购买行，排除赠品。此处 `payAmount` 是进入结账时的商品小计 |
-| `contact_submit` | 联系信息通过当前表单校验 | 可发 `hasPhone: boolean`。姓名、邮箱、电话和完整地址只走业务表单，不进入埋点 |
-| `address_add` | 收货地址校验通过 | `country` 为大写两位国家代码 |
-| `shipping_select` | 配送确认，且当前地址和配送方式已有有效报价 | `methodId`、`payAmount`、`currency`。此处金额取报价的 `originalShippingFee` |
-| `payment_attempt` | 通过最终库存、报价和重复提交校验，实际发起创建订单请求时 | `methodId`、`payAmount`、`currency`。此处金额取最终报价的 `payAmount` |
-| `purchase` | 服务端确认订单付款成功 | 由服务端生成，付款页跳转、iframe 消息和浏览器结果页只用于查询或展示状态 |
-
-所有埋点金额均使用当前币种的最小货币单位。分页结账在信息页校验通过时记录地址，在配送页确认有效报价并继续时记录配送。单页结账在收货字段有效时记录地址，在当前配送报价成功且方式实际生效时记录配送，包括使用有效的默认配送方式。优惠券刷新或相同配送重算不重复计为选择。确保同一会话里按「进入结账 → 地址 → 配送 → 支付尝试」记录，商品统计用 `checkout_start.items` 归集商品与 SKU 的结账会话。
+统一通过 `sdk.tracking.track(eventType, data)` 上报。SDK 自动记录页面浏览、商品浏览、加购、付款尝试和下单像素，组件按事件表调用结账步骤、付款方式和购物车改量。事件、数据和接管说明以公开的[结账埋点与广告像素](checkout-integration.md#checkout-tracking)为准，本节不再另行维护副本。
 
 #### 同一组件内的拉单模式
 
