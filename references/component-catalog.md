@@ -4,10 +4,14 @@
 
 ## 商品卡片、列表、搜索、专辑
 
+专辑列表项与详情的 `subtitle` 为独立副标题，未填写时为 `null`。旧版响应可能缺少该字段，组件可用 `collection.subtitle ?? ''` 读取。描述仍用 `description`。
+
 | 任务 | 调用与成功结果 |
 |---|---|
 | 商品卡片、列表或搜索结果 | `sdk.product.page({page,size,keyword?,collectionId?,tagId?,minPrice?,maxPrice?,sortBy?}, {signal})` → `{total,records}`；卡片使用 `id,name,routeName,images,minPrice` |
 | 商品列表还需展示可选标签 | 用 `sdk.product.listPage(同上, {signal})` 读取 `{total,records,availableTags}`，同一轮无需再调 `sdk.product.page`。标签使用 `id,name,color` |
+| 全店商品标签筛选 | `sdk.tag.list({}, {signal})` → 数组 `{id,name,color}`，`color` 可为 `null`。只需当前结果的可选标签时用上一行的 `availableTags` |
+| 商品名称索引 | `sdk.product.titles({}, {signal})` → 数组 `{routeName,name}`，只含上架商品，按创建时间倒序，不含价格和图片。用于搜索联想或快速跳转；卡片仍用 `sdk.product.page` |
 | 专辑卡片或轮播 | `sdk.collection.list({}, {signal})` → 数组 `{id,name,routeName,subtitle,description,coverImage,productCount}`；`subtitle` 是专辑副标题（`string | null`，未填写可能为 `null` / 空串 / 缺省，展示前判空）；`productCount` 仅作接口字段存在，**专辑列表页与专辑卡片不得展示专辑内商品数量**（不渲染「N 件商品 / N products」等文案或角标），卡片只展示封面、专辑名、简介等 |
 | 专辑详情 | `sdk.collection.detail({routeName,page,size}, {signal})` → `{id,name,routeName,subtitle,description,coverImage,products:{total,records}}`；`products.total` 只用于分页判断，不当作专辑卡片文案 |
 
@@ -16,6 +20,10 @@
 **专辑副标题**：`sdk.collection.list` 与 `sdk.collection.detail` 的专辑对象提供 `subtitle`（专辑副标题，商家在专辑编辑中填写，`string | null`；未填写可能是 `null`、空字符串或缺省）。专辑卡片、专辑列表页、默认专辑模块、专辑商品页 / 专辑详情在 `subtitle` 非空时用 `textContent` 展示在专辑名下方或卡片标题下（单行省略、跟随卡片版式）；空值不渲染空元素、不占位；不得把 `description` 当副标题、不得写死文案，也不得因此显示商品数量（见上段）。
 
 结果主体展示真实结果，明确区分无结果与读取失败，失败时保留查询条件并允许重试。改关键词、专辑、排序或筛选时回到第一页，忽略旧请求的迟到响应。价格区间按主币的整数最小单位查询。排序可用 `price_asc`、`price_desc`、`newest`、`sales_desc`，默认排序可省略。页码从 1 开始，按 `page * size < total` 判断下一页。有效商品路由使用 `/products/{routeName}`，专辑使用 `/collections/{routeName}`。搜索独立页面用「页面组件 / 其他页面」，搜索词参数由目标装修页约定。
+
+列表需要支持刷新或分享当前筛选时，用 `sdk.navigation.updateQuery({...})` 把条件写回地址栏，初始化用 `sdk.navigation.query()` 读取；值为 `null` 删除该参数。参数名沿用平台列表约定：`q` 为关键词，`page` 为页码，`sort_by` 取 `price-ascending`、`price-descending`、`created-descending`、`best-selling`（查询时分别传 `price_asc`、`price_desc`、`newest`、`sales_desc`），`filter.p.tag_id` 为标签，`filter.v.price.gte` / `filter.v.price.lte` 为访客当前币种下的价格区间，查询前按当前币种汇率换回主币最小单位。跳转到其他路由时，SDK 默认不带上这些参数以及 `variant`、`return_to`。也可以直接使用[组件工具](component-basics.md#component-tools)的 `listing`。
+
+心愿按钮用 `sdk.wishlist.has(productId)` 判断状态，顾客点击时用 `sdk.wishlist.toggle(productId)` 切换，并按返回的布尔值更新显示。`productId` 为商品 `id` 字符串，非法值会抛错。心愿单只保存在当前浏览器的本店范围内，不同步账户，也不派发事件；同页其他组件需在各自操作后重新读取。受限预览只保存在内存中。
 
 三种商品列表的每条记录提供 `minOriginalPrice`。它是 `minPrice` 所取同一个规格的划线原价，币种和金额单位与 `minPrice` 相同。没有有效划线价时返回 `null`。卡片用这两个字段计算 `Save` 比例，切换币种时对两个金额作同样的换算。商品详情切换规格时，用该规格自己的 `price` 和 `originalPrice` 更新整行价格。
 

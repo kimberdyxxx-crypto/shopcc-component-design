@@ -1,5 +1,13 @@
 # 通用交付与分类
 
+## 装修版本与组件
+
+V2 和 V3 装修使用同一份商城 SDK。新组件的 minimumSdkVersion 与 x-editor.sdkVersion 均填写 2.26.0。组件只调用公开领域方法，不设置装修架构、交易接管或像素归属，也不自行发送成交事件。复制装修无需改写原件的版本声明。
+
+## 内容组合与商品上下文
+
+先检查工作台中可用组件和参数。存在 v2-content-composition 时，优先复用主副两栏 groups，每个条目有稳定且唯一的 id、type 和 label。image 使用 url 和 alt，text 与 link 使用 text，默认集合链接为 /collections/all。需要绑定商品时填写本店商品 routeName 到 productRoute，不能填写数字 ID。可在同一实例内组合 productImage、productTitle、price、variant、quantity 和 add。规格、数量、库存和忙碌状态按实例隔离。价格由商城货币方法换算，加购由商城 SDK 处理。不要在组件内补发像素事件或自行实现交易校验。旧页面保留原有组件及版本。
+
 ## 先决定交付对象
 
 每个组件交付一个采用 ShopCC V2 文件格式的 `<componentKey>.json`。把组件的 HTML、CSS 和 JS 分别写入同一 JSON 的 `htmlCode`、`cssCode` 和 `jsCode`，按[组件 Schema](component.schema.json)校验并附实际验证结果。通过 Admin2 导入或获授权的 MCP 装修草稿工具使用组件 JSON。独立 HTML 仅在需要试稿时提供，按[试稿指南](trial-preview-guide.md)与候选 JSON 保持同源。
@@ -153,6 +161,32 @@ context.onCleanup(() => placeholder.remove());
 - 所有当前店铺页面链接必须使用 `context.sdk.navigation`：动作跳转用 navigate，原生链接用 bindLink，链接字符串用 buildLink/buildUrl。店铺域名可能更换，禁止固化域名、直接硬编码站内 href 或用 location/window.open 绕过 SDK；相对路径也先交给 SDK。路由及业务查询参数由作者确定，当前域名和临时入口作用域由 SDK 处理。历史域名地址先确认店铺归属并转为路由，不能冒充外链放行。详见[站内导航规则](component-navigation.md#店铺内链接必须使用-sdk)。
 - 初始化必须独立可运行。列表或详情准备加载、无数据、失败等状态；异步响应只更新仍有效的实例。设计同时检查移动端和桌面端。配置字段应实际影响画面或交互，验收不只看 Schema。
 - 正式商城、授权装修预览、模板演示和独立组件预览的能力不同。模拟数据仅用于演示，发布前确认目标宿主的能力与权限。普通参数更新走现有预览链路。涉及参数、选择器或生命周期时读[编辑器指南](component-editor.md)。
+
+<a id="component-tools"></a>
+
+### 组件工具 componentTools
+
+`context.componentTools()` 基于同一个 SDK 提供 DOM、格式化和常用页面主体辅助，可选用。调用时会把 `context.root` 的内容替换为一个 `.cc-wrap` 容器（返回值的 `box`），未指定父节点的工具都挂到该容器。组件已经自建并挂载 DOM 时，不要再对 `context.root` 调用；需要单独使用某个工具时，传入以离屏元素作为 `root` 的 `context` 副本。工具内置的界面文字为英文，监听随 `context.signal` 清理。
+
+| 工具 | 用途 |
+| --- | --- |
+| `el(tag, text?, parent?, attributes?)` | 创建并追加元素，文字按纯文本写入 |
+| `link(label, path, parent?)`、`links(value)` | 创建已绑定 SDK 导航的站内链接；`links` 把参数中的 `[{label,path}]` 过滤为有效站内链接，无效项丢弃 |
+| `button(label, parent?, action?)` | 创建 `type="button"` 按钮；`action` 抛错时用 `message` 显示错误 |
+| `field(form,name,label,value?,type?,required?)`、`select(form,name,label,choices,value?)` | 带标签的输入框和下拉框，`choices` 为 `[value,text]` 数组 |
+| `message(text)` | 在容器内的 `role="status"` 区域显示提示 |
+| `image(src, alt, parent?)` | 校验 http(s) 地址后懒加载，加载失败自动移除；地址无效时不创建并返回 `undefined` |
+| `safeUrl(value, external?)` | 返回规范化地址，默认只接受本站，`external=true` 时接受外站 http(s)；无效时抛错 |
+| `integer(value, fallback, min, max)`、`id(name)` | 把参数解析为范围内的安全整数，否则返回 `fallback`；生成实例内唯一的元素 ID |
+| `currency()`、`cents(base, selected)`、`money(amount, selected)` | 分别对应 `sdk.currency.getDefault()`、`convertMinorUnits`、`formatMoney` |
+| `snapshot()`、`segment(prefix, id?)` | 分别对应 `sdk.cart.snapshot({signal})`、`sdk.navigation.segment` |
+| `load(work, target?)` | 执行异步渲染，期间显示加载状态和 `aria-busy`；内容不存在时显示提示及继续浏览链接，其他失败显示错误和重试按钮 |
+| `account()` | 未登录或会话失效时跳转登录页并返回 `false`，会话有效时返回 `true` |
+| `watchAccount()`、`accountVersion()` | 登录状态变化时清空容器并提示重新登录或刷新；记下 `accountVersion()`，响应返回时不一致即丢弃 |
+| `richText(html, parent?, {editorial?})` | 安全渲染富文本，过滤脚本、表单和外链样式，站内链接走 SDK 导航；文章与博客正文见[正文排版](component-editorial.md) |
+| `pager(page,total,size,parent,onPage)` | 渲染上一页、页码和下一页 |
+| `productCards(records, selected, parent?)` | 用商品列表记录渲染图片、名称和按 `selected` 币种换算的最低价卡片 |
+| `listing(mode)` | 渲染完整的全部商品（`all`）、专辑商品（`collection`）或搜索（`search`）主体，含关键词、排序、标签与价格筛选、分页和地址同步；读取组件参数 `title`、`pageSize`、`showSort`、`showFilters` |
 
 <a id="delivery-validation"></a>
 

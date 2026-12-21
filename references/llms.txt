@@ -1,5 +1,11 @@
 # ShopCC V2 组件制作指南
 
+若生成或校验工具返回 runtimeReview，请逐项核对 checks。NOT_RUN 表示工具只做了静态检查，不能作为组件交互或交易通过的证明。遇到 COMPONENT_TRACKING_REVIEW 时先核对目标宿主已接管的事件，避免重复发送。不要在现有宿主尚未接管某步骤时直接删除旧组件对应的事件调用。
+
+适用于生成、修改、转换和审查商城组件。组件文件统一交付可导入的 `<componentKey>.json`，并附验证记录。通过 Admin2 导入或获授权的 MCP 装修草稿工具使用组件 JSON。每个商城文档使用一份宿主 SDK 2.26.0，组件共享 `context.sdk`。
+
+本地构建新增 ShopCC.managedCommerce(context.sdk)，尚未上线。仅在目标宿主确认提供该能力时使用。先用 select([skuId], selected) 或 await update(skuId, quantity) 更新购物车，数量 0 表示移除。await quote(code) 返回当前选择、金额与币种，返回 null 表示结果已过期。仅在 canCheckout 为真时调用 await begin()，不要自行拼接结账参数。普通结账页由宿主决定是否接管事件，组件不得调用 ownCheckout 切换采集方。
+
 适用于生成、修改、转换和审查商城组件。组件文件统一交付可导入的 `<componentKey>.json`，并附验证记录。通过 Admin2 导入或获授权的 MCP 装修草稿工具使用组件 JSON。每个商城文档使用一份宿主 SDK 2.26.0，组件共享 `context.sdk`。
 
 ## 选择导入入口
@@ -71,8 +77,8 @@
 - [静态图文区块](examples/v2-open-feature-grid.json)展示可编辑内容、完整 JSON 结构和三档 `loadingBox`。
 - [菜单页脚](examples/v2-open-menu-footer.json)展示店铺菜单读取、子级链接和页脚定位。
 - [数字参数](examples/v2-open-number-field.json)展示数值控件的声明、单位与预览更新。
-- [结账表单](examples/v2-open-checkout-sdk.json)展示适配层接入和结账扩展槽位。
-- [支付结果页](examples/v2-open-payment-result-page.json)展示 `sdk.paymentResult.read`、状态渲染、稳定插槽和隔离预览。
+- [结账表单](examples/v2-open-checkout-sdk.json)展示宿主结账会话接入和结账扩展槽位。
+- [支付结果页](examples/v2-open-payment-result-page.json)展示 `sdk.paymentResult.watch` 自动刷新、稳定插槽和隔离预览（单次读取用 `read`）。
 
 按当前需求套用示例片段，最后核对相应业务契约及验收项。
 

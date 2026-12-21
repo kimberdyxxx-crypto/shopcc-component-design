@@ -19,6 +19,8 @@
 | --- | --- |
 | 读取当前详情标识 | `sdk.navigation.segment('/products')` 读已解码的商品 `routeName`。专辑、文章和博客传各自原有路由前缀。商家修改详情页公开地址时，组件沿用同一个前缀取值。缺少有效标识时跳过详情请求。 |
 | 跳转与链接 | `sdk.navigation.navigate(route, query)` 执行站内跳转。原生链接用 `sdk.navigation.bindLink(anchor, route, query)`，返回解绑函数。需要字符串时用 `sdk.navigation.buildLink(route, query)`。 |
+| 读写地址查询参数 | `sdk.navigation.query()` 返回当前 `URLSearchParams`。筛选、排序和页码同步到地址栏时，用 `sdk.navigation.updateQuery({page:2})` 保留其余参数并覆盖所传键，`replaceQuery(query)` 只保留所传参数。值为 `null` 删除该键，`undefined` 忽略。两者都替换当前历史记录，不重新加载页面。 |
+| 登录回跳链接 | `sdk.navigation.loginPath()` 返回带当前地址 `return_to` 的登录页链接。 |
 | 离开挽留 | `await sdk.navigation.requestExit(request, signal)` 决定是否执行原导航。插件用 `sdk.navigation.onExitIntent(kind, handler)` 注册离开处理器。 |
 | 打开 App | `sdk.navigation.appLink({url, fallbackUrl})` 校验 HTTPS 目标，可信点击中用 `sdk.navigation.openApp(target, event)`。预览中返回 `false`。 |
 | 读取所选导航菜单 | `await sdk.navigationData.get({id}, {signal})` 返回 `{id,name,menu}`。条目优先使用 `resolvedLink`。 |
@@ -26,7 +28,7 @@
 
 例如，专辑的公开地址改成 `/albums/summer` 后，组件仍使用 `sdk.navigation.segment('/collections')` 获取 `summer`。
 
-见[站内导航](component-navigation.md#店铺内链接必须使用-sdk)和[页头契约](component-navigation.md#header-contract)。
+见[站内导航](component-navigation.md#店铺内链接必须使用-sdk)和[页头契约](component-navigation.md#header-contract)。DOM、金额格式化、分页和商品列表主体等通用辅助见[组件工具](component-basics.md#component-tools)。
 
 <a id="visitor-preferences"></a>
 
@@ -51,6 +53,8 @@
 | 商品详情 | `await sdk.product.detail({routeName}, {signal})` 返回商品详情（含 `subtitle` 商品副标题）。按实际规格、SKU 和库存决定购买能力。 |
 | 商品搜索与分页 | `await sdk.product.page({keyword,page,size}, {signal})` 返回 `{records,total}`，空数组表示当前条件无记录。 |
 | 专辑列表与详情 | `await sdk.collection.list({}, {signal})` 读取专辑列表（含 `subtitle` 专辑副标题，未填可能为 null / 空串 / 缺省）。详情用 `await sdk.collection.detail({routeName,page,size}, {signal})`，分页商品位于 `products.records`。 |
+| 标签与名称索引 | `await sdk.tag.list({}, {signal})` 返回全店标签 `{id,name,color}`。`await sdk.product.titles({}, {signal})` 返回上架商品 `{routeName,name}`，用于联想和快速跳转。 |
+| 心愿单 | `sdk.wishlist.has(productId)` 判断，`sdk.wishlist.toggle(productId)` 切换并返回新状态。只存在当前浏览器的本店范围内，不同步账户。 |
 | 真实评价 | 评分摘要用 `sdk.review.summary`，商品评价用 `sdk.review.page`，全店评价用 `sdk.review.allPage`。参数和返回字段见[评价契约](component-catalog.md#catalog-reviews)。订单评价删除用 `sdk.review.v2.remove({reviewId}, {signal})`（`reviewId` 来自 `sdk.review.v2.order` 返回行，返回 `{reviewId, deleted: true}`），见[已评价的修改与删除](component-catalog.md#review-edit-delete)。 |
 
 见[商品详情签名](component-catalog.md#product-detail-sdk-signatures)和[商品与专辑列表](component-catalog.md#catalog-lists)。
@@ -77,9 +81,11 @@
 | --- | --- |
 | 购物车优惠码试算 | `sdk.discount.apply({currency,items,discountCodes}, {signal})` 返回真实试算与拒绝原因，可在购物车和抽屉使用。按规则补充邮箱或配送条件。见[APPLY 示例](component-cart.md#cart-discount-apply)。 |
 | 读取结账选项 | `sdk.country.list({signal})`、`sdk.shipping.methods({}, {signal})`、`sdk.payment.methods({}, {signal})`，按本次输入展示实际可用选项。 |
-| 报价与提交 | `await sdk.checkout.quote(quoteInput, {signal})` 报价，`await sdk.order.createV2(orderInput, {signal})` 提交。按结账契约分别构造报价和订单参数。报价变化后等待用户确认。 |
+| 报价与提交 | `sdk.checkout.snapshot({signal})` 获取选中商品。普通会话 `sdk.checkout.createSession({signal})`，代客会话 `sdk.checkout.createAssistedSession(signal)`。先 calculate，再 submit，卸载时 dispose。 |
+| 提交前扩展 | 平台视图用 `sdk.checkout.mountExtensions(actions, config)`，分步在最终复核时调用 `setVisible(true)`，其他步骤隐藏；提交前 `accepted()` 返回 false 时聚焦复选框并中止。 |
+| 支付结果监听 | `sdk.paymentResult.watch({signal,onState})` 管理可见性、轮询时限和结果事件。只读核实可用 `sdk.paymentResult.inspect({signal})`，状态分类用 `sdk.paymentResult.state(status)`。 |
 | 解析本次支付动作 | `sdk.checkout.paymentTarget(result)` 返回 `{type,url}`，`type` 为 `iframe`、`redirect` 或 `result`。付款状态以查询结果为准。 |
-| 核实未知结果与读取支付状态 | 已有订单号时用 `sdk.checkout.refreshPending(orderNo, {signal})` 核实普通结账的未知结果。新制支付结果页用 `sdk.paymentResult.read(renderResult, {signal})`，由 SDK 按当前路由查单、先渲染再分发结果。 |
+| 核实未知结果与读取支付状态 | 已有订单号时用 `sdk.checkout.refreshPending(orderNo, {signal})` 核实普通结账的未知结果。需要自动刷新的支付结果页用 `sdk.paymentResult.watch({signal,onState})`；单次读取用 `sdk.paymentResult.read(renderResult, {signal})`，由 SDK 按当前路由查单、先渲染再分发结果。 |
 | 成功与失败通知 | 结果组件用 `sdk.paymentResult.onPaymentSuccess(handler, {consumerId, signal})` 与 `onPaymentFailure` 注册。插件通过宿主订阅 `payment.succeeded` 和 `payment.failed`。 |
 
 见[结账与支付动作](component-payment.md#checkout-flow)、[支付结果状态](component-payment.md#payment-result)及[结账适配层、表单和恢复流程](checkout-integration.md)。
@@ -91,7 +97,8 @@
 | 用途 | 调用与结果 |
 | --- | --- |
 | 登录和会话 | 用户主动操作后用 `sdk.auth.sendCode({email}, {signal})` 和 `sdk.auth.verifyCode({email,code}, {signal})`。会话核对用 `sdk.auth.me({signal})`，退出用 `sdk.auth.logout()`。 |
-| 我的订单 | `sdk.order.list({page,size}, {signal})` 返回 `{total,records}`。登录后详情用 `sdk.order.detail({id}, {signal})`，独立物流用 `sdk.order.shipment({orderId}, {signal})`。 |
+| 我的订单 | `sdk.order.list({page,size}, {signal})` 返回 `{total,records}`。登录后详情用 `sdk.order.detail({id}, {signal})`，独立物流用 `sdk.order.shipment({orderId}, {signal})`。待付款订单可由顾客确认后 `sdk.order.cancel({id, reason?}, {signal})`。 |
+| 个人资料与地址 | `sdk.customer.profile({}, {signal})` 和 `sdk.customer.addresses({}, {signal})` 读取，`sdk.customer.updateProfile(changes, {signal})` 只更新所传字段。字段见[账户与订单](component-account.md)。 |
 | 文章与博客 | `sdk.article.detail({slug}, {signal})` 或 `sdk.blog.detail({slug}, {signal})` 返回对应详情。列表用各自的 `page({page,size}, {signal})`，返回 `{total,records}`。 |
 | 邮件订阅 | 用户主动提交时调用 `await sdk.newsletter.subscribe({email}, {signal})`。返回 `{status}`，区分 `subscribed` 和 `already_subscribed`；失败由 SDK 抛出。 |
 

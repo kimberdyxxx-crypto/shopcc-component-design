@@ -23,7 +23,7 @@
 5. **插槽**：按验收表留稳定 `data-plugin-slot`；空槽不占布局；同名槽每页唯一；刷新时保留槽节点。
 6. **等待态**：首屏关键异步纳入顶层等待；未就绪区域无文字；切换对象立即撤下失效内容；防重复提交。
 7. **生命周期**：用 `context.signal` 取消请求；计时器、订阅、弹层、媒体在 `context.onCleanup` 或 signal 中释放。
-8. **结账**：优先内联 [shopcc-checkout.js](checkout/shopcc-checkout.js)；返回购物车/继续购物用 `sdk.navigation.requestExit`；支付结果新制用 `sdk.paymentResult.read`。
+8. **结账**：优先直接用宿主 `sdk.checkout.createSession` / `createAssistedSession`（`calculate` → `submit`，卸载 `dispose`，读取上下文用 `sdk.checkout.snapshot`；旧版 [shopcc-checkout.js](checkout/shopcc-checkout.js) 适配层委托同一会话）；缺少会话方法时停止提交并提示宿主未升级，禁止自写创单。返回购物车/继续购物用 `sdk.navigation.requestExit`；提交前扩展用 `transactionExtensions` + `mountExtensions` / `accepted()`；支付结果自动刷新用 `sdk.paymentResult.watch`（单次读取用 `read`）。
 9. **不覆盖系统 Key**：上传包不得使用已占用的 `classic-*` / `v2-default-*` / `payment-result` 等系统 `componentKey`。
 
 ## 3. functions 声明

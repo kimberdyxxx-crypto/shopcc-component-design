@@ -2582,3 +2582,24 @@ declare namespace ShopccV2 {
     export function mountOrderReviews(context: ComponentContext, order: NativeData): Promise<void>;
     export {};
 }
+declare namespace ShopccV2 {
+    function managedCommerce(sdk: Sdk): {
+        quote: (rawCode?: string) => Promise<{
+            items: Record<string, any>[];
+            subtotal: number;
+            discount: number;
+            total: number;
+            currency: string;
+        } | null>;
+        begin: () => Promise<void>;
+        buyNow: (skuId: string, quantity: number) => Promise<void>;
+        ownCheckout: () => void;
+        update: (skuId: string, quantity: number) => Promise<{
+            items: Record<string, any>[];
+            currency: Currency;
+            subtotalCents: number;
+        }>;
+        select: (ids: string[], selected: boolean) => void;
+        readonly canCheckout: boolean;
+    };
+}
