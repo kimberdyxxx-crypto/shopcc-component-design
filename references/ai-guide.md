@@ -609,6 +609,8 @@ if (typeof context.onParamsChange === 'function') context.onParamsChange(render)
 
 要给商家选专辑（组件随后按专辑取商品）时，把选项源换成 `getCollectionRoutes`：`{"type":"string","title":"专辑","default":"","x-editor":{"control":"text","options":"getCollectionRoutes","allowCustom":false}}`，保存的是 routeName，面板按值查名称显示**专辑名**；用 `getCollections` 时输入框会直接显示存进去的专辑 ID（数字编号）。
 
+专辑列表类区块组件（不是 `pageType:"专辑列表页"` 的页面主体）要多选专辑并支持增减时，用对象数组而不是单专辑字段：`{"type":"array","title":"专辑列表","x-editor":{"itemLabel":"专辑"},"items":{"type":"object","properties":{"collectionRouteName":{"type":"string","title":"专辑","default":"","x-editor":{"control":"select","options":"getCollectionRoutes"}}}}}`，字段 key 用 `collections`，每项都保存专辑 routeName，面板按值查名称显示专辑名；工作台数组控件原生提供添加、上移、下移、删除。`defaultParams` 给 `collections:[{"collectionRouteName":""}]`，空项 / 空数组时组件回退 `sdk.collection.list` 展示全店专辑（受 `limit` 限制），所选非空时按数组顺序取专辑展示。不要用 `getCollections` 存 ID，也不要只提供一个单专辑字段。
+
 [跳转目标选择器试稿与操作示例](component-editor.md#link-target-picker)写明了对象字段、弹窗来源和回显规则。
 
 <a id="component-categories"></a>
@@ -1143,6 +1145,7 @@ try {
 | 连点重复加购 | pending必须在await之前置true并禁用按钮，错误后恢复，不只改变按钮文案 |
 | 换规格后仍加旧SKU | 点击时重新读取当前SKU与数量，不能固定第一次初始化的闭包值 |
 | 专辑字段显示一串数字编号（如 2136395248723972096） | 字段用了 `options:"getCollections"`（保存专辑 ID）；改成 `options:"getCollectionRoutes"`（保存 routeName，工作台面板按值查名称显示专辑名，`sdk.collection.detail({routeName})` 直接可用） |
+| 专辑列表组件只能配一个专辑、面板不能增减专辑 | 配置改成 `type:"array"` 的多专辑数组（`collections`，每项 `collectionRouteName`，`x-editor.options:"getCollectionRoutes"`），工作台数组控件支持添加 / 上移 / 下移 / 删除；不要只放一个单专辑字段；空数组回退 `sdk.collection.list` |
 | 选完规格却选不中 SKU / 加购按钮不可用 | `skus[].specs` 的键是 `attr[].id`、值是该组 `attr[].values[].id`：用 `specs[String(attr.id)]` 读值 ID 再到该组 `values` 找同 `id` 的选项；值 ID 只在所属属性内唯一，不能当数组下标（旧实现按下标对齐会错）；旧数据按组名 / 组下标兜底 |
 | 大编号商品 / 评价读不到、编号被舍入 | 商品 / 专辑 / 规格 / 订单编号保持十进制字符串，不 `Number()` / `parseInt` / 一元加号；`sdk.review.page({productId: product.id})` 传原始字符串；嵌套 JSON 文本的大整数用 `ShopCC.parseIdJson(raw)`；遇到 `UNSAFE_NUMERIC_ID` / `REVIEW_PRODUCT_ID_INVALID` 从原始数据重读字符串，不把舍入后的数字转字符串重试 |
 | 声明式商品组件导入报 `jsCode` / 元素不合法 | 顶层写了 `businessBinding` 时 `jsCode` 必须为空字符串；元素用 `data-sc-widget` / `data-sc-bind` / `data-sc-action` 标记（`product.detail` 七个必需元素齐全），`capabilities` 写在 `businessBinding` 里而不是 `params`；精简组件按 `component-compact.schema.json` 校验 |

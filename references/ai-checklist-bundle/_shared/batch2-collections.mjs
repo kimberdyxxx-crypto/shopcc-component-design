@@ -1,5 +1,22 @@
 /** 第 2 批续：选项卡、单商品、专辑列表/卡片/轨道/专辑商品页 */
 
+const collectionMultiSelect = () => ({
+  type: 'array',
+  title: '专辑列表',
+  'x-editor': { itemLabel: '专辑' },
+  items: {
+    type: 'object',
+    properties: {
+      collectionRouteName: {
+        type: 'string',
+        title: '专辑',
+        default: '',
+        'x-editor': { control: 'select', options: 'getCollectionRoutes' },
+      },
+    },
+  },
+});
+
 const LB = {
   section: {
     desktop: { width: '100%', height: 420 },
@@ -145,32 +162,47 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(load);
     acceptanceRef: 'classic-collection-card-list',
     componentKey: 'ai-checklist-collection-card-list',
     componentName: 'AI-专辑卡片',
-    description: '专辑卡片列表：routeName 进详情，缺图回退，整组 catalog-section-after。',
+    description: '专辑卡片列表：可增减多个专辑（按顺序展示），空数组回退全店专辑；整组 catalog-section-after。',
     category: '专辑',
     functions: ['catalog-section'],
     loadingBox: LB.section,
-    propertyOrder: ['limit'],
-    defaultParams: { limit: 12 },
-    properties: { limit: { type: 'number', title: '最多显示', default: 12 } },
+    propertyOrder: ['collections', 'limit'],
+    defaultParams: { collections: [{ collectionRouteName: '' }], limit: 12 },
+    properties: {
+      collections: collectionMultiSelect(),
+      limit: { type: 'number', title: '最多显示', default: 12 },
+    },
     htmlCode: `<section class="ai-ccards"><div class="ai-ccards__grid" data-grid></div><div data-plugin-slot="catalog-section-after"></div><p data-status></p></section>`,
-    cssCode: `.ai-ccards{padding:12px;font-family:system-ui,sans-serif}.ai-ccards__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}.ai-ccards a{display:block;text-decoration:none;color:#111;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden}.ai-ccards img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#f8fafc}.ai-ccards .body{padding:8px;font-size:13px}`,
+    cssCode: `.ai-ccards{padding:12px;font-family:system-ui,sans-serif}.ai-ccards__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}.ai-ccards a{display:block;text-decoration:none;color:#111;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden}.ai-ccards img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#f8fafc}.ai-ccards .body{padding:8px;font-size:13px}.ai-ccards .sub{color:#64748b;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}`,
     jsBody: `
 const root=context.root,sdk=context.sdk,signal=context.signal;
 let seq=0;
+function pickedRoutes(){
+  const raw=Array.isArray(context.params?.collections)?context.params.collections:[];
+  const seen=new Set(); const out=[];
+  raw.forEach((item)=>{
+    const route=String(typeof item==='string'?item:(item?.collectionRouteName||'')).trim();
+    if(route&&!seen.has(route)){ seen.add(route); out.push(route); }
+  });
+  return out;
+}
 async function load(){
   const my=++seq; const grid=root.querySelector('[data-grid]'); if(!grid) return; grid.replaceChildren(); setText(root.querySelector('[data-status]'),'');
   try{
     const list=await sdk.collection.list({}, {signal});
     if(my!==seq) return;
+    const all=Array.isArray(list)?list:[];
+    const routes=pickedRoutes();
+    const chosen=routes.map((r)=>all.find((c)=>String(c?.routeName||'')===r)).filter(Boolean);
     const limit=Math.max(1,Number(context.params?.limit)||12);
-    const rows=(list||[]).slice(0,limit);
+    const rows=(routes.length?chosen:all).slice(0,limit);
     if(!rows.length){ setText(root.querySelector('[data-status]'),'No collections.'); return; }
     for(const c of rows){
       const a=document.createElement('a');
       const img=document.createElement('img'); const src=withImageWidth(c.coverImage||'',640); if(src) img.src=src; img.alt=c.name||'';
       const body=document.createElement('div'); body.className='body';
-      body.textContent=c.name||'';
-      if(c.productCount!=null){ const meta=document.createElement('div'); meta.textContent=String(c.productCount)+' products'; body.append(meta); }
+      const name=document.createElement('div'); name.textContent=c.name||''; body.append(name);
+      if(c.subtitle){ const sub=document.createElement('div'); sub.className='sub'; sub.textContent=c.subtitle; body.append(sub); }
       a.append(img,body); grid.append(a);
       bindAnyLink(sdk,a,c.routeName?('/collections/'+c.routeName):'',signal);
     }
@@ -223,34 +255,52 @@ await load();
     acceptanceRef: 'v2-default-collections',
     componentKey: 'ai-checklist-collections',
     componentName: 'AI-默认专辑模块',
-    description: '默认专辑模块区块，整组 catalog-section-after。',
+    description: '默认专辑模块区块：可增减多个专辑（按顺序展示），空数组回退全店专辑；整组 catalog-section-after。',
     category: '专辑',
     functions: ['catalog-section'],
     loadingBox: LB.section,
-    propertyOrder: ['title', 'limit'],
-    defaultParams: { title: 'Collections', limit: 8 },
+    propertyOrder: ['title', 'collections', 'limit'],
+    defaultParams: { title: 'Collections', collections: [{ collectionRouteName: '' }], limit: 8 },
     properties: {
       title: { type: 'string', title: '标题', default: 'Collections' },
+      collections: collectionMultiSelect(),
       limit: { type: 'number', title: '数量', default: 8 },
     },
     htmlCode: `<section class="ai-col"><h2 data-title></h2><div class="ai-col__grid" data-grid></div><div data-plugin-slot="catalog-section-after"></div><p data-status></p></section>`,
-    cssCode: `.ai-col{padding:16px;font-family:system-ui,sans-serif}.ai-col h2{margin:0 0 12px;font-size:22px}.ai-col__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.ai-col a{display:block;text-decoration:none;color:#111}.ai-col img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#f1f5f9}`,
+    cssCode: `.ai-col{padding:16px;font-family:system-ui,sans-serif}.ai-col h2{margin:0 0 12px;font-size:22px}.ai-col__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.ai-col a{display:block;text-decoration:none;color:#111}.ai-col img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#f1f5f9}.ai-col .sub{color:#64748b;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}`,
     jsBody: `
 const root=context.root,sdk=context.sdk,signal=context.signal;
+let seq=0;
+function pickedRoutes(){
+  const raw=Array.isArray(context.params?.collections)?context.params.collections:[];
+  const seen=new Set(); const out=[];
+  raw.forEach((item)=>{
+    const route=String(typeof item==='string'?item:(item?.collectionRouteName||'')).trim();
+    if(route&&!seen.has(route)){ seen.add(route); out.push(route); }
+  });
+  return out;
+}
 async function load(){
+  const my=++seq;
   setText(root.querySelector('[data-title]'), context.params?.title||'');
   const grid=root.querySelector('[data-grid]'); if(!grid) return; grid.replaceChildren(); setText(root.querySelector('[data-status]'),'');
   try{
     const list=await sdk.collection.list({}, {signal});
-    const rows=(list||[]).slice(0, Math.max(1,Number(context.params?.limit)||8));
+    if(my!==seq) return;
+    const all=Array.isArray(list)?list:[];
+    const routes=pickedRoutes();
+    const chosen=routes.map((r)=>all.find((c)=>String(c?.routeName||'')===r)).filter(Boolean);
+    const limit=Math.max(1,Number(context.params?.limit)||8);
+    const rows=(routes.length?chosen:all).slice(0,limit);
     if(!rows.length){ setText(root.querySelector('[data-status]'),'No collections.'); return; }
     for(const c of rows){
       const a=document.createElement('a');
       const img=document.createElement('img'); const src=withImageWidth(c.coverImage||'',640); if(src) img.src=src; img.alt=c.name||'';
-      const t=document.createElement('div'); t.textContent=c.name||'';
-      a.append(img,t); grid.append(a); bindAnyLink(sdk,a,c.routeName?('/collections/'+c.routeName):'',signal);
+      const t=document.createElement('div'); t.textContent=c.name||''; a.append(img,t);
+      if(c.subtitle){ const sub=document.createElement('div'); sub.className='sub'; sub.textContent=c.subtitle; a.append(sub); }
+      grid.append(a); bindAnyLink(sdk,a,c.routeName?('/collections/'+c.routeName):'',signal);
     }
-  }catch{ setText(root.querySelector('[data-status]'),'Failed.'); }
+  }catch{ if(my!==seq)return; setText(root.querySelector('[data-status]'),'Failed.'); }
 }
 await load();
 if(typeof context.onParamsChange==='function') context.onParamsChange(load);

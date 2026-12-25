@@ -195,7 +195,7 @@
       ],
       "category": "专辑",
       "status": "generated",
-      "bytes": 12177
+      "bytes": 13238
     },
     {
       "componentKey": "ai-checklist-collection-list-page",
@@ -247,7 +247,7 @@
       ],
       "category": "专辑",
       "status": "generated",
-      "bytes": 11959
+      "bytes": 13239
     },
     {
       "componentKey": "ai-checklist-content-list",
@@ -850,5 +850,5 @@
       "bytes": 11688
     }
   ],
-  "updatedAt": "2026-12-25T10:03:40.685Z"
+  "updatedAt": "2026-12-25T12:08:39.207Z"
 }

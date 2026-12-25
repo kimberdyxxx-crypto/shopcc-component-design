@@ -73,7 +73,7 @@ SDK 简称见[五项约束的适用规则](#five-component-requirements)。每�
 1. 新组件交付一个标准 JSON，按实际用途填写 `category`、页面主体的 `pageType` 及已承担的 `functions`，两处 SDK 版本声明均为 2.26.0。给需要维护的素材、文案和业务配置声明可编辑字段，实际验证修改、清空和恢复默认值。页面主体和可独立复用的区块分别交付。 [交付格式与检查](component-basics.md) · [工作台参数约束](component-editor.md)
 2. 业务调用使用宿主提供的公开 SDK。CSS、DOM 与事件限定在实例范围，遵守 CSP。等待首屏异步数据并提供三档 `loadingBox`。请求、动画、监听与计时器随实例销毁；切换参数时旧响应不得覆盖新选择。素材为空、网络失败时保留可用的界面和操作反馈。受管图片按实际展示尺寸给 URL 设置 `width`，图片清空时撤下旧资源。 [加载与交互约束](component-basics.md#content-and-pending-states) · [图片规格](component-basics.md#image-width-contract)
 3. 站内跳转用 SDK，商品和专辑使用 `routeName`，文章和博客使用 `slug`。显示金额须核对来源、单位和币种。按所承担的全部业务留稳定插槽，空槽不占布局，同名槽每页唯一；纯展示按豁免执行。试稿使用隔离数据，上线验收用目标店实际组合。
-4. 需要按专辑读取数据的组件，「专辑」配置字段用 `x-editor.options:"getCollectionRoutes"`（保存 routeName，面板按值查名称显示专辑名），不用 `getCollections`（存专辑 ID、输入框直接显示数字编号）。 [导航约束](component-navigation.md) · [金额与插槽](component-shared.md)
+4. 需要按专辑读取数据的组件，「专辑」配置字段用 `x-editor.options:"getCollectionRoutes"`（保存 routeName，面板按值查名称显示专辑名），不用 `getCollections`（存专辑 ID、输入框直接显示数字编号）。专辑列表类区块组件（不是 `pageType:"专辑列表页"` 的页面主体）配置里用可增减的多专辑数组（每项 `collectionRouteName` 用 `getCollectionRoutes`），不能只放一个单专辑字段；按所选顺序展示，空数组回退 `sdk.collection.list`。 [导航约束](component-navigation.md) · [金额与插槽](component-shared.md)
 
 「必做」按组件承担的角色验收。同类页头、页脚、全部商品页、商品详情、结账和支付结果各选一个可用版本。经典商品列表用作搜索时为选做。单商品站可由首页直达商品详情。采用文章模板承载政策时，文章内容为必做。专辑作为主要购物入口时，专辑列表和专辑商品页也纳入该店必做。
 
@@ -142,9 +142,9 @@ SDK 简称见[五项约束的适用规则](#five-component-requirements)。每�
 | 默认商品轮播 `v2-default-product-carousel` | 选做 | `sdk.product.page` 或 `sdk.collection.detail`；站内导航和动态价格能力；快捷加购接 `sdk.product.detail`、`sdk.cart.add`，联动抽屉用 `sdk.cart.open` | 核对店铺或专辑数据范围、切换和商品详情入口，整组后留槽 | 有真实商品组留 `catalog-section-after` 或约定唯一槽 | 动态币价订阅 `currency:changed`；加购成功才通知抽屉 | 初始化并等待实际商品；换数据源取消旧读取；卸载释放计时器、监听和价格绑定 |
 | 商品选项卡 `classic-product-tabs` | 选做 | 各页签使用商品列表读取或 `sdk.collection.detail`；站内导航；动态币价接价格能力 | 选中页签与实际商品组对应；切换异步数据时清除旧内容，键盘可操作 | 整组真实商品后留 `catalog-section-after` 或约定唯一槽 | 动态币价订阅 `currency:changed` | 加载默认页签；切换时清除上一组内容并废弃响应；卸载清理标签和查询 |
 | 单个商品 `classic-single-product` | 选做 | `sdk.product.detail`、动态价格能力；有购买接 `sdk.cart.add`；站内导航 | 按配置加载真实商品，链接、价格和可选 SKU 对应；启用加购时检查库存、数量和错误 | 独立单商品区块免内部槽；承担详情主体时用详情槽 | 动态币价订阅 `currency:changed`；加购成功后按需打开抽屉 | 读取配置的商品；切换商品重置 SKU；卸载清理请求、规格操作和价格绑定 |
-| 专辑卡片 `classic-collection-card-list` | 选做 | 动态专辑用 `sdk.collection.list`；站内导航 | 用专辑路由打开正确详情，缺图与空列表有回退，有真实列表时整组后留槽 | 有真实列表留 `catalog-section-after` 或约定唯一槽 | 无业务钩子 | 按已选范围挂载卡片；变更来源时忽略旧响应；卸载解绑卡片和读取 |
+| 专辑卡片 `classic-collection-card-list` | 选做 | 动态专辑用 `sdk.collection.list`；站内导航 | 用专辑路由打开正确详情，缺图与空列表有回退，有真实列表时整组后留槽 | 有真实列表留 `catalog-section-after` 或约定唯一槽 | 无业务钩子 | 按已选多专辑数组顺序挂载卡片（可增减），空数组回退全店专辑；变更来源时忽略旧响应；卸载解绑卡片和读取 |
 | 专辑列表页 `classic-collection-list-page` | 选做 | `sdk.collection.list`、站内导航 | 展示本店专辑，处理空态、无封面及失败，结果区后留槽 | `catalog-results-after` | 无业务钩子 | 首次读取店铺专辑；重试只更新当前结果区；卸载取消读取和链接绑定 |
-| 默认专辑模块 `v2-default-collections` | 选做 | `sdk.collection.list`、站内导航 | 可按实际配置显示专辑和卡片，检查图片、链接及整组扩展位 | 有真实列表留 `catalog-section-after` 或约定唯一槽 | 无业务钩子 | 初次加载专辑；配置变化按当前选择更新；卸载取消读取和链接绑定 |
+| 默认专辑模块 `v2-default-collections` | 选做 | `sdk.collection.list`、站内导航 | 可按已选多专辑数组（可增减）显示专辑和卡片，空数组回退全店专辑；检查图片、链接及整组扩展位 | 有真实列表留 `catalog-section-after` 或约定唯一槽 | 无业务钩子 | 初次加载专辑；配置变化按当前专辑数组更新；卸载取消读取和链接绑定 |
 | 3D 专辑轮播 `v2-collection-orbit` | 选做 | `sdk.collection.detail`、站内导航；显示动态币价接价格能力 | 卡片取自所选专辑，商品图片、价格和详情链接对应。触屏和键盘可浏览，动画可降级 | 有真实商品组留 `catalog-section-after` 或约定唯一槽 | 动态币价订阅 `currency:changed` | 等待当前专辑商品；换专辑重置轮播位置；卸载释放拖动、动画和价格绑定 |
 | 专辑商品页 `v2-collection-products-press` | 选做 | `sdk.navigation.segment`、`sdk.collection.detail`、站内导航；动态币价接价格能力 | 绑定实际专辑路由、核对同专辑分页、空专辑和失败；存在按压交互时验证触屏入口，结果区后留槽 | `catalog-results-after` | 动态币价订阅 `currency:changed` | 读取当前专辑；翻页只更新同专辑；卸载取消请求、观察器和按压交互 |
 | 经典商品详情 `classic-product-detail` | 必做 | 商品详情读取、动态价格能力、`sdk.cart.add`；承载立即购买或抽屉时用对应导航或 `sdk.cart.open` | 按实际商品切换 SKU、图片、价格和库存，检查非法规格、数量上限与购买槽 | 详情槽 | 动态币价订阅 `currency:changed`；加购成功才触发后续购买导航或抽屉 | 等待当前商品及价格；规格切换同步图片、库存及金额；卸载取消请求、购买界面回写和订阅 |
