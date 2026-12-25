@@ -62,7 +62,7 @@ export const batch1 = [
     },
     properties: {
       brandName: { type: 'string', title: '品牌名', default: 'Store' },
-      logoUrl: { type: ['string', 'null'], title: 'Logo', default: '', 'x-editor': { control: 'image' } },
+      logoUrl: { type: ['string', 'null'], title: '品牌标志图片', default: '', 'x-editor': { control: 'image' } },
       ...menuField,
       manualLinks: {
         type: 'array',
@@ -284,7 +284,7 @@ if (typeof context.onParamsChange === 'function') {
     },
     properties: {
       brandName: { type: 'string', title: '品牌名', default: 'Store' },
-      logoUrl: { type: ['string', 'null'], title: 'Logo', default: '', 'x-editor': { control: 'image' } },
+      logoUrl: { type: ['string', 'null'], title: '品牌标志图片', default: '', 'x-editor': { control: 'image' } },
       ...menuField,
       manualLinks: {
         type: 'array',

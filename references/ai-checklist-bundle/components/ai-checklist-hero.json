@@ -86,6 +86,9 @@
               "title": "按钮链接"
             }
           }
+        },
+        "x-editor": {
+          "itemLabel": "幻灯片"
         }
       }
     }

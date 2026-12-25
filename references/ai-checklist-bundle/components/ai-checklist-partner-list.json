@@ -80,6 +80,9 @@
               "title": "文案"
             }
           }
+        },
+        "x-editor": {
+          "itemLabel": "合作伙伴"
         }
       }
     }

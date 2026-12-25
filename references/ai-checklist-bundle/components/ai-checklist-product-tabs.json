@@ -68,9 +68,12 @@
             },
             "collectionRouteName": {
               "type": "string",
-              "title": "专辑 routeName"
+              "title": "专辑路径标识"
             }
           }
+        },
+        "x-editor": {
+          "itemLabel": "页签"
         }
       }
     }

@@ -282,6 +282,46 @@ const {
 } = __kit;
 `;
 
+/** 数组字段默认条目名（面板显示「幻灯片 1」而不是「条目 1」）。 */
+const ARRAY_ITEM_LABELS = {
+  slides: '幻灯片',
+  columns: '栏目',
+  manualLinks: '导航链接',
+  cards: '卡片',
+  steps: '层级',
+  channels: '客服渠道',
+  images: '图片',
+  cells: '媒体单元',
+  rows: '图文',
+  partners: '合作伙伴',
+  tabs: '页签',
+  badges: '徽标',
+};
+
+/**
+ * 递归补齐数组字段的中文 itemLabel，并把指向非文字字段的 itemTitleField 去掉。
+ * 已有 itemLabel / 指向文字字段的 itemTitleField 不覆盖。
+ */
+export function normalizePanelLabels(props) {
+  Object.entries(props || {}).forEach(([key, field]) => {
+    if (!field || typeof field !== 'object') return;
+    if (field.type === 'array') {
+      const xe = field['x-editor'] || (field['x-editor'] = {});
+      const titleField = String(xe.itemTitleField || '');
+      if (titleField && !/^(title|label|name|text|heading|question|answer|summary|caption|alt)$/.test(titleField)) {
+        delete xe.itemTitleField;
+      }
+      if (!xe.itemLabel && !xe.itemTitleField) {
+        const derived = String(field.title || '').replace(/[（(].*$/, '').trim();
+        const generic = !derived || /^(条目|内容|项|值|列表|数据|伙伴|渠道|单元|行)$/.test(derived);
+        xe.itemLabel = ARRAY_ITEM_LABELS[key] || (generic ? '内容' : derived);
+      }
+      if (field.items && field.items.properties) normalizePanelLabels(field.items.properties);
+    }
+    if (field.properties) normalizePanelLabels(field.properties);
+  });
+}
+
 /**
  * @param {string} body 作者逻辑
  * @param {{ useCheckoutAdapter?: boolean }} [opts]
@@ -332,6 +372,7 @@ export function makeJson(spec) {
     schemaExtras,
   } = spec;
 
+  normalizePanelLabels(properties);
   const paramsSchema = {
     type: 'object',
     ...(schemaExtras || {}),

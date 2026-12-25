@@ -54,7 +54,7 @@ export const batch1More = [
           type: 'object',
           properties: {
             title: { type: 'string', title: '栏目标题' },
-            links: { type: 'array', items: linkItem },
+            links: { type: 'array', title: '栏目链接', items: linkItem },
           },
         },
       },
@@ -194,7 +194,7 @@ if (typeof context.onParamsChange === 'function') context.onParamsChange((p) => 
           type: 'object',
           properties: {
             title: { type: 'string', title: '标题' },
-            links: { type: 'array', items: linkItem },
+            links: { type: 'array', title: '栏目链接', items: linkItem },
           },
         },
       },

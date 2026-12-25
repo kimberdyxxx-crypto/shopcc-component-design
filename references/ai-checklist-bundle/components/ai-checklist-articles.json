@@ -60,7 +60,7 @@
             },
             "slug": {
               "type": "string",
-              "title": "slug"
+              "title": "文章标识"
             },
             "summary": {
               "type": "string",
@@ -75,7 +75,10 @@
             }
           }
         },
-        "default": []
+        "default": [],
+        "x-editor": {
+          "itemLabel": "配置型卡片"
+        }
       }
     }
   }

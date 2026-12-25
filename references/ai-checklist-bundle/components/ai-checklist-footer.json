@@ -82,6 +82,7 @@
             },
             "links": {
               "type": "array",
+              "title": "栏目链接",
               "items": {
                 "type": "object",
                 "properties": {
@@ -105,9 +106,15 @@
                     "title": "说明"
                   }
                 }
+              },
+              "x-editor": {
+                "itemLabel": "栏目链接"
               }
             }
           }
+        },
+        "x-editor": {
+          "itemLabel": "栏目"
         }
       },
       "contact": {

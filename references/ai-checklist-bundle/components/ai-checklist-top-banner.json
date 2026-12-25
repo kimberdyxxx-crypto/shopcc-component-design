@@ -75,6 +75,9 @@
               "title": "说明"
             }
           }
+        },
+        "x-editor": {
+          "itemLabel": "公告"
         }
       },
       "dismissible": {

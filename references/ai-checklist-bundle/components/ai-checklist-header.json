@@ -69,7 +69,7 @@
           "string",
           "null"
         ],
-        "title": "Logo",
+        "title": "品牌标志图片",
         "default": "",
         "x-editor": {
           "control": "image"
@@ -99,6 +99,9 @@
               "title": "链接"
             }
           }
+        },
+        "x-editor": {
+          "itemLabel": "导航链接"
         }
       },
       "showCart": {

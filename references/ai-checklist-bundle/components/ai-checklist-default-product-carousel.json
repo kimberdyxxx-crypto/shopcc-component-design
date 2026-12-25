@@ -49,7 +49,7 @@
     "properties": {
       "collectionRouteName": {
         "type": "string",
-        "title": "专辑 routeName",
+        "title": "专辑路径标识",
         "default": ""
       },
       "pageSize": {
