@@ -1,0 +1,8 @@
+{
+  "key": "sample-navigation",
+  "name": "页头导航示例",
+  "html": "<div data-sc=\"navigation.brand\"></div><div data-sc=\"navigation.menu\"></div><div data-sc=\"navigation.tools\"><div data-sc=\"navigation.search\"></div><div data-sc=\"navigation.account\"></div><button type=\"button\" data-sc=\"navigation.cart\">购物车入口</button><button type=\"button\" data-sc=\"navigation.toggle\">移动菜单开关</button></div>",
+  "business": {
+    "type": "navigation"
+  }
+}

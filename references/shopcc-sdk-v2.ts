@@ -1137,13 +1137,15 @@ declare namespace ShopccV2 {
         signal: AbortSignal;
         recovery?: JsonObject | null;
         insuranceEnabled?: boolean;
+        verifyGifts?: boolean;
         insuranceService?: (input: JsonObject) => Promise<unknown>;
         reviewServices?: {
             quote(body: JsonObject): Promise<unknown>;
             insurance(body: JsonObject): Promise<unknown>;
         };
     }
-    function createCheckoutSession(sdk: any, { signal, insuranceEnabled, insuranceService, reviewServices, recovery }: CheckoutSessionOptions): {
+    function chargeTotal(quote: any, input: any): number;
+    function createCheckoutSession(sdk: any, { signal, insuranceEnabled, insuranceService, reviewServices, recovery, verifyGifts }: CheckoutSessionOptions): {
         calculate: (input: any, selected: any) => Promise<any>;
         invalidate: () => void;
         captureLead: (input: any) => Promise<string | null>;
@@ -1206,6 +1208,7 @@ declare namespace ShopccV2 {
     };
 }
 declare namespace ShopccV2 {
+    function parseIdJson(raw: string): ReturnType<typeof JSON.parse>;
     interface DiscountActivity extends JsonObject {
         discountId: string;
         title: string;
@@ -1248,6 +1251,8 @@ declare namespace ShopccV2 {
         shippingCountry?: string;
         shippingMethodId?: string;
         insuranceFee?: number;
+        serviceId?: string;
+        serviceVersion?: string;
         recoveryOrderNo?: string;
         recoveryKey?: string;
     }
@@ -1443,7 +1448,10 @@ declare namespace ShopccV2 {
     }
     interface Instance {
         instanceId: string;
-        functionKey: string;
+        functionKey?: string;
+        businessBinding?: ComponentBinding;
+        bindingSticky?: JsonObject;
+        settingFields?: Parameters<typeof componentBindings.mount>[3];
         params: JsonObject;
         load?: 'eager' | 'visible';
     }
@@ -1602,6 +1610,13 @@ declare namespace ShopccV2 {
         fallbackUrl: string;
     }
     interface PaymentPageResult {
+        charges?: readonly Readonly<{
+            id: string;
+            name: string;
+            amount: number;
+            currency: string;
+            refundedAmount?: number;
+        }>[];
         orderNo: string;
         status: string;
         currency?: string;
@@ -1609,7 +1624,7 @@ declare namespace ShopccV2 {
         checkoutRetryable?: boolean;
         msg?: string;
     }
-    type PaymentResultNotice = Readonly<Omit<PaymentPageResult, 'msg'>>;
+    type PaymentResultNotice = Readonly<Omit<PaymentPageResult, 'msg' | 'charges'>>;
     type PaymentResultHandler = (result: PaymentResultNotice) => void | Promise<void>;
     interface PaymentResultSubscription {
         consumerId?: string;
@@ -1682,6 +1697,7 @@ declare namespace ShopccV2 {
                     recordVersion: number;
                 }>;
             };
+            listPage: DomainMethod;
             page: <T = ProductPage>(body?: JsonObject, request?: RequestOptions) => Promise<T>;
             detail(query: {
                 routeName: string;
@@ -1858,6 +1874,7 @@ declare namespace ShopccV2 {
             }>;
         };
         collection: {
+            list: DomainMethod;
             detail: (query?: JsonObject, request?: RequestOptions) => Promise<CollectionDetail>;
         };
         bundle: {
@@ -1870,6 +1887,8 @@ declare namespace ShopccV2 {
         };
         tag: Record<string, DomainMethod>;
         review: {
+            allPage: DomainMethod;
+            summary: DomainMethod;
             v2: Record<string, DomainMethod> & {
                 remove: ({ reviewId }: {
                     reviewId: string;
@@ -2006,6 +2025,7 @@ declare namespace ShopccV2 {
                         recordVersion: number;
                     }>;
                 };
+                listPage: DomainMethod;
                 page: <T = ProductPage>(body?: JsonObject, request?: RequestOptions) => Promise<T>;
                 detail(query: {
                     routeName: string;
@@ -2182,6 +2202,7 @@ declare namespace ShopccV2 {
                 }>;
             };
             collection: {
+                list: DomainMethod;
                 detail: (query?: JsonObject, request?: RequestOptions) => Promise<CollectionDetail>;
             };
             bundle: {
@@ -2194,6 +2215,8 @@ declare namespace ShopccV2 {
             };
             tag: Record<string, DomainMethod>;
             review: {
+                allPage: DomainMethod;
+                summary: DomainMethod;
                 v2: Record<string, DomainMethod> & {
                     remove: ({ reviewId }: {
                         reviewId: string;
@@ -2338,6 +2361,7 @@ declare namespace ShopccV2 {
                         recordVersion: number;
                     }>;
                 };
+                listPage: DomainMethod;
                 page: <T = ProductPage>(body?: JsonObject, request?: RequestOptions) => Promise<T>;
                 detail(query: {
                     routeName: string;
@@ -2514,6 +2538,7 @@ declare namespace ShopccV2 {
                 }>;
             };
             collection: {
+                list: DomainMethod;
                 detail: (query?: JsonObject, request?: RequestOptions) => Promise<CollectionDetail>;
             };
             bundle: {
@@ -2526,6 +2551,8 @@ declare namespace ShopccV2 {
             };
             tag: Record<string, DomainMethod>;
             review: {
+                allPage: DomainMethod;
+                summary: DomainMethod;
                 v2: Record<string, DomainMethod> & {
                     remove: ({ reviewId }: {
                         reviewId: string;
@@ -2697,6 +2724,1483 @@ declare namespace ShopccV2 {
             subtotalCents: number;
         }>;
         select: (ids: string[], selected: boolean) => void;
+        product: (routeName: string) => Promise<Readonly<{
+            read: () => Readonly<{
+                routeName: string;
+                productId: string;
+                name: string;
+                skus: readonly Readonly<{
+                    id: string;
+                    name: string;
+                    stock: number;
+                    price: number;
+                    available: boolean;
+                }>[];
+                skuId: string;
+                unitPriceCents: number;
+                currency: string;
+                stock: number;
+                quantity: number;
+                available: boolean;
+                busy: boolean;
+            }>;
+            choose: (skuId: string, count?: number) => void;
+            view: Readonly<{
+                images: readonly string[];
+                firstCollectionId: string | undefined;
+                subtitle: string;
+                imageFor: (id: string) => string;
+                format: (amount: number) => string;
+            }>;
+            promotion: () => Promise<Readonly<{
+                subtotal: number;
+                discount: number;
+                total: number;
+                currency: string;
+            }> | null>;
+            add: () => Promise<void>;
+            buyNow: () => Promise<void>;
+        }>>;
+        bindSlot: (slot: {
+            kind: "product_price" | "add_to_cart" | "promotion_summary" | "cart_entry";
+            id: string;
+            view: {
+                variant?: "primary";
+            };
+        }, routeName?: string) => Promise<Readonly<{
+            kind: "cart_entry";
+            subscribe: (listener: () => void) => () => void;
+            read: () => Promise<number>;
+            activate: () => void;
+        }> | Readonly<{
+            kind: "product_price";
+            subscribe: (listener: () => void) => () => void;
+            read: () => Readonly<{
+                routeName: string;
+                productId: string;
+                name: string;
+                skus: readonly Readonly<{
+                    id: string;
+                    name: string;
+                    stock: number;
+                    price: number;
+                    available: boolean;
+                }>[];
+                skuId: string;
+                unitPriceCents: number;
+                currency: string;
+                stock: number;
+                quantity: number;
+                available: boolean;
+                busy: boolean;
+            }>;
+        }> | Readonly<{
+            kind: "promotion_summary";
+            subscribe: (listener: () => void) => () => void;
+            read: () => Promise<Readonly<{
+                subtotal: number;
+                discount: number;
+                total: number;
+                currency: string;
+            }> | null>;
+        }> | Readonly<{
+            kind: "add_to_cart";
+            subscribe: (listener: () => void) => () => void;
+            read: () => Readonly<{
+                routeName: string;
+                productId: string;
+                name: string;
+                skus: readonly Readonly<{
+                    id: string;
+                    name: string;
+                    stock: number;
+                    price: number;
+                    available: boolean;
+                }>[];
+                skuId: string;
+                unitPriceCents: number;
+                currency: string;
+                stock: number;
+                quantity: number;
+                available: boolean;
+                busy: boolean;
+            }>;
+            activate: () => Promise<void>;
+        }>>;
+        subscribe: (listener: () => void) => () => void;
         readonly canCheckout: boolean;
     };
+}
+declare namespace ShopccV2 {
+    const bindingAssets: Readonly<{
+        readonly navigation: {
+            readonly file: "navigation-58d8e12c339c06e5711c.js";
+            readonly integrity: "sha256-WNjhLDOcBuVxHCRHzpfjlDEuxcLNdp/MisJ6FfzNRDU=";
+        };
+        readonly footer: {
+            readonly file: "footer-95a0aeb1656397b3865d.js";
+            readonly integrity: "sha256-laCusWVjl7OGXXKlH4WL6PWcFODWhBRrBEpHm3T+nKI=";
+        };
+        readonly collections: {
+            readonly file: "collections-52a12f8f5926cb73cd70.js";
+            readonly integrity: "sha256-UqEvj1kmy3PNcNrztxm+MrgPtk4tjh04f61ckOu0/+U=";
+        };
+        readonly products: {
+            readonly file: "products-d94e933df30a74ab16ef.js";
+            readonly integrity: "sha256-2U6TPfMKdKsW7yaclrMP2w6tXKdo3Am2PqtbZzmcobc=";
+        };
+        readonly "collection.products": {
+            readonly file: "collection.products-6b78d46c4ad9b2136839.js";
+            readonly integrity: "sha256-a3jUbErZshNoOTIM8n+bUmEtVZYesiuaKzo9awF3xYo=";
+        };
+        readonly search: {
+            readonly file: "search-1ae7d57c170d387eee53.js";
+            readonly integrity: "sha256-GufVfBcNOH7uU36YmmYbCr38gyyhA1P7p8CKXkuS/zY=";
+        };
+        readonly cart: {
+            readonly file: "cart-217144291a02d0b18254.js";
+            readonly integrity: "sha256-IXFEKRoC0LGCVOZjlytfqoSyKZuNlUy/amyGNv0vCjg=";
+        };
+        readonly checkout: {
+            readonly file: "checkout-90ec46e1cd7862781b99.js";
+            readonly integrity: "sha256-kOxG4c14YngbmVVevb1GZ3D4Qy0K+0Mz5aJBlQE2yDA=";
+        };
+        readonly "account.login": {
+            readonly file: "account.login-fb4051f862d2761aa971.js";
+            readonly integrity: "sha256-+0BR+GLSdhqpcTfQuLmo2BVvbLjLXmrmUGgGWW8bw4s=";
+        };
+        readonly account: {
+            readonly file: "account-cf496c161957aaa12072.js";
+            readonly integrity: "sha256-z0lsFhlXqqEgcvUQyEPgTS7U4NHEb3/jgRPEsGAV6Ho=";
+        };
+        readonly "order.detail": {
+            readonly file: "order.detail-f659de5d8d4c9b7b5efd.js";
+            readonly integrity: "sha256-9lneXY1Mm3te/XIhg7G2IofxxT5qqZ/ZwI4JmYeVLPk=";
+        };
+        readonly "payment.result": {
+            readonly file: "payment.result-cdaef2f71ced6a19f9a6.js";
+            readonly integrity: "sha256-za7y9xztahn5pqnFBZhDZzoumWq9Ppat5NiTkWRdwQ8=";
+        };
+        readonly article: {
+            readonly file: "article-63919d188ddb2e468358.js";
+            readonly integrity: "sha256-Y5GdGI3bLkaDWBzY0PAUvX9LPTB3+tH+pdz4SpLP4a4=";
+        };
+        readonly notFound: {
+            readonly file: "notFound-d955c1ef0127e95f23d9.js";
+            readonly integrity: "sha256-2VXB7wEn6V8j2WTdYL8n+Ak9G1xh85gaMnweIpQCzmU=";
+        };
+        readonly maintenance: {
+            readonly file: "maintenance-550978fc046bf391763c.js";
+            readonly integrity: "sha256-VQl4/ARr85F2PBDl/OBhugu4896WcsddVuDa1CYICa4=";
+        };
+        readonly blog: {
+            readonly file: "blog-9c511df3488f5f71f131.js";
+            readonly integrity: "sha256-nFEd80iPX3HxMTZ5ToBf99TjetZq8OifikVFTdhsS1w=";
+        };
+        readonly "checkout-one": {
+            readonly file: "checkout-one-c4cd8d3a938ed75c409c.js";
+            readonly integrity: "sha256-xM2NOpOO11xAnHnhzNoDXxua3hiU2L1H4i38hTZKqEQ=";
+        };
+    }>;
+}
+declare namespace ShopccV2 {
+    const foundationAssets: {
+        readonly "foundation-classic-article-content": {
+            readonly file: "foundation-classic-article-content-3c825e4e463b61eafb09.js";
+            readonly integrity: "sha256-PIJeTkY7Yer7CcYYFALA0I7yXOIxTfRDM7tvI10rOBk=";
+            readonly template: "<span data-sc=\"article.title\"></span><div data-sc=\"article.content\"></div>";
+            readonly business: {
+                readonly type: "article";
+            };
+            readonly native: false;
+        };
+        readonly "foundation-classic-blog-content": {
+            readonly file: "foundation-classic-blog-content-444af55982c1810c8f10.js";
+            readonly integrity: "sha256-REr1WYLBgQyPECWzDAu/0iCpsdhwEKdd6d8EusDln/k=";
+            readonly template: "<span data-sc=\"blog.title\"></span><div data-sc=\"blog.content\"></div>";
+            readonly business: {
+                readonly type: "blog";
+            };
+            readonly native: false;
+        };
+        readonly "foundation-classic-checkout": {
+            readonly file: "foundation-classic-checkout-5384870dc86df4d6d95d.js";
+            readonly integrity: "sha256-U4SHDcht9NbZXWYcbs1QoXlMW/Z03HJ7/6FmhoU6du8=";
+            readonly template: "<div data-sc=\"checkout.steps\"></div><div data-sc=\"checkout.flow\"><div data-sc=\"checkout.insurance\"></div><div data-sc=\"checkout.contact\"></div><div data-sc=\"checkout.shipping\"></div><div data-sc=\"checkout.payment\"></div><div data-sc=\"checkout.review\"></div><div data-sc=\"checkout.feedback\"></div><div data-sc=\"checkout.actions\"><button type=\"button\" data-sc=\"checkout.next\">下一步</button><button type=\"button\" data-sc=\"checkout.place\">提交订单</button></div></div><div data-sc=\"checkout.summary\"><button type=\"button\" data-sc=\"checkout.summaryToggle\">展开订单摘要</button><div data-sc=\"checkout.quote\"><div data-sc=\"checkout.items\"></div><div data-sc=\"checkout.totals\"></div></div></div>";
+            readonly business: {
+                readonly type: "checkout";
+            };
+            readonly native: false;
+        };
+        readonly "foundation-classic-maintenance": {
+            readonly file: "foundation-classic-maintenance-9c45588fab626dfb1696.js";
+            readonly integrity: "sha256-nEVYj6tibfsWllYBZZo774ZuG8W0J31IonZKj5fgbbM=";
+            readonly template: "<span data-sc=\"maintenance.title\"></span><span data-sc=\"maintenance.message\"></span>";
+            readonly business: {
+                readonly type: "maintenance";
+            };
+            readonly native: false;
+        };
+        readonly "foundation-classic-not-found": {
+            readonly file: "foundation-classic-not-found-1acda132154b511251f7.js";
+            readonly integrity: "sha256-Gs2hMhVLURJR9wYPqKfCzhjixXRoh/2J1P7bsXleIas=";
+            readonly template: "<span data-sc=\"notFound.title\"></span><span data-sc=\"notFound.message\"></span><div data-sc=\"notFound.home\"></div>";
+            readonly business: {
+                readonly type: "notFound";
+            };
+            readonly native: false;
+        };
+        readonly "foundation-classic-product-list-page": {
+            readonly file: "foundation-classic-product-list-page-a013f6d99ee0f4d31c24.js";
+            readonly integrity: "sha256-oBP22Z7g9NMcJAZ6UdxP+p+9IJuz+/RYO3hn6IOP5Vw=";
+            readonly template: "<span data-sc=\"search.heading\"></span><div data-sc=\"search.filters\"><div data-sc=\"search.keyword\"></div><div data-sc=\"search.sort\"></div><div data-sc=\"search.tags\"></div><div data-sc=\"search.min\"></div><div data-sc=\"search.max\"></div><button type=\"button\" data-sc=\"search.apply\">应用条件</button></div><div data-sc=\"search.results\"></div>";
+            readonly business: {
+                readonly type: "search";
+            };
+            readonly native: false;
+        };
+        readonly "foundation-v2-collection-products-press": {
+            readonly file: "foundation-v2-collection-products-press-43f53299677b7bd8e980.js";
+            readonly integrity: "sha256-Q/UymWd7e9jpgBM6wPMWfGZEY+P2qii3TOuMT6045Ro=";
+            readonly template: "<div data-sc=\"collection.heading\"></div><div data-sc=\"collection.toolbar\"></div><div data-sc=\"collection.filters\"></div><div data-sc=\"collection.count\"></div><div data-sc=\"collection.grid\"></div><div data-sc=\"collection.pager\"></div>";
+            readonly business: {
+                readonly type: "collection.products";
+            };
+            readonly native: false;
+        };
+        readonly "foundation-account": {
+            readonly file: "foundation-account-28db228f453c98cf14eb.js";
+            readonly integrity: "sha256-KNsij0U8mM8U637LhA4oubjEGC6eCBt5mezCYDjsPtw=";
+            readonly template: "<div data-sc=\"account.profile\"><div data-sc=\"account.identity\"></div><button type=\"button\" data-sc=\"account.logout\">退出登录</button></div><div data-sc=\"account.orders\"><div data-sc=\"account.list\"></div><button type=\"button\" data-sc=\"account.more\">更多订单</button><div data-sc=\"account.empty\"></div></div>";
+            readonly business: {
+                readonly type: "account";
+            };
+            readonly native: false;
+        };
+        readonly "foundation-articles": {
+            readonly file: "foundation-articles-ae0273fa56133e2ae248.js";
+            readonly integrity: "sha256-rgJz+lYTPiriSK8C0b2sx3QB4WuQRvCm2GFQSsDMP4M=";
+            readonly template: "<section class=\"foundation-articles\"><div data-setting=\"cards\"></div></section>";
+            readonly business: {};
+            readonly native: true;
+        };
+        readonly "foundation-cart": {
+            readonly file: "foundation-cart-d9bd2713ab2ff0583e8c.js";
+            readonly integrity: "sha256-2b0nE6sv8Fg+jGExPR02bDT3zYOj3oKvrz4+7d8rAfk=";
+            readonly template: "<div data-sc=\"cart.heading\"></div><div data-sc=\"cart.content\"><div data-sc=\"cart.items\"></div><div data-sc=\"cart.totals\"><span data-sc=\"cart.total\"></span><div data-sc=\"cart.breakdown\"></div><div data-sc=\"cart.discount\"></div><button type=\"button\" data-sc=\"cart.checkout\">前往结账</button></div></div><div data-sc=\"cart.empty\"></div>";
+            readonly business: {
+                readonly type: "cart";
+            };
+            readonly native: false;
+        };
+        readonly "foundation-collection-list": {
+            readonly file: "foundation-collection-list-932f66781d54fd59402e.js";
+            readonly integrity: "sha256-ky9meB1U/VlALgCsuUSElKP74ixrQzEAPtYx/n+1bqg=";
+            readonly template: "<div data-sc=\"collections.heading\"></div><div data-sc=\"collections.grid\"></div><div data-sc=\"collections.pager\"></div>";
+            readonly business: {
+                readonly type: "collections";
+            };
+            readonly native: false;
+        };
+        readonly "foundation-collections": {
+            readonly file: "foundation-collections-326024a02449886e5797.js";
+            readonly integrity: "sha256-MmAkoCRJiG5Xl/Ges7TGGF8La+chK2drmKyPRUoTmnY=";
+            readonly template: "<section class=\"foundation-collections\"><div data-setting=\"collections\"></div></section>";
+            readonly business: {};
+            readonly native: true;
+        };
+        readonly "foundation-footer": {
+            readonly file: "foundation-footer-b6983f6879128ea6c6eb.js";
+            readonly integrity: "sha256-tpg/aHkSjqbG63QU18VmgXf+ITHcwsLYfkwEig6DlwQ=";
+            readonly template: "<div data-sc=\"footer.brand\"></div><div data-sc=\"footer.links\"></div><div data-sc=\"footer.contact\"></div><div data-sc=\"footer.social\"></div><span data-sc=\"footer.copyright\"></span>";
+            readonly business: {
+                readonly type: "footer";
+            };
+            readonly native: false;
+        };
+        readonly "foundation-header": {
+            readonly file: "foundation-header-fcf92fce49ddea2c1529.js";
+            readonly integrity: "sha256-/Pkvzknd6iwVKZHXGWcLQsIi3Oghse4Li+p75tKoxPc=";
+            readonly template: "<div data-sc=\"navigation.brand\"></div><div data-sc=\"navigation.menu\"></div><div data-sc=\"navigation.tools\"><div data-sc=\"navigation.search\"></div><div data-sc=\"navigation.account\"></div><button type=\"button\" data-sc=\"navigation.cart\">购物车入口</button><button type=\"button\" data-sc=\"navigation.toggle\">移动菜单开关</button></div>";
+            readonly business: {
+                readonly type: "navigation";
+            };
+            readonly native: false;
+        };
+        readonly "foundation-hero": {
+            readonly file: "foundation-hero-8dfc60462a71f1983844.js";
+            readonly integrity: "sha256-jfxgRipx8Zg4RNiH+DM1bjlGn0irHiqilTCz0VnKRSs=";
+            readonly template: "<div data-sc=\"media.slides\"></div>";
+            readonly business: {
+                readonly capabilities: readonly ["media.carousel"];
+            };
+            readonly native: true;
+        };
+        readonly "foundation-login": {
+            readonly file: "foundation-login-03240ed78e230fe5113e.js";
+            readonly integrity: "sha256-AyQO144jD+URPivcu0efCBYpFh1/xEeIzzM4guj3OuY=";
+            readonly template: "<div data-sc=\"login.tabs\"></div><div data-sc=\"login.form\"><div data-sc=\"login.name\"></div><div data-sc=\"login.email\"></div><div data-sc=\"login.code\"></div><button type=\"button\" data-sc=\"login.submit\">提交验证</button><div data-sc=\"login.feedback\"></div></div>";
+            readonly business: {
+                readonly type: "account.login";
+            };
+            readonly native: false;
+        };
+        readonly "foundation-notice": {
+            readonly file: "foundation-notice-c5ef4c45142b74bca8c2.js";
+            readonly integrity: "sha256-xe9MRRQrdLyowlQKoP1E+d8podzeUJORXtMFKdlTcbU=";
+            readonly template: "<section class=\"foundation-notice\"><div data-setting=\"messages\"></div></section>";
+            readonly business: {};
+            readonly native: true;
+        };
+        readonly "foundation-order-detail": {
+            readonly file: "foundation-order-detail-83db704889552b3f3394.js";
+            readonly integrity: "sha256-g9twSIlVKz8zlOelchQxcvz1Q3KGMDMzixeuu4JBwsQ=";
+            readonly template: "<div data-sc=\"order.heading\"></div><div data-sc=\"order.content\"><div data-sc=\"order.items\"></div><div data-sc=\"order.shipping\"></div><div data-sc=\"order.summary\"><span data-sc=\"order.total\"></span><div data-sc=\"order.breakdown\"></div></div></div><div data-sc=\"order.state\"></div>";
+            readonly business: {
+                readonly type: "order.detail";
+            };
+            readonly native: false;
+        };
+        readonly "foundation-partners": {
+            readonly file: "foundation-partners-5ae3b6c54cf945763c4f.js";
+            readonly integrity: "sha256-WuO2xUz5RXY8TwjtG+JGPjXX3JjZN2OdBP1Z+cn2F6M=";
+            readonly template: "<section class=\"foundation-partners\"><div data-setting=\"partners\"></div></section>";
+            readonly business: {};
+            readonly native: true;
+        };
+        readonly "foundation-payment-result": {
+            readonly file: "foundation-payment-result-0dd5798daefef795d567.js";
+            readonly integrity: "sha256-DdV5ja7+95XVZ2NHYCgOdC1o6ApGmAlu02WR3cWVwU8=";
+            readonly template: "<div data-sc=\"payment.heading\"><span data-sc=\"payment.title\"></span><span data-sc=\"payment.message\"></span></div><div data-sc=\"payment.details\"><div data-sc=\"payment.reference\"></div><div data-sc=\"payment.time\"></div><div data-sc=\"payment.actions\"><button type=\"button\" data-sc=\"payment.refresh\">刷新状态</button><div data-sc=\"payment.continue\"></div><div data-sc=\"payment.retry\"></div><div data-sc=\"payment.orders\"></div></div></div>";
+            readonly business: {
+                readonly type: "payment.result";
+            };
+            readonly native: false;
+        };
+        readonly "foundation-product-carousel": {
+            readonly file: "foundation-product-carousel-afc7dd033b892c448258.js";
+            readonly integrity: "sha256-r8fdAzuJLESCWAV/EluIS1DmeQjWWoXcZwM088+gYvo=";
+            readonly template: "<div data-sc=\"products.cards\"></div>";
+            readonly business: {
+                readonly capabilities: readonly ["product.list"];
+            };
+            readonly native: true;
+        };
+        readonly "foundation-product-detail": {
+            readonly file: "foundation-product-detail-78fa997ed2b3f423a7c1.js";
+            readonly integrity: "sha256-ePqZftKz9COnwckyQnCXLh3zd3SpXWbWMj+0GmO4Ob8=";
+            readonly template: "<div data-sc=\"product.gallery\"></div>\n<section class=\"sc-pd-info\">\n  <h1 data-sc=\"product.title\"></h1>\n  <span data-sc=\"product.price\"></span>\n  <div data-sc=\"product.variants\"></div>\n  <p data-sc=\"product.stock\"></p>\n  <div data-sc=\"product.quantity\"></div>\n  <div class=\"sc-pd-actions\">\n    <button type=\"button\" data-sc=\"product.addToCart\">Add to Cart</button>\n    <button type=\"button\" data-sc=\"product.buyNow\">Buy Now</button>\n  </div>\n</section>";
+            readonly business: {
+                readonly type: "product.detail";
+            };
+            readonly native: true;
+        };
+        readonly "foundation-product-list": {
+            readonly file: "foundation-product-list-8d26403f774c84913c13.js";
+            readonly integrity: "sha256-jSZAP3dMhJE8E2OlVZgUwUb3ppw0muqICFyf3pymXNc=";
+            readonly template: "<div data-sc=\"products.heading\"></div><div data-sc=\"products.toolbar\"></div><div data-sc=\"products.filters\"></div><div data-sc=\"products.count\"></div><div data-sc=\"products.grid\"></div><div data-sc=\"products.pager\"></div>";
+            readonly business: {
+                readonly type: "products";
+            };
+            readonly native: false;
+        };
+        readonly "foundation-product-reviews": {
+            readonly file: "foundation-product-reviews-50fad0b09298a0a5a12f.js";
+            readonly integrity: "sha256-UPrQsJKYoKWhLyqnNxmc7K+bTSQKMwvp3zArO1Oq71A=";
+            readonly template: "<div data-sc=\"reviews.list\"></div>";
+            readonly business: {
+                readonly capabilities: readonly ["product.reviews"];
+            };
+            readonly native: true;
+        };
+        readonly "foundation-subscribe": {
+            readonly file: "foundation-subscribe-b50ae176c04ee93d1c44.js";
+            readonly integrity: "sha256-tQrhdsBO6T0cRNE0bV7UFQ0ZCvJHQBy848yq90e6NhQ=";
+            readonly template: "<div data-sc=\"newsletter.form\"></div>";
+            readonly business: {
+                readonly capabilities: readonly ["newsletter.subscribe"];
+            };
+            readonly native: true;
+        };
+        readonly "foundation-text": {
+            readonly file: "foundation-text-eabc01bc2fce251ae8a0.js";
+            readonly integrity: "sha256-6rwBvC/OJRrooB//VeWpFfnQQLS8DCyj5F7tNQt1w1k=";
+            readonly template: "<section class=\"foundation-text\"><div data-setting=\"title\"></div></section>";
+            readonly business: {};
+            readonly native: true;
+        };
+    };
+}
+declare namespace ShopccV2 {
+    type CompactComponent = {
+        key: string;
+        name: string;
+        html: string;
+        css?: string;
+        js?: string;
+        settings?: Record<string, unknown>;
+        business?: {
+            type?: NonNullable<ComponentBinding['type']>;
+            capabilities?: readonly BindingCapability[];
+        };
+    };
+    type SettingField = {
+        'x-shopcc-setting'?: string;
+        'x-shopcc-render'?: string;
+        'x-shopcc-options'?: string;
+        properties?: Record<string, SettingField>;
+        items?: SettingField;
+    };
+    type BindingCapability = 'review.groups' | 'product.reviews' | 'product.discount' | 'product.bundle' | 'product.gift' | 'cart.summary' | 'newsletter.subscribe' | 'guestMessage.submit' | 'collection.list' | 'product.related' | 'product.list' | 'media.gallery' | 'media.carousel' | 'content.accordion';
+    type ComponentBinding = {
+        uiScript?: string;
+        capabilities?: readonly BindingCapability[];
+    } & ({
+        category: 'core';
+        type: 'product.detail' | Exclude<keyof typeof bindingAssets, 'checkout-one'>;
+        layout?: 'elements';
+    } | {
+        category: 'display' | 'enhancement';
+        type: null;
+    });
+    type BindingElement = {
+        kind: 'bind' | 'widget' | 'action';
+        key: string;
+        tags: string[];
+        repeatable: boolean;
+        label: string;
+        parent?: string;
+        container?: boolean;
+        capability?: BindingCapability;
+    };
+    type BindingIssue = {
+        reason: string;
+        key: string;
+    };
+    const componentBindings: Readonly<{
+        bindingFor: (business?: CompactComponent["business"]) => ComponentBinding;
+        capabilitiesFor: (binding: ComponentBinding) => {
+            key: BindingCapability;
+            label: string;
+            parameter: string | null;
+            required: {
+                tags: string[];
+                capability: BindingCapability;
+                kind: "bind" | "widget" | "action";
+                key: string;
+                repeatable: boolean;
+                label: string;
+                parent?: string;
+                container?: boolean;
+            }[];
+            optional: {
+                tags: string[];
+                capability: BindingCapability;
+                kind: "bind" | "widget" | "action";
+                key: string;
+                repeatable: boolean;
+                label: string;
+                parent?: string;
+                container?: boolean;
+            }[];
+        }[];
+        describe: (binding: ComponentBinding) => {
+            required: BindingElement[];
+            optional: BindingElement[];
+        };
+        template: (binding: ComponentBinding, includeOptional?: boolean) => string;
+        validate: (binding: ComponentBinding, html: string, jsCode?: string) => {
+            ok: boolean;
+            issues: {
+                reason: string;
+                key: string;
+            }[];
+        };
+        validateComponent: (file: CompactComponent | {
+            businessBinding: ComponentBinding;
+            htmlCode: string;
+            jsCode?: string;
+        }) => {
+            ok: boolean;
+            issues: {
+                reason: string;
+                key: string;
+            }[];
+        };
+        adaptLegacySettings: (binding: ComponentBinding, schema: JsonObject, params: Readonly<JsonObject>) => Promise<{
+            settingFields: Record<string, SettingField>;
+            params: {
+                [x: string]: unknown;
+            };
+            widgetKeys: string[];
+            missingInputs: string[];
+        }>;
+        planLegacyReference: (ref: {
+            componentSource: "system";
+            componentKey: string;
+            revision: number;
+            contentHash: string;
+            archive: {
+                htmlCode: string;
+                cssCode: string;
+                jsCode: string;
+                defaultParams: JsonObject;
+                paramsSchema: JsonObject;
+                sdkMajor: number;
+            };
+        } & ({
+            scope: "draft" | "previous";
+            route: string;
+        } | {
+            scope: "template";
+            current: {
+                htmlCode: string;
+                cssCode: string;
+                jsCode: string;
+                defaultParams: JsonObject;
+                paramsSchema: JsonObject;
+                sdkMajor: number;
+            };
+            currentHash: string;
+        })) => Promise<{
+            readonly mode: "template";
+            readonly binding: ComponentBinding;
+            readonly contentHash: string;
+            readonly targetHash: string;
+        } | {
+            readonly mode: "home";
+            readonly binding: ComponentBinding;
+            readonly contentHash: string;
+            readonly targetHash?: undefined;
+        } | {
+            readonly mode: "intro";
+            readonly binding: ComponentBinding;
+            readonly contentHash: string;
+            readonly targetHash?: undefined;
+        } | {
+            readonly mode: "managed";
+            readonly binding: ComponentBinding;
+            readonly contentHash: string;
+            readonly targetHash?: undefined;
+        }>;
+        planInactiveEmpty: (input: {
+            htmlCode: string;
+            cssCode: string;
+            jsCode: string;
+            defaultParams: JsonObject;
+            paramsSchema: JsonObject;
+            sdkMajor: number;
+        } & {
+            componentId: string;
+            componentSource: "shop";
+            shopId: string;
+            decorationId: string;
+            revision: number;
+            status: 0 | 1;
+            contentHash: string;
+            globalKey: string | null;
+            references: readonly ({
+                instanceId: string;
+                componentSource: string;
+                componentId: string;
+                revision: number;
+                enabled: boolean;
+                params: JsonObject;
+                globalRef?: unknown;
+            } & {
+                shopId: string;
+                decorationId: string;
+                scope: "draft" | "previous" | "published";
+                route: string;
+            })[];
+            globalTargets?: readonly {
+                shopId: string;
+                decorationId: string;
+                globalKey: string;
+                componentId: string;
+                scope: "draft" | "published" | "previous";
+                revision: number;
+                hasSource: boolean;
+            }[];
+        }) => Promise<{
+            readonly mode: "draft" | "retain" | "global";
+            readonly componentId: string;
+            readonly instanceId: string;
+            readonly markup: "";
+            readonly binding: null;
+        }>;
+        planLegacyEmpty: (input: {
+            route: string;
+            componentId: string;
+            revision: number;
+            paramsSchema: JsonObject;
+            defaultParams: JsonObject;
+            htmlCode: string;
+            cssCode: string;
+            jsCode: string;
+            published: readonly {
+                instanceId: string;
+                componentSource: string;
+                componentId: string;
+                revision: number;
+                enabled: boolean;
+                params: JsonObject;
+                globalRef?: unknown;
+            }[];
+            previous: readonly {
+                instanceId: string;
+                componentSource: string;
+                componentId: string;
+                revision: number;
+                enabled: boolean;
+                params: JsonObject;
+                globalRef?: unknown;
+            }[];
+            draft: readonly {
+                instanceId: string;
+                componentSource: string;
+                componentId: string;
+                revision: number;
+                enabled: boolean;
+                params: JsonObject;
+                globalRef?: unknown;
+            }[];
+        }) => {
+            readonly mode: "omit";
+            readonly instanceId: string;
+            readonly markup: "";
+            readonly binding: null;
+            readonly draftChanged?: undefined;
+        } | {
+            readonly mode: "managed";
+            readonly instanceId: string;
+            readonly binding: ComponentBinding;
+            readonly markup: string;
+            readonly draftChanged: boolean;
+        };
+        resolveLegacyBusiness: (sdk: Sdk, input: {
+            kind: "gallery";
+            images: readonly {
+                src: string;
+                alt?: string;
+                caption?: string;
+            }[];
+        } | {
+            kind: "reviews";
+            page: number;
+            size: number;
+        } | {
+            kind: "whatsapp";
+            phoneNumber?: string;
+            message?: string;
+        }, signal: AbortSignal) => Promise<{
+            readonly kind: "whatsapp";
+            readonly enabled: false;
+            readonly href: null;
+            readonly reason: "PHONE_INVALID" | "PHONE_REQUIRED";
+            readonly total?: undefined;
+            readonly records?: undefined;
+            readonly source?: undefined;
+            readonly images?: undefined;
+        } | {
+            readonly kind: "whatsapp";
+            readonly enabled: true;
+            readonly href: string;
+            readonly reason?: undefined;
+            readonly total?: undefined;
+            readonly records?: undefined;
+            readonly source?: undefined;
+            readonly images?: undefined;
+        } | {
+            readonly kind: "reviews";
+            readonly total: number;
+            readonly records: JsonObject[];
+            readonly enabled?: undefined;
+            readonly href?: undefined;
+            readonly reason?: undefined;
+            readonly source?: undefined;
+            readonly images?: undefined;
+        } | {
+            readonly kind: "gallery";
+            readonly source: "settings";
+            readonly images: {
+                src: string;
+                alt?: string;
+                caption?: string;
+            }[];
+            readonly enabled?: undefined;
+            readonly href?: undefined;
+            readonly reason?: undefined;
+            readonly total?: undefined;
+            readonly records?: undefined;
+        } | {
+            readonly kind: "gallery";
+            readonly source: "product" | "missing";
+            readonly images: {
+                src: string;
+                alt: string;
+            }[];
+            readonly enabled?: undefined;
+            readonly href?: undefined;
+            readonly reason?: undefined;
+            readonly total?: undefined;
+            readonly records?: undefined;
+        }>;
+        legacyMessagePayload: (input: {
+            name: string;
+            email: string;
+            phone?: string;
+            subject: string;
+            message: string;
+            requestId: string;
+        }) => {
+            content: string;
+            requestId: string;
+            phone?: string | undefined;
+            name: string;
+            email: string;
+        };
+        planLegacyShellPreview: (binding: ComponentBinding, mode: "badge" | "explicitFooter" | "keyword" | "suggestions") => {
+            uiScript?: string;
+            capabilities?: readonly BindingCapability[];
+            category: "core";
+            type: "product.detail" | Exclude<keyof typeof bindingAssets, "checkout-one">;
+            layout?: "elements";
+        };
+        planLegacyFooterPreview: (binding: ComponentBinding, copyrightText: string, logoText: string, logoImage: string) => {
+            uiScript?: string;
+            capabilities?: readonly BindingCapability[];
+            category: "core";
+            type: "product.detail" | Exclude<keyof typeof bindingAssets, "checkout-one">;
+            layout?: "elements";
+        };
+        planLegacyBrandPreview: (binding: ComponentBinding, name: string, logo: string | null) => {
+            uiScript?: string;
+            capabilities?: readonly BindingCapability[];
+            category: "core";
+            type: "product.detail" | Exclude<keyof typeof bindingAssets, "checkout-one">;
+            layout?: "elements";
+        };
+        planLegacyReadPreview: (sdk: Sdk, source: {
+            kind: "gift";
+            routeName: string;
+        } | {
+            kind: "emptyOrder";
+            emptyText: string;
+            helpText?: string;
+            helpHref?: string;
+        } | {
+            kind: "guest";
+            label: string;
+        } | {
+            kind: "directory";
+            ids?: readonly string[];
+        } | {
+            kind: "footer";
+            links: readonly {
+                label: string;
+                link: string;
+            }[];
+            subscribe: boolean;
+        } | {
+            kind: "photos";
+            limit: number;
+        } | {
+            kind: "reviews";
+            size: number;
+            visible: number;
+        } | {
+            kind: "reviewBoard";
+            emptyText: string;
+        } | {
+            kind: "groupedReviews";
+            size: number;
+            previewCount: number;
+        } | {
+            kind: "productReviews";
+            routeName: string;
+            size: number;
+        } | {
+            kind: "featured";
+            sections: readonly {
+                routeName: string;
+                size: number;
+            }[];
+        }, signal: AbortSignal, heading?: string, intro?: string, rail?: {
+            shell: string;
+            prefix: string;
+            limit: number;
+            sourceLabel: string;
+            priceFromLabel: string;
+            emptyText: string;
+            tabs: {
+                collectionRoute?: string;
+                keywords?: string;
+            }[];
+            intervalMs?: number;
+        }, groupLayout?: {
+            shell: string;
+            star: string;
+            prefix: string;
+            photos: boolean;
+            replies: boolean;
+        }) => Promise<({
+            css: string;
+            binding: ComponentBinding;
+            markup: string;
+            params: JsonObject;
+            settingFields: Record<string, SettingField>;
+            mode: "slides" | "cards" | "panel" | "directory" | "document" | "ticker" | "watermark";
+            blocked: string[];
+            localLinks: {
+                [k: string]: string;
+            };
+            enabled: boolean;
+            intervalMs: number;
+            mobileMax: number;
+            pixelsPerSecond: number;
+            backToTop: boolean;
+            subjects: string[];
+        } & {
+            unresolved: number;
+        }) | {
+            binding: ComponentBinding;
+            markup: string;
+            unresolved: number;
+            params: JsonObject;
+            settingFields: Record<string, SettingField>;
+            mode: "slides" | "cards" | "panel" | "directory" | "document" | "ticker" | "watermark";
+            blocked: string[];
+            localLinks: {
+                [k: string]: string;
+            };
+            enabled: boolean;
+            intervalMs: number;
+            mobileMax: number;
+            pixelsPerSecond: number;
+            backToTop: boolean;
+            subjects: string[];
+        }>;
+        planLegacyProductPreview: (binding: ComponentBinding, reads: {
+            summary: boolean;
+            page: boolean;
+            pageSize?: 5 | 6 | 10;
+            staticCards?: boolean;
+            related?: "newest" | "sales_desc" | "configured";
+            collectionId?: string;
+            limit?: number;
+        }) => {
+            uiScript?: string;
+            capabilities?: readonly BindingCapability[];
+            category: "core";
+            type: "product.detail" | Exclude<keyof typeof bindingAssets, "checkout-one">;
+            layout?: "elements";
+        };
+        planLegacyCatalogPreview: (sdk: Sdk, source: ({
+            kind: "related";
+            routeName: string;
+            size: number;
+            ratings: boolean;
+            sortBy: "sales_desc" | "newest" | "price_asc" | "price_desc";
+        } | {
+            kind: "emptyGroup";
+            size: number;
+            emptyText: string;
+        } | {
+            kind: "featuredGroup";
+            size: number;
+            collectionId: string;
+            independentRecommendations?: boolean;
+        } | {
+            kind: "listing";
+            size: number;
+            priceOnDemand?: boolean;
+            ratings?: boolean;
+            routeName?: string;
+            collectionId?: string;
+            sortBy?: "default" | "newest" | "sales_desc";
+            mode: "page" | "facets" | "filtered";
+        } | {
+            kind: "directory";
+            routes: readonly string[];
+            size: number;
+        } | {
+            kind: "collection";
+            routeName: string;
+            size: number;
+            defaultSort?: boolean;
+            more?: string;
+            ratings?: boolean;
+            maxPages?: number;
+            confirmEmpty?: boolean;
+            emptyText?: string;
+        } | {
+            kind: "productCollection";
+            productRoute: string;
+            size: number;
+            fallback?: string;
+        } | {
+            kind: "selectedCollection";
+            collectionId: string;
+            size: number;
+        } | {
+            kind: "links";
+            rows: readonly {
+                title?: string;
+                text?: string;
+                image?: string;
+                mobileImage?: string;
+                alt?: string;
+                label?: string;
+                link?: string;
+                category?: string;
+                secondaryLabel?: string;
+                secondaryLink?: string;
+                accent?: string;
+            }[];
+        }) & {
+            quickView?: "options" | "carousel";
+            columns?: 4 | 5;
+            allTab?: boolean;
+        }, signal: AbortSignal, heading?: string, intro?: string, rail?: {
+            shell: string;
+            prefix: string;
+            fallbackLabel: string;
+            detailText: string;
+            ribbonText: string;
+            pricePrefix: string;
+            autoPlay: boolean;
+            showDiscount?: boolean;
+            savePrefix?: string;
+            offSuffix?: string;
+        }, stripLayout?: {
+            shell: string;
+            prefix: string;
+            icon?: string;
+            simulateDefaultSku?: boolean;
+            cardTemplate?: boolean;
+            savePercent?: boolean;
+            skuMode?: "firstAvailable" | "panel";
+        }) => Promise<{
+            unresolved: number;
+            binding: ComponentBinding;
+            markup: string;
+            params: JsonObject;
+            settingFields: Record<string, SettingField>;
+            mode: "slides" | "cards" | "panel" | "directory" | "document" | "ticker" | "watermark";
+            blocked: string[];
+            localLinks: {
+                [k: string]: string;
+            };
+            enabled: boolean;
+            intervalMs: number;
+            mobileMax: number;
+            pixelsPerSecond: number;
+            backToTop: boolean;
+            subjects: string[];
+        }>;
+        resolveLegacyVideoPreview: (sdk: Sdk, spec: Extract<{
+            kind: "timer";
+            trigger: HTMLElement;
+            output: HTMLElement;
+        } | {
+            kind: "video";
+            items: readonly JsonObject[];
+            autoPlay: boolean;
+            fallbackMs: 0 | 4000 | 4500;
+        } | {
+            kind: "collections";
+            drag: boolean;
+            autoplay: boolean;
+            intervalMs: number;
+            tilt?: boolean;
+            imageTilt?: boolean;
+        } | {
+            kind: "receipt";
+            carousel: boolean;
+        }, {
+            kind: "video";
+        }>, signal: AbortSignal, shell?: string) => Promise<{
+            items: any[];
+            layout: {
+                css: string;
+                binding: ComponentBinding;
+                markup: string;
+                params: JsonObject;
+                settingFields: Record<string, SettingField>;
+                mode: "slides" | "cards" | "panel" | "directory" | "document" | "ticker" | "watermark";
+                blocked: string[];
+                localLinks: {
+                    [k: string]: string;
+                };
+                enabled: boolean;
+                intervalMs: number;
+                mobileMax: number;
+                pixelsPerSecond: number;
+                backToTop: boolean;
+                subjects: string[];
+            };
+            kind: "video";
+            autoPlay: boolean;
+            fallbackMs: 0 | 4000 | 4500;
+        } | {
+            items: any[];
+            kind: "video";
+            autoPlay: boolean;
+            fallbackMs: 0 | 4000 | 4500;
+        }>;
+        mountLegacyCartTimerPreview: (root: HTMLElement, sdk: Sdk, signal: AbortSignal) => {
+            reset(): void;
+        } | {
+            reset?: undefined;
+        };
+        planLegacyCollectionPreview: (sdk: Sdk, input: {
+            heading?: string;
+            lead?: string;
+            sub?: string;
+            items?: readonly {
+                collectionRouteName: string;
+            }[];
+            tiles?: readonly {
+                collectionId?: string;
+                title: string;
+                subtitle?: string;
+                image?: string;
+                linkText?: string;
+                href?: string;
+            }[];
+        }, signal: AbortSignal, cardShell?: string) => Promise<({
+            css: string;
+            binding: ComponentBinding;
+            markup: string;
+            params: JsonObject;
+            settingFields: Record<string, SettingField>;
+            mode: "slides" | "cards" | "panel" | "directory" | "document" | "ticker" | "watermark";
+            blocked: string[];
+            localLinks: {
+                [k: string]: string;
+            };
+            enabled: boolean;
+            intervalMs: number;
+            mobileMax: number;
+            pixelsPerSecond: number;
+            backToTop: boolean;
+            subjects: string[];
+        } & {
+            unresolved: number;
+        }) | {
+            unresolved: number;
+            binding: ComponentBinding;
+            markup: string;
+            params: JsonObject;
+            settingFields: Record<string, SettingField>;
+            mode: "slides" | "cards" | "panel" | "directory" | "document" | "ticker" | "watermark";
+            blocked: string[];
+            localLinks: {
+                [k: string]: string;
+            };
+            enabled: boolean;
+            intervalMs: number;
+            mobileMax: number;
+            pixelsPerSecond: number;
+            backToTop: boolean;
+            subjects: string[];
+        }>;
+        planLegacyContent: (input: {
+            mode: "cards" | "slides" | "panel" | "directory" | "document" | "ticker" | "watermark";
+            heading?: string;
+            intro?: string;
+            rows?: readonly {
+                title?: string;
+                text?: string;
+                image?: string;
+                mobileImage?: string;
+                alt?: string;
+                label?: string;
+                link?: string;
+                category?: string;
+                secondaryLabel?: string;
+                secondaryLink?: string;
+                accent?: string;
+            }[];
+            html?: string;
+            intervalMs?: number;
+            initiallyOpen?: boolean;
+            enabled?: boolean;
+            backToTop?: boolean;
+            subjects?: readonly string[];
+            mobileMax?: number;
+            pixelsPerSecond?: number;
+            questions?: readonly {
+                question: string;
+                answer: string;
+            }[];
+        }) => {
+            binding: ComponentBinding;
+            markup: string;
+            params: JsonObject;
+            settingFields: Record<string, SettingField>;
+            mode: "slides" | "cards" | "panel" | "directory" | "document" | "ticker" | "watermark";
+            blocked: string[];
+            localLinks: {
+                [k: string]: string;
+            };
+            enabled: boolean;
+            intervalMs: number;
+            mobileMax: number;
+            pixelsPerSecond: number;
+            backToTop: boolean;
+            subjects: string[];
+        };
+        planLegacyDisplayPreview: (sdk: Sdk, html: string, css?: string, faq?: {
+            singleOpen: boolean;
+            initialVisible?: number;
+            moreText?: string;
+            lessText?: string;
+            resultShowingText?: string;
+            resultTotalText?: string;
+        }, controls?: {
+            review?: {
+                routes: string[];
+                names: string[];
+                tabs: {
+                    collectionRoute?: string;
+                    keywords?: string;
+                }[];
+            };
+            kind: "reviews" | "media" | "tools" | "products" | "rail" | "form" | "directory" | "notice" | "copy";
+            slides?: readonly JsonObject[];
+            intervalMs?: number;
+            rootStyle?: string;
+            managedWidths?: boolean;
+            directory?: {
+                rows: readonly {
+                    title: string;
+                    category: string;
+                    url: string;
+                }[];
+                pageSize: number;
+            };
+            messages?: readonly string[];
+        }) => {
+            css: string;
+            binding: ComponentBinding;
+            markup: string;
+            params: JsonObject;
+            settingFields: Record<string, SettingField>;
+            mode: "slides" | "cards" | "panel" | "directory" | "document" | "ticker" | "watermark";
+            blocked: string[];
+            localLinks: {
+                [k: string]: string;
+            };
+            enabled: boolean;
+            intervalMs: number;
+            mobileMax: number;
+            pixelsPerSecond: number;
+            backToTop: boolean;
+            subjects: string[];
+        };
+        bindLegacyPreview: (root: HTMLElement, sdk: Sdk, plan: ReturnType<(input: {
+            mode: "cards" | "slides" | "panel" | "directory" | "document" | "ticker" | "watermark";
+            heading?: string;
+            intro?: string;
+            rows?: readonly {
+                title?: string;
+                text?: string;
+                image?: string;
+                mobileImage?: string;
+                alt?: string;
+                label?: string;
+                link?: string;
+                category?: string;
+                secondaryLabel?: string;
+                secondaryLink?: string;
+                accent?: string;
+            }[];
+            html?: string;
+            intervalMs?: number;
+            initiallyOpen?: boolean;
+            enabled?: boolean;
+            backToTop?: boolean;
+            subjects?: readonly string[];
+            mobileMax?: number;
+            pixelsPerSecond?: number;
+            questions?: readonly {
+                question: string;
+                answer: string;
+            }[];
+        }) => {
+            binding: ComponentBinding;
+            markup: string;
+            params: JsonObject;
+            settingFields: Record<string, SettingField>;
+            mode: "slides" | "cards" | "panel" | "directory" | "document" | "ticker" | "watermark";
+            blocked: string[];
+            localLinks: {
+                [k: string]: string;
+            };
+            enabled: boolean;
+            intervalMs: number;
+            mobileMax: number;
+            pixelsPerSecond: number;
+            backToTop: boolean;
+            subjects: string[];
+        }>, signal: AbortSignal) => () => void;
+        planLegacyStructure: (binding: ComponentBinding, html: string, fields: Record<string, SettingField>, scripted: boolean, params?: Readonly<JsonObject>) => {
+            binding: ComponentBinding;
+            markup: string;
+            mapped: string[];
+            fallback: string[];
+            ambiguous: string[];
+            settings: string[];
+            inferred: string[];
+            rows: number;
+            disclosures: number;
+            textNodes: number;
+            skipped: number;
+            scripted: boolean;
+            discarded: boolean;
+            review: boolean;
+        };
+        planLegacyCapabilities: (binding: ComponentBinding, candidates: readonly BindingCapability[], evidence: Partial<Record<BindingCapability, "rating" | "resend45" | "resend60" | "receipt" | "promo" | "offers" | "gift" | "coupon" | "couponActivities" | "pendingReviews" | "orderReview">>, params?: JsonObject) => {
+            binding: {
+                capabilities: BindingCapability[];
+                uiScript?: string;
+                category: "core";
+                type: "product.detail" | Exclude<keyof typeof bindingAssets, "checkout-one">;
+                layout?: "elements";
+            } | {
+                capabilities: BindingCapability[];
+                uiScript?: string;
+                category: "display" | "enhancement";
+                type: null;
+            };
+            plans: ({
+                use: "resend45" | "resend60";
+                afterSuccessSeconds: number;
+                interaction?: undefined;
+                discountId?: undefined;
+                fallbackCode?: undefined;
+                visible?: undefined;
+                discountIds?: undefined;
+                giftRoute?: undefined;
+                requiresQuote?: undefined;
+                checkoutActivities?: undefined;
+                scope?: undefined;
+                skipPreview?: undefined;
+                key: BindingCapability;
+            } | {
+                use: "receipt";
+                interaction: {
+                    kind: "receipt";
+                    carousel: boolean;
+                };
+                afterSuccessSeconds?: undefined;
+                discountId?: undefined;
+                fallbackCode?: undefined;
+                visible?: undefined;
+                discountIds?: undefined;
+                giftRoute?: undefined;
+                requiresQuote?: undefined;
+                checkoutActivities?: undefined;
+                scope?: undefined;
+                skipPreview?: undefined;
+                key: BindingCapability;
+            } | {
+                use: "promo";
+                discountId: string;
+                fallbackCode: string;
+                visible: boolean;
+                afterSuccessSeconds?: undefined;
+                interaction?: undefined;
+                discountIds?: undefined;
+                giftRoute?: undefined;
+                requiresQuote?: undefined;
+                checkoutActivities?: undefined;
+                scope?: undefined;
+                skipPreview?: undefined;
+                key: BindingCapability;
+            } | {
+                use: "offers";
+                discountIds: string[];
+                afterSuccessSeconds?: undefined;
+                interaction?: undefined;
+                discountId?: undefined;
+                fallbackCode?: undefined;
+                visible?: undefined;
+                giftRoute?: undefined;
+                requiresQuote?: undefined;
+                checkoutActivities?: undefined;
+                scope?: undefined;
+                skipPreview?: undefined;
+                key: BindingCapability;
+            } | {
+                use: "gift";
+                giftRoute: string;
+                requiresQuote: boolean;
+                afterSuccessSeconds?: undefined;
+                interaction?: undefined;
+                discountId?: undefined;
+                fallbackCode?: undefined;
+                visible?: undefined;
+                discountIds?: undefined;
+                checkoutActivities?: undefined;
+                scope?: undefined;
+                skipPreview?: undefined;
+                key: BindingCapability;
+            } | {
+                use: "coupon" | "couponActivities";
+                requiresQuote: boolean;
+                checkoutActivities: boolean;
+                afterSuccessSeconds?: undefined;
+                interaction?: undefined;
+                discountId?: undefined;
+                fallbackCode?: undefined;
+                visible?: undefined;
+                discountIds?: undefined;
+                giftRoute?: undefined;
+                scope?: undefined;
+                skipPreview?: undefined;
+                key: BindingCapability;
+            } | {
+                use: "rating";
+                scope: "product";
+                afterSuccessSeconds?: undefined;
+                interaction?: undefined;
+                discountId?: undefined;
+                fallbackCode?: undefined;
+                visible?: undefined;
+                discountIds?: undefined;
+                giftRoute?: undefined;
+                requiresQuote?: undefined;
+                checkoutActivities?: undefined;
+                skipPreview?: undefined;
+                key: BindingCapability;
+            } | {
+                use: "pendingReviews";
+                scope: "accountOrders";
+                skipPreview: boolean;
+                afterSuccessSeconds?: undefined;
+                interaction?: undefined;
+                discountId?: undefined;
+                fallbackCode?: undefined;
+                visible?: undefined;
+                discountIds?: undefined;
+                giftRoute?: undefined;
+                requiresQuote?: undefined;
+                checkoutActivities?: undefined;
+                key: BindingCapability;
+            } | {
+                use: "orderReview";
+                scope: "currentOrder";
+                afterSuccessSeconds?: undefined;
+                interaction?: undefined;
+                discountId?: undefined;
+                fallbackCode?: undefined;
+                visible?: undefined;
+                discountIds?: undefined;
+                giftRoute?: undefined;
+                requiresQuote?: undefined;
+                checkoutActivities?: undefined;
+                skipPreview?: undefined;
+                key: BindingCapability;
+            })[];
+            blocked: BindingCapability[];
+        };
+        planLegacyCarousel: (binding: ComponentBinding, params: Readonly<JsonObject>, source: {
+            kind: "images";
+            keys: readonly string[];
+        } | {
+            kind: "text";
+            rows: readonly string[];
+            intervalMs: number;
+        } | {
+            kind: "video";
+            fallbackMs?: 0 | 4000 | 4500;
+        } | {
+            kind: "gallery" | "products" | "collections" | "receipt" | "timer" | "cards" | "embedded";
+        }) => {
+            binding: ComponentBinding;
+            params: {
+                slides: {
+                    src: string;
+                }[];
+            };
+            markup: string;
+            review: boolean;
+            interaction?: undefined;
+        } | {
+            binding: ComponentBinding;
+            params: {
+                [x: string]: unknown;
+            };
+            markup: string;
+            review: boolean;
+            interaction: {
+                kind: "video";
+                items: readonly JsonObject[];
+                autoPlay: boolean;
+                fallbackMs: 0 | 4000 | 4500;
+            } | {
+                kind: "collections";
+                drag: boolean;
+                autoplay: boolean;
+                intervalMs: number;
+                tilt?: boolean;
+                imageTilt?: boolean;
+            } | {
+                kind: "receipt";
+                carousel: boolean;
+            } | {
+                kind: "timer";
+            } | undefined;
+        };
+        mountLegacyVideoPreview: (root: HTMLElement, sdk: Sdk, spec: Extract<{
+            kind: "timer";
+            trigger: HTMLElement;
+            output: HTMLElement;
+        } | {
+            kind: "video";
+            items: readonly JsonObject[];
+            autoPlay: boolean;
+            fallbackMs: 0 | 4000 | 4500;
+        } | {
+            kind: "collections";
+            drag: boolean;
+            autoplay: boolean;
+            intervalMs: number;
+            tilt?: boolean;
+            imageTilt?: boolean;
+        } | {
+            kind: "receipt";
+            carousel: boolean;
+        }, {
+            kind: "video";
+        }>, signal: AbortSignal) => void;
+        mountLegacyInteraction: (root: HTMLElement, spec: {
+            kind: "timer";
+            trigger: HTMLElement;
+            output: HTMLElement;
+        } | {
+            kind: "video";
+            items: readonly JsonObject[];
+            autoPlay: boolean;
+            fallbackMs: 0 | 4000 | 4500;
+        } | {
+            kind: "collections";
+            drag: boolean;
+            autoplay: boolean;
+            intervalMs: number;
+            tilt?: boolean;
+            imageTilt?: boolean;
+        } | {
+            kind: "receipt";
+            carousel: boolean;
+        }, signal: AbortSignal) => {
+            reset(): void;
+        } | {
+            reset?: undefined;
+        };
+        mount: (ctx: ComponentContext, binding: ComponentBinding, logicalPath?: string, fields?: Record<string, SettingField>) => Promise<void>;
+    }>;
 }

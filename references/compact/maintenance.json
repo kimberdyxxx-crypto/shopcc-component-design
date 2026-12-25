@@ -1,0 +1,8 @@
+{
+  "key": "sample-maintenance",
+  "name": "维护页面示例",
+  "html": "<span data-sc=\"maintenance.title\"></span><span data-sc=\"maintenance.message\"></span>",
+  "business": {
+    "type": "maintenance"
+  }
+}

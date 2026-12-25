@@ -123,19 +123,21 @@ function paintVariants(){
   const box=root.querySelector('[data-variants]'); if(!box) return; box.replaceChildren();
   const groups=attrs();
   groups.forEach((group, gi)=>{
+    const key=attrKey(group, gi);
     const wrap=document.createElement('div'); wrap.className='ai-pd__group';
     const h=document.createElement('h3'); h.textContent=group.name||group.label||('Option '+(gi+1)); wrap.append(h);
     const opts=document.createElement('div'); opts.className='ai-pd__opts';
     const values=Array.isArray(group.values)?group.values:[];
     values.forEach((val, vi)=>{
+      const vk=valueKey(val, vi);
       const b=document.createElement('button'); b.type='button'; b.textContent=valueLabel(val);
-      const pressed=String(selected[gi])===String(vi);
+      const pressed=String(selected[key])===String(vk);
       b.setAttribute('aria-pressed', pressed?'true':'false');
-      b.addEventListener('click',()=>{ selected[gi]=vi; sync(); },{signal});
+      b.addEventListener('click',()=>{ selected[key]=vk; sync(); },{signal});
       opts.append(b);
     });
     wrap.append(opts); box.append(wrap);
-    if(selected[gi]==null && values.length) selected[gi]=0;
+    if(selected[key]==null && values.length) selected[key]=valueKey(values[0], 0);
   });
 }
 

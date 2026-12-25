@@ -1,0 +1,8 @@
+{
+  "key": "sample-account",
+  "name": "个人中心示例",
+  "html": "<div data-sc=\"account.profile\"><div data-sc=\"account.identity\"></div><button type=\"button\" data-sc=\"account.logout\">退出登录</button></div><div data-sc=\"account.orders\"><div data-sc=\"account.list\"></div><button type=\"button\" data-sc=\"account.more\">更多订单</button><div data-sc=\"account.empty\"></div></div>",
+  "business": {
+    "type": "account"
+  }
+}

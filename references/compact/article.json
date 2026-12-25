@@ -1,0 +1,8 @@
+{
+  "key": "sample-article",
+  "name": "文章正文示例",
+  "html": "<span data-sc=\"article.title\"></span><div data-sc=\"article.content\"></div>",
+  "business": {
+    "type": "article"
+  }
+}

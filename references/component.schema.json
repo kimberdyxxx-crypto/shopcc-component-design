@@ -38,7 +38,32 @@
       }
     }
   },
+  "allOf": [
+    {
+      "if": { "required": ["businessBinding"] },
+      "then": { "properties": { "jsCode": { "const": "" } } }
+    }
+  ],
   "properties": {
+    "businessBinding": {
+      "description": "仅适用于已启用声明式挂载的宿主。该字段不授予平台能力，业务元素还须经过 SDK 校验。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["category", "type"],
+      "properties": {"category": {}, "type": {}, "capabilities": {}, "uiScript": {"type":"string","minLength":1,"maxLength":8192}, "layout": {"const": "elements"}},
+      "oneOf": [
+        {"properties": {"category": {"const": "core"}, "type": {"enum": ["product.detail"]}, "capabilities": {"type": "array", "uniqueItems": true, "items": {"enum": ["product.reviews", "product.discount", "product.bundle", "product.gift", "cart.summary", "newsletter.subscribe", "product.list", "media.carousel", "content.accordion"]}}}},
+        {"properties": {"category": {"const": "core"}, "type": {"enum": ["navigation", "products", "collection.products"]}, "capabilities": {"type": "array", "uniqueItems": true, "items": {"enum": ["cart.summary", "media.carousel"]}}}},
+        {"properties": {"category": {"const": "core"}, "type": {"enum": ["footer"]}, "capabilities": {"type": "array", "uniqueItems": true, "items": {"enum": ["cart.summary", "newsletter.subscribe", "media.carousel", "content.accordion"]}}}},
+        {"properties": {"category": {"const": "core"}, "type": {"enum": ["collections"]}, "capabilities": {"type": "array", "uniqueItems": true, "items": {"enum": ["media.carousel"]}}}},
+        {"properties": {"category": {"const": "core"}, "type": {"enum": ["search"]}, "capabilities": {"type": "array", "uniqueItems": true, "items": {"enum": ["cart.summary"]}}}},
+        {"properties": {"category": {"const": "core"}, "type": {"enum": ["cart"]}, "capabilities": {"type": "array", "uniqueItems": true, "items": {"enum": ["product.gift", "cart.summary"]}}}},
+        {"properties": {"category": {"const": "core"}, "type": {"enum": ["checkout", "account.login", "account", "order.detail", "payment.result", "notFound", "maintenance"]}, "capabilities": {"type": "array", "uniqueItems": true, "maxItems": 0}}},
+        {"properties": {"category": {"const": "core"}, "type": {"enum": ["article", "blog"]}, "capabilities": {"type": "array", "uniqueItems": true, "items": {"enum": ["newsletter.subscribe", "product.list", "media.carousel", "content.accordion"]}}}},
+        {"properties": {"layout": false, "category": {"const": "enhancement"}, "type": {"type": "null"}, "capabilities": {"type": "array", "uniqueItems": true, "items": {"enum": ["product.reviews", "product.bundle", "product.gift", "cart.summary", "newsletter.subscribe", "guestMessage.submit", "review.groups", "collection.list", "product.related", "product.list", "media.gallery", "media.carousel", "content.accordion"]}}}},
+        {"properties": {"layout": false, "category": {"const": "display"}, "type": {"type": "null"}, "capabilities": {"type": "array", "uniqueItems": true, "items": {"enum": ["media.gallery", "media.carousel", "content.accordion"]}}}}
+      ]
+    },
     "format": {
       "const": "shopcc-v2-component"
     },

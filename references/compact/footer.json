@@ -1,0 +1,8 @@
+{
+  "key": "sample-footer",
+  "name": "页脚示例",
+  "html": "<div data-sc=\"footer.brand\"></div><div data-sc=\"footer.links\"></div><div data-sc=\"footer.contact\"></div><div data-sc=\"footer.social\"></div><span data-sc=\"footer.copyright\"></span>",
+  "business": {
+    "type": "footer"
+  }
+}

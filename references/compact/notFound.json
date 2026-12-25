@@ -1,0 +1,8 @@
+{
+  "key": "sample-notfound",
+  "name": "404 页面示例",
+  "html": "<span data-sc=\"notFound.title\"></span><span data-sc=\"notFound.message\"></span><div data-sc=\"notFound.home\"></div>",
+  "business": {
+    "type": "notFound"
+  }
+}

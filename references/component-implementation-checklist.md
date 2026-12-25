@@ -57,7 +57,7 @@
 | 项 | 缺口 |
 |----|------|
 | 默认页头 | `cart:open` 为空实现；启用账户时未订 `auth:changed` / `auth:expired`（经典页头已订） |
-| SKU 选择 | 须按公开契约用 `attr` 值下标匹配 `skus[].specs` 索引（兼容组名/组索引）；禁止凭显示名拼 SKU 或假定全组合存在 |
+| SKU 选择 | 须按公开契约用属性 ID 和值 ID 匹配 `skus[].specs`；禁止把值 ID 当成下标，禁止凭显示名拼 SKU 或假定全组合存在 |
 | 结账 | 无 `data-checkout-insurance` / `mountInsurance`；无州/城市字典与 `captureLead`；无 `orderItemsAfter` / `createActivitySource` |
 | 商品详情 New B | 有 `guestMessage.submit`，无 `guestMessage.image`；无分享/放大完整交互 |
 | 购物车抽屉 | 有 Escape 关闭，关闭后焦点恢复不完整 |

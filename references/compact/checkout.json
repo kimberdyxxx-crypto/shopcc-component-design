@@ -1,0 +1,8 @@
+{
+  "key": "sample-checkout",
+  "name": "结账示例",
+  "html": "<div data-sc=\"checkout.steps\"></div><div data-sc=\"checkout.flow\"><div data-sc=\"checkout.insurance\"></div><div data-sc=\"checkout.contact\"></div><div data-sc=\"checkout.shipping\"></div><div data-sc=\"checkout.payment\"></div><div data-sc=\"checkout.review\"></div><div data-sc=\"checkout.feedback\"></div><div data-sc=\"checkout.actions\"><button type=\"button\" data-sc=\"checkout.next\">下一步</button><button type=\"button\" data-sc=\"checkout.place\">提交订单</button></div></div><div data-sc=\"checkout.summary\"><button type=\"button\" data-sc=\"checkout.summaryToggle\">展开订单摘要</button><div data-sc=\"checkout.quote\"><div data-sc=\"checkout.items\"></div><div data-sc=\"checkout.totals\"></div></div></div>",
+  "business": {
+    "type": "checkout"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "key": "sample-cart",
+  "name": "购物车示例",
+  "html": "<div data-sc=\"cart.heading\"></div><div data-sc=\"cart.content\"><div data-sc=\"cart.items\"></div><div data-sc=\"cart.totals\"><span data-sc=\"cart.total\"></span><div data-sc=\"cart.breakdown\"></div><div data-sc=\"cart.discount\"></div><button type=\"button\" data-sc=\"cart.checkout\">前往结账</button></div></div><div data-sc=\"cart.empty\"></div>",
+  "business": {
+    "type": "cart"
+  }
+}

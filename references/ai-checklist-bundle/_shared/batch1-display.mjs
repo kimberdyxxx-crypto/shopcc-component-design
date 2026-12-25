@@ -580,7 +580,7 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(render);
     description: '悬浮客服入口：站内导航或 tel/mailto/外链；不挡主操作。',
     category: '自定义',
     functions: ['display'],
-    loadingBox: { desktop: { width: '56px', height: 56 }, tablet: { width: '56px', height: 56 }, mobile: { width: '56px', height: 56 } },
+    loadingBox: { desktop: { width: 56, height: 56 }, tablet: { width: 56, height: 56 }, mobile: { width: 56, height: 56 } },
     propertyOrder: ['label', 'channels'],
     defaultParams: {
       label: 'Contact',

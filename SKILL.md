@@ -1,13 +1,13 @@
 ---
 name: shopcc-component-design
-description: "生成、修改、转换和审查 ShopCC V2 原生组件导入 JSON（format=shopcc-v2-component）。当用户要求制作或改造 ShopCC V2 商城的模块 / 组件 / 区块 / 页头页脚 / 商品卡片 / 购物车 / 结账 / 支付结果 / 账户 / 文章博客等组件，或需要产出可导入后台组件库的 .json 文件时使用。基于 2026-12-21 官方资料包（最新同步版，含套餐/套餐组合只读接口 sdk.bundle、结账埋点与广告像素 sdk.tracking、结账会话、支付结果 watch/inspect、transactionExtensions、componentTools、标签 / 商品名称索引、心愿单、地址栏 query、登录回跳、取消待付款、资料与地址更新等）：SDK 2.26.0、component.schema.json、逐页逐组件验收表、62 个可导入对照组件与 14 个示例；被 references 精简的全部自定义规范与实现示例已内联在 SKILL.md 第 6 节。"
+description: "生成、修改、转换和审查 ShopCC V2 原生组件导入 JSON（format=shopcc-v2-component）。当用户要求制作或改造 ShopCC V2 商城的模块 / 组件 / 区块 / 页头页脚 / 商品卡片 / 购物车 / 结账 / 支付结果 / 账户 / 文章博客等组件，或需要产出可导入后台组件库的 .json 文件时使用。基于 2026-12-23 官方资料包（最新同步版，商品接口更新：SKU 规格按「属性 ID → 值 ID」映射、商品列表 sdk.product.listPage（availableTags）、sdk.collection.list、sdk.review.allPage / summary 类型化、managedCommerce 商品运行时（product / bindSlot / subscribe）、声明式 businessBinding 元素组件与精简组件（compact）、ShopCC.parseIdJson 大整数编号；另含套餐只读 sdk.bundle、结账埋点 sdk.tracking、结账会话、支付结果 watch/inspect、transactionExtensions、componentTools 等）：SDK 2.26.0、component.schema.json、component-compact.schema.json、19 个精简组件样例（compact/）、逐页逐组件验收表、62 个可导入对照组件与 14 个示例；被 references 精简的全部自定义规范与实现示例已内联在 SKILL.md 第 6 节。"
 ---
 
 # ShopCC V2 组件设计规范（AI Skill）
 
 交付物是能上传到 ShopCC V2 后台组件库的原生组件 JSON：**一个文件 = 一个组件**，UTF-8，顶层直接是对象（不带 Markdown 围栏、注释、尾逗号、SQL、Vue/React 源码）。
 
-资料包版本：**2026-12-21**（external-ai-component-kit 最新同步版；含套餐/套餐组合只读接口 `sdk.bundle.detail` / `comboDetail`、结账埋点与广告像素 `sdk.tracking.track`、结账会话 `createSession` / `createAssistedSession`、支付结果 `watch` / `inspect` / `state`、`transactionExtensions`、`componentTools`、标签 / 商品名称索引、心愿单、地址栏 query、登录回跳、取消待付款、资料与地址更新等）｜SDK **2.26.0**。官方接口细节以 `references/` 原文为准；**被新版 references 精简/回退的自定义细则与示例统一内联在本文件 §1 / §3 / §6，与 references 不一致时按本文件 §1 / §3 / §6 执行。**
+资料包版本：**2026-12-23**（external-ai-component-kit 最新同步版；商品接口：SKU 规格按「`attr[].id` → `values[].id`」映射（`specs[String(attr.id)]`）、`sdk.product.listPage`（`availableTags`）、`sdk.collection.list`、`sdk.review.allPage` / `summary`、`managedCommerce.product` / `bindSlot` / `subscribe`、`businessBinding` 声明式元素组件（`product.detail` / `products` / `collection.products` + 商品能力）、精简组件 `compact/`（`component-compact.schema.json`）、`ShopCC.parseIdJson` 大整数编号；另含套餐只读 `sdk.bundle.detail` / `comboDetail`、结账埋点 `sdk.tracking.track`、结账会话、支付结果 `watch` / `inspect` / `state`、`transactionExtensions`、`componentTools` 等）｜SDK **2.26.0**。官方接口细节以 `references/` 原文为准；**被新版 references 精简/回退的自定义细则与示例统一内联在本文件 §1 / §3 / §6，与 references 不一致时按本文件 §1 / §3 / §6 执行。**
 
 ## 0. 开工顺序
 
@@ -31,10 +31,13 @@ description: "生成、修改、转换和审查 ShopCC V2 原生组件导入 JSO
 - **不得用「值」「项」「条目」当字段标题**：内层字段要写具体含义，如「文字」「标题」「说明」「副文案」「链接」「图片」「图标」「数值」「标签」「颜色」「数量」「关键词」。
 - **标题控制在 12 个汉字以内**，避免面板截断成「Place image on…」「Text panel back…」；**配置面板字段下方不显示说明文字**（不写字段级 `description` / 提示小字，补充说明写进交付说明）；**不出现眉题（eyebrow）内容或配置项**；**不提供图片替代文字（alt）配置项**。命名对照表与数组条目名清单见 `references/component-params-spec.md`，完整自定义约定见 §6.0。
 - **图标与下拉**：组件前台界面里的指示性图标（下拉箭头、勾选、关闭、加减、展开收起、分页箭头等）必须用内联 **SVG 图标**（`currentColor` 跟随文字颜色），禁止使用浏览器 / 系统自带图标、Emoji、图标字体或字符符号（`▾`、`×` 等）。下拉选择必须自建**自定义下拉面板**（`button` + `role="listbox"` / `role="option"` 列表）：配色、圆角、边框、阴影、字号、选中 / 悬停 / 聚焦态跟随组件与站点风格，支持键盘 ↑↓ / Enter / Esc、点击外部关闭、焦点归还与窄屏适配；禁止使用浏览器原生 `<select>` 弹层（确需无 JS 兜底时也必须 `appearance:none` 去掉系统箭头并叠加内联 SVG 箭头）。本条约束组件前台 UI；后台右侧配置面板的下拉由工作台统一生成，不在此列。
-- **非详情页加购**：带加购功能且不是「页面组件 / 商品详情页」的组件，必须先读取真实商品与 SKU：单 SKU 校验库存 / 数量后可直接加购；多 SKU（多规格、普通组合销售商品；只读套餐按 §6.1 处理）必须先弹出与组件风格适配的 SKU 选择弹窗，在弹窗内按 `attr` 值下标匹配 `skus[].specs` 完成规格选择、图片 / 价格 / 库存联动与数量校验，选到有效 SKU 并确认后才能调用 `sdk.cart.add(skuId, quantity)`，禁止跳过选择直接加购。弹窗支持关闭按钮、遮罩、Esc 与焦点归还，支持键盘操作和窄屏适配，图标与下拉遵循本规范（内联 SVG + 自定义面板）。
+- **非详情页加购**：带加购功能且不是「页面组件 / 商品详情页」的组件，必须先读取真实商品与 SKU：单 SKU 校验库存 / 数量后可直接加购；多 SKU（多规格、普通组合销售商品；只读套餐按 §6.1 处理）必须先弹出与组件风格适配的 SKU 选择弹窗，在弹窗内按 `attr[].id` → `values[].id` 匹配 `skus[].specs[String(attr.id)]` 完成规格选择（值 ID 只在所属属性内唯一，不能当数组下标；旧数据按组名 / 组下标存储时可兜底，见 §6.19）、图片 / 价格 / 库存联动与数量校验，选到有效 SKU 并确认后才能调用 `sdk.cart.add(skuId, quantity)`，禁止跳过选择直接加购。弹窗支持关闭按钮、遮罩、Esc 与焦点归还，支持键盘操作和窄屏适配，图标与下拉遵循本规范（内联 SVG + 自定义面板）。
 - **商品详情页必备内容**：`category:"页面组件"` + `pageType:"商品详情页"` 的组件必须包含**星级**和**副标题**：星级用真实评价摘要（`sdk.review.summary` 或 `sdk.review.v2.summary` 的 `average` / `total`，支持半星；无评价显示 0 星或空态，不得编造），星形图标用内联 SVG；副标题读 `product.subtitle`（未填写为空串时按业务兜底），用 `textContent` 输出。**商品详情组件内不加入客户评价内容**（不渲染评价列表、评价图片、查看全部评价按钮或评价弹窗），客户评价由下条独立的客户评价组件承担。**顶部价格必须随数量联动**：`update()` / 渲染价格的函数里，现价与划线原价都要按「当前 SKU 单价 × 数量」计算（`sku.price * quantity`、`sku.originalPrice * quantity`），先校验数量为 1–999 的安全整数；切换 SKU、修改数量（`input` / `change` 事件）与币种变化时都重新计算并更新顶部价格，加购按钮上如有金额或小计同样按数量计算。不能只在 SKU 切换时更新单价、数量变化时只刷新库存 / 按钮而漏掉顶部价格。
 - **客户评价组件（随商品详情同步制作）**：制作 `category:"页面组件"` + `pageType:"商品详情页"` 的商品详情组件时，必须**同步制作一个独立的客户评价组件**（`category:"店铺信任"`、不写 `pageType`、`x-editor.functions` 含 `reviews`）。组件按当前商品路由 `sdk.navigation.segment('/products')` 解析商品 ID（或由宿主 / 配置提供），调用 `sdk.review.page` / `sdk.review.v2.page` 读取评价：**接口有评价时显示真实客户评价**（`rating`、`title`、`content`、`customerName`、`reviewTime`、`images`、`replyContent`、`skuName`；「已购买 / Verified」只认服务端 `verified === true`）；**接口返回空评价（`records` 为空 / `total` 为 0）时显示内置虚拟评价**（sample 数据，不标 Verified、不伪造接口数据；请求失败仍保留失败提示与重试，不把失败当空）。默认列表**电脑端一排显示 4 个、最多显示 4 条**（`grid-template-columns: repeat(4, minmax(0, 1fr))`，`slice(0, 4)`），**手机端（`width < 768px`）一排显示 1 个、最多显示 4 条**（`grid-template-columns: 1fr`）。必须提供**查看所有评价按钮**（View all reviews），支持两种展示方式（`paramsSchema` 的 `select` 参数切换）：`modal` 弹窗展示该商品全部客户评价（含图片、星级、文字、日期、商家回复等），弹窗必须有**关闭 / 退出按钮**（内联 SVG 图标 + `aria-label`，支持 Esc、遮罩点击关闭与焦点归还）；`inline` 点击后在页面内**平铺展开**全部评价，并显示**收起按钮**（Collapse reviews）可收回。星级用内联 SVG 星形（支持半星），图片按 `component-basics.md#image-width-contract` 补 `width`，文字用 `textContent`；切换商品、关闭弹窗、展开收起与卸载时取消旧请求并清理监听；保留 `product-reviews-after` 插槽。
 - **组合销售 / 多 SKU 收纳**：普通组合销售商品或 SKU 选项较多的商品，SKU 选择区（详情页与加购弹窗都一样）必须做样式适配：用限高容器 + 内部滚动、分组折叠 / 展开或“更多”收起等方式收敛展示，弹窗 / 卡片高度受控、底部操作区始终可见；不能把 SKU 选项或普通组合销售子项铺满整屏、撑破布局或把购买按钮挤出视口（示例见 §6.7）。
+- **SKU 规格映射（属性 ID → 值 ID，不再按下标）**：`skus[].specs` 是「属性 ID → 值 ID」映射：键为 `attr[].id`，值为该组 `attr[].values[].id`（`attr[]` 组有 `id` / `name`，`values[]` 每项有 `id` / `value`）。选规格时用 `specs[String(attr.id)]` 读出该组的值 ID，再在该组 `values` 里找 `id` 相同的选项；**值 ID 只在所属属性内唯一，不能把值 ID 当数组下标**（不要再按下标去匹配 `specs`）；旧数据仍按组名 / 组下标存储时兜底兼容（依次按组 `id`、组名、组下标匹配，值兼容字符串或 `{value|name|label}` 对象）；选不到组合、`stock` 缺失 / ≤ 0、数量超库存时禁用购买；`skus[].available` 不保证返回；SKU 图片为空回退 `images[0]`；不靠规格显示名拼 SKU、不假定所有组合都存在。判定逻辑与可复制代码见 §6.19。
+- **商品编号一律字符串**：商品、专辑、规格、订单编号在 JS 里保持十进制字符串，禁止 `Number(id)` / `parseInt` / 一元加号 / 算术换算；`sdk.review.page({productId: product.id, ...})` 直接传原始字符串编号；嵌套 JSON 文本里的大整数（商品 / 专辑 / 规格 ID）用 `ShopCC.parseIdJson(raw)` 解码（超出安全整数范围的数字保留为字符串）；遇到 `UNSAFE_NUMERIC_ID` / `REVIEW_PRODUCT_ID_INVALID` 时从原始数据重读字符串编号，不要把舍入后的数字转回字符串重试。
+- **商品新接口与声明式组件（SDK 2.26.0）**：商品列表带可选标签用 `sdk.product.listPage({...}, {signal})`（返回 `{total, records, availableTags}`，`availableTags` 项 `{id, name, color}`，同一轮不再调 `sdk.product.page`）；需要时用 `sdk.collection.list`、`sdk.review.allPage` / `summary`。声明式商品组件（V3 底座 / 已升级工作台）用顶层 `businessBinding`（`category:"core"`，`type` 为 `product.detail` / `products` / `collection.products`，`layout:"elements"`，可叠加 `capabilities` 如 `product.reviews` / `product.discount` / `product.bundle` / `product.gift` / `product.list`），**带 `businessBinding` 时 `jsCode` 必须为空字符串**（Schema `allOf` 强制），元素用 `data-sc-widget` / `data-sc-bind` / `data-sc-action` 标记；精简组件用 `key / name / html / css / settings / business / js`（`component-compact.schema.json` + `compact/` 样例）。`ShopCC.managedCommerce(context.sdk).product(routeName)` / `bindSlot` / `subscribe` 仅在目标宿主确认提供时使用（本地构建尚未上线）。详见 §6.19。
 - **套餐与套餐组合（只读）**：SDK 2.26.0 新增 `sdk.bundle.detail({routeName}, {signal})` 与 `sdk.bundle.comboDetail({routeName}, {signal})`，套餐由 `groups` / `tiers` / `groupRules` 组成，价格 = 档位 `basePrice` + 所选选项 `extraPrice × 件数`（套餐自身 `currency` 整数最小单位，可能不同于店铺主币），`available:false` 不可选，404 显示不可用；**套餐当前只读，`sdk.cart` 与宿主结账会话不接收套餐，不能把套餐里的 SKU 拆开当普通商品加购**；优惠试算按 `discount-activities-guide.md` 在 `bundles` 中传 `{bundleId,tierId,bundleVersion,quantity,selections}`；用户要买的普通多 SKU / 组合销售商品仍按上一条弹窗选 SKU 后 `sdk.cart.add`。组件要用 `sdk.bundle` 时先判空 `sdk.bundle?.detail`，宿主未部署时给不可用兜底。详见 §6.1。
 - **订单详情页评价**：`category:"页面组件"` + `pageType:"订单详情页"` 的组件必须包含**客户评价**功能：仅在订单处于已送达（delivered / 已收货）状态且为已登录买家本人时展示可提交评价入口（最终资格以服务端返回为准），未送达、未付款或非本人不可提交。评价必须同时支持**星级评分、文字评价和图片上传**：图片用 `sdk.review.uploadPhoto(file, orderId, {signal})` 逐张上传（最多 5 张，返回 `{id, url}`），提交时把返回的 `id` 填入 `uploadIds`，上传控件与预览 / 删除按钮适配组件风格并使用内联 SVG 图标，处理上传中、失败重试、移除和数量上限。默认布局可用 `sdk.review.mountOrder(context, order)`；自定义布局用 `sdk.review.v2.order({orderId}, {signal})` 取 `{eligible, items}`：资格、稳定 `itemKey`、`orderItemIndexes`（原订单 `items` 的零起始下标，逐行绑定对应商品）、已评价行的字符串 `reviewId` 与 `moderation`（`pending` / `published` / `hidden`）；提交用 `sdk.review.v2.submit({orderId, itemKey, rating, content, uploadIds}, {signal})`，删除已评价用 `sdk.review.v2.remove({reviewId}, {signal})`（返回 `{reviewId, deleted: true}`）。不得用商品 ID 或大编号 SKU 反推评价身份，提交后为待审核，不得直接插入公开评价列表。
 - **订单评价的修改与删除**：订单详情页评价区必须是**可持续编辑**的，而不是一次性表单：进入页面或提交 / 删除后都重新调用 `sdk.review.v2.order({orderId}, {signal})`，按服务端返回的行状态渲染「可评价 / 已评价」，不靠前端内存或 `localStorage` 标记。**修改**：已评价行回显原星级、文字与图片并提供「修改评价」入口，编辑态预填原值（数量仍 ≤ 5 张图、文字长度受限、非法星级阻止提交），沿用**同一 `itemKey`** 再次 `sdk.review.v2.submit({...}, {signal})` 覆盖提交（服务端按订单行复用同一条评价），不得追加第二条评价、不得改用商品 ID 当身份；未改动图片时**不要传 `uploadIds`**（或保持原集合），避免空数组把已上传的图片清掉；改动图片时传最终集合，缺 `id` 的图片先补传或移除再提交。**删除**：`sdk.review.v2.remove({reviewId}, {signal})`（`POST /review/v2/remove`，返回 `{reviewId, deleted: true}`）是公开的删除通道：已评价行在 `sdk.review.v2.order` 返回字符串 `reviewId` 且 `sdk.review.v2.remove` 可用时渲染「删除评价」按钮，点击调用 `remove({reviewId}, {signal})`，成功后重新读取 `sdk.review.v2.order` 回显并提示已删除；**没有 `reviewId`（未评价 / 旧数据）的行不显示删除按钮**。`reviewId` 必须原样使用服务端返回值（保留字符串），不得用 `itemKey`、商品 ID、SKU 或编号推算；严禁只在前端隐藏条目或用 `localStorage` 伪装删除（刷新后仍在，前台与后台数据会不一致）。修改 / 删除失败要保留原内容、给可读错误并允许重试；按 `moderation` 标注状态（`pending` 待审核、`hidden` 不公开、`published` 已公开），待审核不得宣称已公开；卸载与切单时取消旧请求并清理 `blob:` 预览。
@@ -71,7 +74,7 @@ description: "生成、修改、转换和审查 ShopCC V2 原生组件导入 JSO
 
 1. **禁止空事件桩**：订了 `cart:open` / `cart:changed` / `auth:changed` / `auth:expired` / `currency:changed` 就必须真业务（开抽屉、刷角标、清会话、改价），不许空函数或只打日志。
 2. **页头组合要闭环**：有购物车角标就订 `cart:changed` 并读 `cart.get` / `snapshot`；声明抽屉或响应加购开抽屉时，`cart:open` 必须打开真抽屉；有账户入口就订 `auth:changed` + `auth:expired`；有币种控件就订 `currency:changed`。
-3. **SKU 按索引映射**：用 `attr[].values` 下标匹配 `skus[].specs` 索引（兼容组名/组索引），禁止用规格显示名拼 SKU、禁止假定组合都存在；无效组合、售罄、超库存都禁用购买。
+3. **SKU 按属性 ID + 值 ID 映射（不再用下标）**：`skus[].specs` 的键是 `attr[].id`、值是该组 `attr[].values[].id`；用 `specs[String(attr.id)]` 读值 ID 再到该组 `values` 找同 `id` 项（值 ID 只在所属属性内唯一，不能当数组下标；旧数据按组名 / 组下标存储时可兜底）；禁止用规格显示名拼 SKU、禁止假定组合都存在；无效组合、售罄、超库存都禁用购买。
 4. **结账不许省进阶契约**：必留 `checkout-summary-after`、`checkout-payment-after`；返回购物车/继续购物走 `sdk.navigation.requestExit`；启用邮包险要 `data-checkout-insurance` + `mountInsurance`；要地区联想接 `states` / `cities`；承担活动联动用 `createActivitySource`。
 5. **商品询问带附件**：启用访客询问且支持附件时，`sdk.guestMessage.submit` 与 `sdk.guestMessage.image` 都要实现，覆盖文件限制、失败与防重复。
 6. **购物车抽屉可关可恢复焦点**：手动与 `cart:open` 都能开，`cart:changed` 刷新，Escape/遮罩可关，关闭后焦点回原位；槽用 `cart-drawer-items-after`、`cart-drawer-summary-after`。
@@ -88,7 +91,7 @@ description: "生成、修改、转换和审查 ShopCC V2 原生组件导入 JSO
 - **购物车改数量价格同步**：购物车页面与购物车抽屉里修改商品数量时，价格必须同步增加 / 减少，不能只改数量输入框或角标。数量控件变化（`change` 或步进按钮）调用 `await sdk.cart.update(skuId, quantity)`（数量为 0 或点移除用 `await sdk.cart.remove(skuId)`）；**成功后必须重新读取 `sdk.cart.snapshot({signal})` 并重绘**：单行金额 = `unitPriceCents × quantity`、小计 = `subtotalCents`（或勾选时有效选中行 `unitPriceCents × quantity` 之和），用 `sdk.currency.formatMoney` 格式化一次、不再 `convertMinorUnits`；不能只用旧快照的 `unitPriceCents` 或旧 `subtotalCents`，也不能只依赖 `cart:changed` 事件（事件到达时同样刷新，成功后主动刷新与事件刷新共用请求序号，旧结果忽略）。更新期间禁用该行控件防重复，失败回滚数量显示并保留原价格与可重试提示；勾选结算时改数量后同步重算已选小计。
 - **价格 / 币种**：`sdk.currency.list` / `getCurrent` / `setSelected` / `convertMinorUnits` / `formatMoney`；依赖币种的组件响应 `currency:changed`。
 - **地址 / 国家地区**：`sdk.country.list({signal})`（显示 `name`、提交 `code`），州省城市用 `sdk.country.states({country, query, limit}, {signal})` / `sdk.country.cities({country, stateId, query, limit}, {signal})`；必须保留手填，国家变化清空旧州/城市、州变化清空旧城市 ID，防抖并隔离迟到响应。
-- **商品与专辑**：`sdk.product.detail({routeName}, {signal})` 返回商品对象含 `subtitle`（商家填写的副标题字符串，未填写为空串；展示用 `textContent`，空值按业务兜底）；商品详情页组件必须展示 `subtitle` 副标题与真实星级（`sdk.review.summary` / `sdk.review.v2.summary`），组合销售或多 SKU 时规格区限高滚动或折叠收纳，不能满屏铺开；`sdk.product.page({keyword, page, size}, {signal})`、`sdk.collection.list` / `detail({routeName, page, size}, {signal})`（专辑对象含 `subtitle` 专辑副标题，未填可能为 null / 空串 / 缺省；分页在 `products.records`）；全店标签用 `sdk.tag.list({}, {signal})`，商品联想 / 快速跳转用 `sdk.product.titles({}, {signal})`；心愿单用 `sdk.wishlist.has(productId)` / `sdk.wishlist.toggle(productId)`（仅当前浏览器本店范围，不同步账户）；列表筛选参数沿用 `q` / `page` / `sort_by` / `filter.p.tag_id` / `filter.v.price.gte` / `filter.v.price.lte`（跳转默认不携带这些参数及 `variant` / `return_to`）。商品详情组件不内嵌客户评价列表；客户评价由独立的客户评价组件承担。商品详情顶部价格 = 当前 SKU 单价 × 数量（现价与划线原价都乘数量），SKU 切换、数量 `input`/`change`、币种变化都要重算，`bindPrice` 用 `binding.update(sku.price * count)`。
+- **商品与专辑**：`sdk.product.detail({routeName}, {signal})` 返回商品对象含 `subtitle`（商家填写的副标题字符串，未填写为空串；展示用 `textContent`，空值按业务兜底）；商品详情页组件必须展示 `subtitle` 副标题与真实星级（`sdk.review.summary` / `sdk.review.v2.summary`），组合销售或多 SKU 时规格区限高滚动或折叠收纳，不能满屏铺开；`sdk.product.page({keyword, page, size}, {signal})`、`sdk.collection.list` / `detail({routeName, page, size}, {signal})`（专辑对象含 `subtitle` 专辑副标题，未填可能为 null / 空串 / 缺省；分页在 `products.records`）；全店标签用 `sdk.tag.list({}, {signal})`，商品联想 / 快速跳转用 `sdk.product.titles({}, {signal})`；心愿单用 `sdk.wishlist.has(productId)` / `sdk.wishlist.toggle(productId)`（仅当前浏览器本店范围，不同步账户）；列表筛选参数沿用 `q` / `page` / `sort_by` / `filter.p.tag_id` / `filter.v.price.gte` / `filter.v.price.lte`（跳转默认不携带这些参数及 `variant` / `return_to`）。商品详情组件不内嵌客户评价列表；客户评价由独立的客户评价组件承担。商品详情顶部价格 = 当前 SKU 单价 × 数量（现价与划线原价都乘数量），SKU 切换、数量 `input`/`change`、币种变化都要重算，`bindPrice` 用 `binding.update(sku.price * count)`。SKU 规格按 `attr.id` → `values[].id` 映射 `skus[].specs[String(attr.id)]`（值 ID 不是数组下标，见 §6.19）；商品列表需显示可选标签用 `sdk.product.listPage`（`{total, records, availableTags}`），商品 / 专辑 / 规格 / 订单编号保持字符串（不 `Number()`）；声明式商品组件（`businessBinding`，`jsCode` 必须为空串）、精简组件 `compact/` 与 `ShopCC.managedCommerce(sdk).product` 仅在目标宿主确认支持时使用（§6.19）。
 
 - **套餐与套餐组合（只读）**：`sdk.bundle.detail({routeName}, {signal})` 返回 `{id,name,routeName,href,images,description,currency,version,startsAt,endsAt,pricingMode,groups,tiers}`；`sdk.bundle.comboDetail({routeName}, {signal})` 返回 `{id,name,routeName,href,kind,images,description,version,available,members}`。所有编号用字符串；价格 = `basePrice + extraPrice × 件数`，套餐 `currency` 可能不同主币；选择满足 `requiredQuantity / minQuantity / maxQuantity / allowRepeat / available`；404 显示不可用；链接用 `href`；**只读，不能加购 / 不拆 SKU 进购物车 / 结账会话不接收套餐**；优惠试算走 `bundles` 输入。速查与示例见 §6.1。
 - **客户评价组件**：`category:"店铺信任"`、`functions:["reviews"]`；按 `/products/{routeName}` 解析商品 ID，调用 `sdk.review.page`（或 `sdk.review.v2.page`）读取评价；有评价显示真实评价，空评价回退内置虚拟评价；默认电脑端 4 列 × 最多 4 条、手机端 1 列 × 最多 4 条；必带 View all reviews 按钮：`modal` 模式弹窗展示全部评价（含图片、星级）并有关闭按钮，`inline` 模式平铺展开并带 Collapse reviews 收起按钮。
@@ -127,6 +130,7 @@ description: "生成、修改、转换和审查 ShopCC V2 原生组件导入 JSO
 | 页尾社媒 SVG 图标 | `references/assets/social-icons/icons.json`（19 枚 24×24 `currentColor` 路径 + `*.svg` 完整文件，**只含海外主流平台**，可增删改色或照搬） |
 | 购物车、加购、迷你购物车、页头抽屉、赠品 | `references/component-cart.md`、`component-navigation.md#header-contract` |
 | 商品卡片 / 列表 / 搜索 / 专辑、商品详情、真实评价、客户评价组件 | `references/component-catalog.md`、`references/product-component-config-guide.md` |
+| 商品接口更新（SKU 映射 / 商品分页 / 受管运行时 / 声明式元素组件 / 精简组件） | 本文件 §6.19、`references/component-catalog.md#product-detail-contract`、`references/component-basics.md`、`references/component-compact.schema.json`、`references/compact/product.detail.json` |
 | 套餐 / 套餐组合（只读） | `references/component-catalog.md#catalog-bundles`、本文件 [§6.1](#bundles) |
 | 结账、支付结果 | `references/component-payment.md`、`references/checkout-integration.md`、`references/checkout/shopcc-checkout.js`、`examples/v2-open-checkout-sdk.json`、`examples/v2-open-payment-result-page.json` |
 | 登录注册、个人中心、订单、物流 | `references/component-account.md` |
@@ -198,6 +202,9 @@ description: "生成、修改、转换和审查 ShopCC V2 原生组件导入 JSO
 46. 结账埋点与广告像素：自动事件（`session_start` / `page_view` / `product_view` / `add_to_cart` / `payment_attempt` / 下单像素 / `purchase`）不重复手发；`checkout_start` / `contact_submit` / `address_add` / `shipping_select` / `payment_select` / `cart_update` 按 `checkout-integration.md#checkout-tracking` 上报 `sdk.tracking.track`，金额最小单位，不含姓名 / 邮箱 / 电话 / 完整地址，不加载广告脚本，预览与代客不发。
 47. 自定义约定：字段下方无说明文字、无眉题（eyebrow）、无图片 alt 配置项；商店菜单字段叫「商店菜单」且排在配置面板右侧第一位；多商品展示有「商品显示方式」（轮播 / 平铺，中文）；只有单商品组件开放单商品选择器；品牌名默认 `Kimberdy`、Logo 默认 `https://kimberdy.top/favicon.svg`；品牌大字字段叫「品牌名称」不叫「水印」。
 48. 自定义细则与示例：`references/` 被新版精简而与 §6 冲突时，按 §6 的细则与示例执行；交付说明含产品化中文主名 + 英文名、可配置项清单与图片来源；修改用户原文件沿用原文件名。
+49. SKU 规格映射走属性 ID + 值 ID：`skus[].specs[String(attr.id)]` 读出值 ID，再到该组 `values` 找同 `id` 的选项；没有把值 ID 当数组下标、没有用规格显示名拼 SKU；旧数据（组名 / 组下标 → 值文本 / 下标）有兜底；选不到组合、售罄、库存不足、超库存时禁用购买；SKU 图片为空回退 `images[0]`。
+50. 商品编号全程字符串：商品 / 专辑 / 规格 / 订单 ID 未经过 `Number()` / `parseInt` / 一元加号；`sdk.review.page({productId: product.id})` 传原始字符串；嵌套 JSON 大整数用 `ShopCC.parseIdJson(raw)`；遇到 `UNSAFE_NUMERIC_ID` / `REVIEW_PRODUCT_ID_INVALID` 时从原始数据重读字符串编号，不把舍入后的数字转字符串重试。
+51. 新商品接口与声明式组件：需要可选标签的商品列表用 `sdk.product.listPage`（`availableTags`）；带 `businessBinding` 的组件 `jsCode` 为空字符串，元素按 `data-sc-widget` / `data-sc-bind` / `data-sc-action` 清单标记（`product.detail` 七个必需元素齐全，`capabilities` 写在 `businessBinding` 而不是 `params`）；精简组件按 `component-compact.schema.json` 校验；`ShopCC.managedCommerce` / `componentBindings` 仅在目标宿主确认提供时使用，不把脚本塞进 `jsCode`。
 
 **Admin2 syntax-check**（把 `component.json` 换成最终文件名；文件任何字节变化后重跑，并核对 HTTP 200、`valid: true` 与 `sha256` 与本地一致）：
 
@@ -411,6 +418,7 @@ if (typeof sdk.bundle?.detail !== 'function') {
 2. **副标题**：读取 `product.subtitle`（商家在商品编辑填写，可能为空字符串 / `null` / 缺省）；用 `textContent` 写入；空值按业务兜底（隐藏或回退自定义简介），接口失败也保留兜底显示。
 3. **顶部价格随数量变化**：`update()` / 渲染价格函数中，现价和划线原价都按「当前 SKU 单价 × 数量」计算；数量为 1–999 的安全整数，非法时按 1 或阻止购买，不显示 `NaN`；修改数量（`input` / `change`）立即重算，切换 SKU / 币种也按当前数量重算；划线原价只在有效且高于现价时显示。`bindPrice` 备选方案在数量变化时调用 `binding.update(sku.price * count)` / `binding.update(sku.originalPrice * count)`。
 4. **组合销售 / 多 SKU 收纳**：SKU 选项 / 套餐子项多时，SKU 选择区用限高容器 + 内部滚动、分组折叠 / 展开或「更多」收起；弹窗 / 卡片高度受控、底部购买区始终可见，不能铺满整屏或撑破布局。
+5. **SKU 规格映射**：按 §6.19 第 1 条，`skus[].specs[String(attr.id)]` 是该组 `values[].id`；值 ID 只在所属属性内唯一，不能当数组下标；旧数据（组名 / 组下标 → 值文本 / 值下标）兜底；选不到组合、售罄、超库存时禁用购买，SKU 图片为空回退 `images[0]`。
 
 ```js
 // 商品详情价格与副标题示例（放入 update 函数，SKU / 数量 / 币种变化都调用）
@@ -448,7 +456,7 @@ qtyInput.addEventListener('change', () => update(product, currentSku, currency),
 带加购功能且**不是** `category:"页面组件"` + `pageType:"商品详情页"` 的组件：
 
 - 必须先读取真实商品与 SKU；**单 SKU** 商品校验库存 / 数量后可直接调用 `sdk.cart.add(skuId, quantity)`。
-- **多 SKU**（多规格、普通组合销售 / 套餐商品）必须先弹出与组件风格适配的 SKU 选择弹窗；按 `attr[].values` 值下标匹配 `skus[].specs` 索引（兼容组名 / 组索引），完成规格选择、图片 / 价格 / 库存联动和数量校验；选到有效 SKU 并确认后才能 `sdk.cart.add(String(sku.id), quantity)`，禁止跳过选择直接加购，也不假定所有规格组合都存在；无效组合、售罄、缺库存、超库存时禁用购买。
+- **多 SKU**（多规格、普通组合销售 / 套餐商品）必须先弹出与组件风格适配的 SKU 选择弹窗；按 `skus[].specs[String(attr.id)]` 读出值 ID、在该组 `values` 里找同 `id` 的选项（属性 ID → 值 ID 映射；值 ID 不是数组下标；旧数据按组名 / 组下标兜底，见 §6.19），完成规格选择、图片 / 价格 / 库存联动和数量校验；选到有效 SKU 并确认后才能 `sdk.cart.add(String(sku.id), quantity)`，禁止跳过选择直接加购，也不假定所有规格组合都存在；无效组合、售罄、缺库存、超库存时禁用购买。
 - 弹窗必须有关闭按钮（内联 SVG ×）、遮罩关闭、Esc 关闭、关闭后焦点归还触发按钮；支持键盘操作、窄屏全宽或底部抽屉、内容内部滚动；下拉与指示图标遵循 §6.16（自定义下拉面板 + 内联 SVG）。
 - 购物车成功后如需打开抽屉调用 `sdk.cart.open()`；并发提交防重复，失败保留弹窗并给可重试提示。预约 / 套餐商品若走最新只读 `sdk.bundle` 接口，按 §6.1 处理，不把它拆成普通 SKU 加购。
 - 参数面板可以给「商品」选择器（仅选择单个商品时）或从专辑 / 列表项读取商品；多商品展示时不要开放单商品选择。
@@ -669,7 +677,7 @@ async function changeQty(skuId, qty) {
 - **动效**：卡片 hover / 按钮 / Tab / 展开收起 / 弹层有克制的内联 CSS 过渡；无 `transition: all`；有 `prefers-reduced-motion`；静态初态可见。
 - **色彩**：内容图片保持原色，不共用同一颜色罩 / 去色滤镜；遮罩只用于文字局部渐变、模态背景、hover / 装饰；风格化去色可关 / 可调。
 - **配置面板**：覆盖六类主要调整项（展示 ≥ 6 项、页面主体 / 复杂区块 ≥ 10 项），每项真实生效；字段标题中文、无英文标题、无字段下说明、无眉题、无 alt 配置、数组有中文 `itemLabel`；默认值三处一致。
-- **商品 / 专辑**：商品详情含星级 + 副标题 + 价格 × 数量；不内嵌客户评价；组合销售 / 多 SKU 限高滚动；非详情页多 SKU 先弹窗再 `sdk.cart.add`；专辑卡片 / 列表不显示 `productCount`；专辑 `subtitle` 非空展示、空值不占位；多商品展示有「商品显示方式」（轮播 / 平铺）；单商品才开放单商品选择器。
+- **商品 / 专辑**：商品详情含星级 + 副标题 + 价格 × 数量；不内嵌客户评价；组合销售 / 多 SKU 限高滚动；非详情页多 SKU 先弹窗再 `sdk.cart.add`；SKU 规格按 `attr[].id` → `values[].id` 匹配 `skus[].specs[String(attr.id)]`（值 ID 不是下标）；商品 / 专辑 / 规格编号保持字符串；专辑卡片 / 列表不显示 `productCount`；专辑 `subtitle` 非空展示、空值不占位；多商品展示有「商品显示方式」（轮播 / 平铺）；单商品才开放单商品选择器。
 - **评价**：商品详情同步交付独立客户评价组件（真实优先、空评价回退虚拟评价、4 列 / 1 列最多 4 条、View all reviews 弹窗 / 平铺 + 关闭 / 收起）；订单详情已送达才可评（星级 + 文字 + 最多 5 图），支持修改（同 `itemKey`、未改图不传 `uploadIds`）与删除（有 `reviewId` 才显示删除，走后端删除后重新读取）；个人中心「我的评价」选做。
 - **页头 / 页尾 / 主图 / 购物车 / 支付结果**：页头页尾双端 Logo 尺寸；页尾社媒内置内联 SVG 且只列海外平台；主图双端图片（只传电脑端时手机端裁切显示）；购物车改数量成功后重读快照重绘金额；支付结果展示订单商品明细（`items` 缺失隐藏商品区）。
 - **验收方式**：在真实工作台（ego lite）实际滚动、点击、切参数、切换 2 / 3 / 4 列与手机宽度验证，不只截静态图；Admin2 / 模拟宿主 / 真实工作台三项分别记录通过 / 失败 / 未执行。
@@ -689,6 +697,100 @@ async function changeQty(skuId, qty) {
   - `cart_update`：购物车页或抽屉改普通商品数量，`sdk.cart.update` 成功且重新读快照确认数量改变后，`{ skuId, quantity, cartItemCount }`；赠品、失败、未变化不记。
 - 所有金额用当前币种最小货币单位；分页 / 单页结账按「进入结账 → 地址 → 配送 → 付款方式 → 付款尝试」顺序；优惠券刷新或相同配送重算不重复计为选择；装修预览与代客结账不发送这些事件；部分店铺宿主已接管同名事件时 SDK 会忽略组件调用，按表调用不会重复计数。
 
+### 6.19 商品接口更新（kit 2026-12-23：SKU 按 ID 映射 + 商品分页 / 受管运行时 / 声明式组件）
+
+> 官方原文见 `references/component-catalog.md#product-detail-contract`、`references/component-basics.md`（精简组件文件 / 完整格式兼容说明 2.26.0 / 核心职责的元素布局 / 同一主职责叠加多个能力）、`references/compact/product.detail.json`、`references/component-compact.schema.json`。
+
+**1）SKU 规格映射（破坏性变更：商品详情与所有 SKU 弹窗都适用）**
+
+- `attr[]` 规格组：`{ id, name, values: [{ id, value }] }`；`skus[].specs`：`{ [attr.id]: value.id }`（属性 ID → 值 ID 映射）。
+- 选中某组值时，用 `specs[String(attr.id)]` 读出该组的值 ID，再在该组 `values` 里找 `id` 相同的选项；**值 ID 只在所属属性内唯一，不能当数组下标**（不要把值 ID 当索引去 `values[valueId]`，旧实现按下标对齐 `specs` 已废弃）。
+- 旧数据仍按组名 / 组下标存储时可兜底：先按 `attr.id` 找，没有再按 `attr.name` / 组下标匹配；选项值兼容字符串或 `{ value | name | label }` 对象。
+- 选不到组合、`stock` 缺失 / ≤ 0、数量 > 库存时禁用购买；`skus[].available` 不保证返回，提交结果以 SDK 为准；SKU 图片为空回退 `images[0]`。
+
+```js
+// SKU 规格匹配：attr.id -> values.id，映射不到时按组名 / 组下标与值文本兜底
+function attrKey(group, gi) {
+  return group && group.id != null && String(group.id) !== '' ? String(group.id) : String((group && group.name) || gi);
+}
+function valueKey(val, vi) {
+  if (val && typeof val === 'object') {
+    if (val.id != null && String(val.id) !== '') return String(val.id);
+    var text = val.value != null ? val.value : (val.name != null ? val.name : val.label);
+    return String(text != null ? text : vi);
+  }
+  return val == null ? String(vi) : String(val);
+}
+function pickSku(product, selected) {
+  var attrs = Array.isArray(product && product.attr) ? product.attr : [];
+  var skus = Array.isArray(product && product.skus) ? product.skus : [];
+  var keys = Object.keys(selected || {});
+  if (!skus.length) return null;
+  if (!keys.length) return skus[0];
+  var hit = skus.find(function (sku) {
+    var specs = (sku && sku.specs) || {};
+    return keys.every(function (key) {
+      var want = String(selected[key]);
+      var attr = attrs.find(function (g, gi) { return attrKey(g, gi) === key || String(g.id) === key; });
+      var values = attr && Array.isArray(attr.values) ? attr.values : [];
+      var vi = values.findIndex(function (v, i) { return valueKey(v, i) === want; });
+      var value = vi >= 0 ? values[vi] : null;
+      var ok = [want];
+      if (value) {
+        ok.push(String(value.id != null ? value.id : valueKey(value, vi)));
+        ok.push(String(vi)); // 旧数据：值下标
+      }
+      if (Object.prototype.hasOwnProperty.call(specs, key) && ok.indexOf(String(specs[key])) >= 0) return true;
+      if (attr) {
+        // 旧数据：specs 的键是组名或组下标
+        var gi = attrs.indexOf(attr);
+        var aliases = [String(gi), String(attr.name || ''), String(attr.id || '')];
+        return aliases.some(function (alias) { return alias && Object.prototype.hasOwnProperty.call(specs, alias) && ok.indexOf(String(specs[alias])) >= 0; });
+      }
+      return false;
+    });
+  });
+  return hit || null;
+}
+```
+
+**2）商品相关接口（SDK 2.26.0 类型化；接口本身原有）**
+
+| 接口 | 用途 / 返回 |
+|---|---|
+| `sdk.product.listPage({page,size,keyword?,collectionId?,tagId?,minPrice?,maxPrice?,sortBy?}, {signal})` | 商品列表带可选标签：`{total, records, availableTags}`，`availableTags` 项 `{id, name, color}`；同一轮不用再调 `sdk.product.page` |
+| `sdk.product.page({keyword, page, size}?, {signal})` | 商品 / 搜索分页：`{total, records}` |
+| `sdk.collection.list({}, {signal})` | 专辑列表（含 `subtitle`） |
+| `sdk.review.summary({productId}, {signal})` / `sdk.review.allPage({page,size}, {signal})` | 评分摘要 / 全店评价分页；`productId` 传商品字符串编号 |
+| `sdk.product.detail({routeName}, {signal})` | 商品详情：`subtitle`、`attr`（`id` / `name` / `values[{id,value}]`）、`skus[].specs`（属性 ID → 值 ID） |
+
+**3）受管商品运行时（仅宿主确认提供时使用，本地构建尚未上线）**
+
+`ShopCC.managedCommerce(context.sdk).product(routeName)` 返回 `{ read, choose, view, promotion, add, buyNow }`：
+
+- `read()`：`{ routeName, productId, name, skus[{id,name,stock,price,available}], skuId, unitPriceCents, currency, stock, quantity, available, busy }`。
+- `choose(skuId, count?)` 选规格 / 数量；`add()` / `buyNow()` 走受管加购与立即购买；`promotion()` 返回 `{subtotal, discount, total, currency} | null`；`view` 提供 `images`、`firstCollectionId`、`subtitle`、`imageFor(id)`、`format(amount)`。
+- `bindSlot({kind: 'product_price' | 'add_to_cart' | 'promotion_summary' | 'cart_entry', id, view: {variant?}}, routeName?)` 把价格 / 加购 / 优惠摘要 / 购物车入口交给宿主渲染，返回 `{ subscribe(listener), read(), activate? }`；`managedCommerce.subscribe(listener)` 监听状态变化并返回取消函数。
+
+**4）声明式商品组件（businessBinding / elements；jsCode 必须为空串）**
+
+- `component.schema.json` 顶层新增 `businessBinding`：`{ category, type, capabilities?, layout?: 'elements', uiScript? }`；**带 `businessBinding` 的组件 `jsCode` 必须为空字符串**（Schema `allOf` 强制），不写内联事件、内联样式、脚本或自定义表单。
+- 商品核心职责：`category:"core"`，`type` 取 `product.detail` / `products`（全部商品页）/ `collection.products`（专辑商品页），`layout:"elements"`；元素用 `data-sc-widget="…"`（容器，留空由 SDK 绘制）、`data-sc-bind="…"`（文本占位）、`data-sc-action="…"`（动作按钮）标记。
+- `product.detail` 七个必需元素：`product.gallery`、`product.title`、`product.price`、`product.stock`、`product.variants`、`product.quantity`、`product.addToCart`（`product.subtitle` 可选）。
+- 商品能力（`capabilities` 写在顶层 `businessBinding`，不要写进 `params`）：`product.reviews`（`reviews.list`）、`product.discount`（`discount.amount`）、`product.bundle`（`bundle.tiers`，实例参数 `bundleRouteName`）、`product.gift`（`gift.items`）、`product.list`（`products.cards`）、`product.related`（`related.rail`，仅 enhancement）、`collection.list`（`collection.cards`，仅 enhancement）。
+- 实例参数：`catalogOptions`（全部商品 / 专辑商品墙：`pageSize` 1–60、`showFilters`、`addText` 等）、`productPanel`（图文商品面板，需同时声明 `product.list` 与 `product.reviews`，`relatedLimit` ≤ 4）、`featuredProducts`（专辑精选商品：`collectionRoute`、`productLimit` 2–12、`showRating` 等）。
+
+**5）精简组件文件（compact，V3 底座格式）**
+
+- 单个 JSON 只需 `key`、`name`、`html`，按需加 `css`、`settings`、`business`、受限交互 `js`；不要混入完整格式字段、版本号或编辑器元数据。结构以 `references/component-compact.schema.json` 为准，样例见 `references/compact/*.json`（商品：`compact/product.detail.json`、`compact/products.json`、`compact/collection.products.json`）。
+- `settings` 每项写 `type` + 中文 `label`，支持 `text / textarea / richtext / image / video / color / number / switch / select / link / product / collection / menu / list / group`；HTML 用 `data-setting="…"`、颜色变量 `var(--setting-accent)`；业务元素用 `data-sc`（如 `<div data-sc="reviews.list"></div>`、`data-sc="product.title"`），容器留空、动作按钮保留文案、不要和 `data-setting` 叠在同一元素。
+- 受限交互 `js`（等价于 `businessBinding.uiScript`）：只允许 `export function mount({ui, settings}) { … }` 子集（≤ 64 条语句、≤ 8192 字符），可用 `ui.hide/show/toggle/toggleActive/carousel/prev/next/on/element/style/animate/reset/subscribe`；`ui.element('product.price').style('tabular')`、`ui.subscribe('product.priceChanged', …)`；不写任意函数、循环、变量声明、注释，不访问 DOM、网络或 SDK。
+- 当前完整格式（`format:"shopcc-v2-component"`）仍是默认交付格式；精简组件与 `businessBinding` 仅在目标宿主支持声明式挂载（V3 底座 / 已升级工作台）时使用，导入前先跑 `ShopCC.componentBindings.validateComponent(componentFile)` 或对应预检。
+
+**6）编号与解析**
+
+商品 / 专辑 / 规格 / 订单编号保持十进制字符串（`UNSAFE_NUMERIC_ID` / `REVIEW_PRODUCT_ID_INVALID`）；嵌套 JSON 文本里的超大整数用 `ShopCC.parseIdJson(raw)` 解码为字符串，不把编号写成 JSON 数字。
+
 ## 7. 文件清单
 
 - `references/llms.txt` — 官方入口页
@@ -696,6 +798,8 @@ async function changeQty(skuId, qty) {
 - `references/storefront-acceptance.md` — 逐页逐组件验收表
 - `references/component-implementation-checklist.md` — 制作约束摘要与已知硬缺口
 - `references/component.schema.json` — JSON Schema
+- `references/component-compact.schema.json` — 精简组件（compact）JSON Schema
+- `references/compact/` — 19 个精简组件样例（含 `product.detail.json` / `products.json` / `collection.products.json`）
 - `references/sdk/` — SDK 各版本 `.d.ts`，当前只用 `2.26.0/`
 - `references/sdk/releases.json`、`sdk-version-history.md`、`sdk-quick-reference.md`
 - `references/storefront-v2-sdk-api-reference.md`、`api-controllers.ts`、`shopcc-sdk-v2.ts` — operation 级接口契约

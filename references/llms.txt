@@ -1,5 +1,9 @@
 # ShopCC V2 组件制作指南
 
+可选 js 只接受 [受限交互语法](component-basics.md)，完整格式写在 businessBinding.uiScript。不要把脚本放进 jsCode。业务元素仅支持 ui.element 预设样式和动画，ui.subscribe 仅接收无参数状态通知。
+
+按 [精简组件指南](component-basics.md) 与 [JSON Schema](component-compact.schema.json) 生成文件，参考 [商品详情](compact/product.detail.json)。下文完整格式和脚本说明供旧环境及存量组件维护使用。
+
 若生成或校验工具返回 runtimeReview，请逐项核对 checks。NOT_RUN 表示工具只做了静态检查，不能作为组件交互或交易通过的证明。遇到 COMPONENT_TRACKING_REVIEW 时先核对目标宿主已接管的事件，避免重复发送。不要在现有宿主尚未接管某步骤时直接删除旧组件对应的事件调用。
 
 适用于生成、修改、转换和审查商城组件。组件文件统一交付可导入的 `<componentKey>.json`，并附验证记录。通过 Admin2 导入或获授权的 MCP 装修草稿工具使用组件 JSON。每个商城文档使用一份宿主 SDK 2.26.0，组件共享 `context.sdk`。
@@ -37,7 +41,7 @@
 
 1. **禁止空事件桩。** 订阅了 `cart:open`、`cart:changed`、`auth:changed`、`auth:expired`、`currency:changed` 时，处理器必须完成真实业务（开抽屉/刷新角标/清会话界面/改价），不得写空函数或只打日志。
 2. **页头组合能力必须闭环。** 启用购物车角标则订 `cart:changed` 并读 `cart.get` 或 `snapshot`；声明抽屉或响应加购开抽屉时，`cart:open` 必须打开真实抽屉（本组件或同页抽屉主体），不得空订阅。启用账户入口则订 `auth:changed` 与 `auth:expired` 并更新入口状态。启用币种控件则订 `currency:changed`。
-3. **SKU 选择必须按公开索引映射。** 用 `attr[].values` 的下标匹配 `skus[].specs` 的索引映射；规格组标识兼容组名或组索引。禁止凭规格显示名拼 SKU，禁止假定所有组合都存在；无效组合、售罄、超库存时禁用购买。见[商品详情契约](component-catalog.md#product-detail-contract)。
+3. **SKU 选择必须按属性 ID 和值 ID 匹配。** `skus[].specs` 的键是 `attr[].id`，值是该组 `attr[].values[].id`。值 ID 只在所属属性内唯一。禁止把值 ID 当成数组下标，禁止凭规格显示名拼 SKU，禁止假定所有组合都存在；无效组合、售罄、超库存时禁用购买。旧数据若仍按组名或下标存储，可以兜底读取。见[商品详情契约](component-catalog.md#product-detail-contract)。
 4. **结账主体不得省略进阶契约。** 必留 `checkout-summary-after`、`checkout-payment-after`；返回购物车/继续购物走 `sdk.navigation.requestExit`。启用邮包险时声明 `checkout-insurance`，保留 `data-checkout-insurance` 或等价挂载并接入 `mountInsurance`/投保态报价。需要地区联想时接 `states`/`cities`；有效邮箱可防抖 `captureLead`。承担活动联动时用 `createActivitySource`；需要 `orderItemsAfter` 区域时按结账指南声明并渲染。见[结账流程](component-payment.md#checkout-flow)与[结账进阶](checkout-integration.md)。
 5. **商品询问含上传时必须接图片接口。** 启用访客询问且支持附件时，同时实现 `sdk.guestMessage.submit` 与 `sdk.guestMessage.image`，并覆盖文件限制、失败与防重复。
 6. **购物车抽屉必须可关可恢复焦点。** 支持手动与 `cart:open` 打开、`cart:changed` 刷新、Escape/遮罩关闭，关闭后恢复打开前焦点；槽为 `cart-drawer-items-after`、`cart-drawer-summary-after`。

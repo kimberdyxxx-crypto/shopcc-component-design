@@ -1,0 +1,8 @@
+{
+  "key": "sample-payment-result",
+  "name": "支付结果示例",
+  "html": "<div data-sc=\"payment.heading\"><span data-sc=\"payment.title\"></span><span data-sc=\"payment.message\"></span></div><div data-sc=\"payment.details\"><div data-sc=\"payment.reference\"></div><div data-sc=\"payment.time\"></div><div data-sc=\"payment.actions\"><button type=\"button\" data-sc=\"payment.refresh\">刷新状态</button><div data-sc=\"payment.continue\"></div><div data-sc=\"payment.retry\"></div><div data-sc=\"payment.orders\"></div></div></div>",
+  "business": {
+    "type": "payment.result"
+  }
+}

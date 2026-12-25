@@ -1,0 +1,8 @@
+{
+  "key": "sample-collection-products",
+  "name": "专辑商品示例",
+  "html": "<div data-sc=\"collection.heading\"></div><div data-sc=\"collection.toolbar\"></div><div data-sc=\"collection.filters\"></div><div data-sc=\"collection.count\"></div><div data-sc=\"collection.grid\"></div><div data-sc=\"collection.pager\"></div>",
+  "business": {
+    "type": "collection.products"
+  }
+}

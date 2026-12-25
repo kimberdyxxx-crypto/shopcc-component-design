@@ -2,7 +2,7 @@
 
 ShopCC V2 storefront component development kit & **AI Skill** — SDK 2.26.0, component schema, page & component acceptance checklist, 62 reference components, 14 importable examples.
 
-把这份仓库当作一个 **Agent Skill（技能）** 使用：根目录的 `SKILL.md` 是入口，`references/` 是官方 ShopCC V2 组件开发规范（2026-12-21 最新同步版 `external-ai-component-kit`，并保留本仓库追加的自定义规则 / 参数清单 / 社媒 SVG 图标等）。任何支持读取本地文件 / Skill 的 AI 都能据此生成、修改和审查 **ShopCC V2 原生组件导入 JSON**（`format: "shopcc-v2-component"`）。
+把这份仓库当作一个 **Agent Skill（技能）** 使用：根目录的 `SKILL.md` 是入口，`references/` 是官方 ShopCC V2 组件开发规范（2026-12-23 最新同步版 `external-ai-component-kit`，并保留本仓库追加的自定义规则 / 参数清单 / 社媒 SVG 图标等）。任何支持读取本地文件 / Skill 的 AI 都能据此生成、修改和审查 **ShopCC V2 原生组件导入 JSON**（`format: "shopcc-v2-component"`）。
 
 > 仓库同时收录第二个 Skill：**`shopoem-shopcc-admin/`** —— SHOPOEM 与 ShopCC 商家后台的 Agent 操作手册（实测 API、登录态、装修/发布流程、踩坑铁律与验证清单）。详见下方「仓库内的 Skills」。
 
@@ -11,10 +11,11 @@ ShopCC V2 storefront component development kit & **AI Skill** — SDK 2.26.0, co
 ```
 shopcc-component-design/
 ├─ SKILL.md              # Skill 入口：硬约束、关键契约速记、分册索引、交付自检
-├─ references/           # 官方规范全文（152 个文件，保持原目录结构）
+├─ references/           # 官方规范全文（172 个文件，保持原目录结构）
 │  ├─ llms.txt           # 官方 LLM 入口页：按「要做什么」给分册链接
 │  ├─ component-*.md     # 按功能拆分的分册（basics / navigation / cart / catalog / payment / account / editorial / display / subscription / editor / shared）
 │  ├─ component.schema.json
+│  ├─ component-compact.schema.json + compact/   # 精简组件（compact）Schema 与 19 个样例（含 product.detail.json）
 │  ├─ storefront-acceptance.md          # 逐页 + 逐组件验收表
 │  ├─ component-implementation-checklist.md
 │  ├─ checkout-integration.md + checkout/
@@ -89,6 +90,7 @@ curl --silent --show-error --write-out '\nHTTP %{http_code}\n' \
 - **订单评价**：订单详情页在已送达且本人时提供评价入口（`sdk.review.v2.order` 取 `eligible`、`itemKey`、`reviewId`、`moderation`，`sdk.review.uploadPhoto` 传最多 5 张图，`sdk.review.v2.submit` 提交 / 修改）。评价可维护：提交 / 删除后重新读取回显；已评价行给「修改评价」（同一 `itemKey` 覆盖提交，未改图片不传 `uploadIds`）与「删除评价」（`sdk.review.v2.remove({reviewId})` → `{reviewId, deleted: true}`，`reviewId` 来自 `review.v2.order` 返回行，没有则不显示删除）；个人中心「我的评价」入口为选做项（`sdk.order.list` + `sdk.review.v2.orders` 的真实计数）
 - **支付结果**：自动刷新用 `sdk.paymentResult.watch({signal, onState, onBusy})`（宿主管理轮询、可见性与终态，预览不启动监听），单次读取用 `sdk.paymentResult.read(renderResult, {signal})`，只读核实用 `sdk.paymentResult.inspect({signal})`，状态分类用 `sdk.paymentResult.state(status)`，`onState` 的 error / timeout 不当作支付失败；按模板风格展示订单商品（商品图、商品名、规格、数量）时，用 `sdk.order.paymentResult({orderNo}, {signal})` 读取 `items`，`watch` / `read` 不含订单商品
 - **最新增量**：`context.componentTools()` 可选工具（DOM / 金额格式化 / 分页 / `productCards` / `listing`，内置英文界面文字）；`ShopCC.managedCommerce` 为本地构建、尚未上线，仅目标宿主确认提供时使用；新增 `sdk.tag.list`、`sdk.product.titles`、`sdk.wishlist.has/toggle`、`sdk.navigation.query/updateQuery/replaceQuery`、`sdk.navigation.loginPath`、`sdk.order.cancel`、`sdk.customer.updateProfile/addresses` 等；V2 / V3 装修共用同一 SDK，`v2-content-composition` 内容组合按新契约；`runtimeReview` 的 `NOT_RUN` 不能当交互通过；Rust 公开媒体缩图站点静态 JPEG/PNG 公开素材可设单个 `w` 参数（80–1920 向上匹配，不放大，不改写第三方/签名/私有 URL）
+- **商品接口（2026-12-23）**：SKU 规格按 `attr[].id` → `values[].id` 映射 `skus[].specs[String(attr.id)]`（值 ID 不是数组下标，旧数据兜底）；`sdk.product.listPage`（`availableTags`）、`sdk.collection.list`、`sdk.review.allPage` / `summary`；`managedCommerce.product` / `bindSlot` / `subscribe`；声明式 `businessBinding` 元素组件（`product.detail` / `products` / `collection.products`，`jsCode` 必须为空）；精简组件 `compact/`；`ShopCC.parseIdJson` 大整数编号
 - **页头 / 页脚**：Logo 必须提供电脑端与手机端两个大小参数（`logoDesktopSize` / `logoMobileSize`，`integer` + `unit:"px"`）；页尾社媒账号内置内联 SVG 图标（19 枚，见 `references/assets/social-icons/`），**只列海外主流平台，不含微信 / 微博 / QQ 等国内社媒**
 - **主图**：配置必须同时有电脑端图片与手机端图片；只填电脑端时手机端按手机端比例裁切电脑端图片显示
 - **专辑列表**：专辑列表页与专辑卡片不显示专辑内商品数量（不渲染 `productCount`）；`sdk.collection.list` / `sdk.collection.detail` 返回的 `subtitle`（专辑副标题，空值不渲染）在专辑卡片 / 列表 / 详情展示；手机端一排 2 个、列数 2/3/4 可选（桌面默认 3 列有规则）
@@ -100,15 +102,15 @@ curl --silent --show-error --write-out '\nHTTP %{http_code}\n' \
 - **色彩与遮罩**：定好风格后不把同一个颜色蒙版 / 去色滤镜套到全套组件（会让商品图、专辑封面失去本身颜色）；内容图默认保持原色，遮罩只用于文字对比（局部渐变）、模态背景、hover 或装饰；风格化灰度 / 双色属于「风格需要」，只在需要的组件用、可关可调浓度并默认原色
 - **图片素材**：组件需要图片时按「参考制作链接直接复用图片地址 → 公开图库检索（如 Pinterest / Unsplash / Pexels / Pixabay）→ 大模型生图兜底」取素材；默认图为可公开访问的 HTTPS、字段可编辑、来源可追溯，禁止本机路径 / `blob:` / `data:` / 过期签名地址
 - **模板复用**：优先使用接口返回内容（`sdk.shop.info`、`sdk.navigationData.get`、`sdk.collection.list` 等），静态参数仅作兜底
-- **硬缺口禁止**：8 条官方点名的常见缺失（空事件桩、SKU 按显示名拼接、结账省略进阶契约等）
+- **硬缺口禁止**：8 条官方点名的常见缺失（空事件桩、SKU 映射未按属性 ID / 值 ID、结账省略进阶契约等）
 
 完整细节见 `SKILL.md` 与 `references/`。
 
 ## 版本
 
-- 规范来源：`external-ai-component-kit` 2026-12-21 最新同步版（新增结账会话、支付结果 watch / inspect / state、transactionExtensions、componentTools、标签 / 商品名称索引、心愿单、地址栏 query、登录回跳、取消待付款、资料与地址更新等；保留商品详情 / 专辑 `subtitle` 副标题与仓库自定义规则）
+- 规范来源：`external-ai-component-kit` 2026-12-23 最新同步版（商品接口更新：SKU 规格按属性 ID → 值 ID 映射、`sdk.product.listPage`（`availableTags`）、`sdk.collection.list`、`sdk.review.allPage` / `summary`、`managedCommerce.product` / `bindSlot` / `subscribe`、`businessBinding` 声明式元素组件与精简组件 `compact/`、`ShopCC.parseIdJson` 大整数编号；并含结账会话、支付结果 watch / inspect / state、transactionExtensions、componentTools 等；保留商品详情 / 专辑 `subtitle` 副标题与仓库自定义规则）
 - SDK：2.26.0
-- 更新日期：2026-12-21（同步最新官方组件资料包；此前 2026-12-20 新增 `shopoem-shopcc-admin` skill）
+- 更新日期：2026-12-25（同步 `external-ai-component-kit` 2026-12-23 最新版，重点更新商品接口：SKU 规格按属性 ID → 值 ID 映射、`sdk.product.listPage`、`managedCommerce` 商品运行时、`businessBinding` 元素组件与 `compact/` 精简组件、`ShopCC.parseIdJson`；此前 2026-12-21 新增 SKILL §6 自定义规范与社媒图标仅海外平台）
 
 ## License
 

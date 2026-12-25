@@ -1140,6 +1140,9 @@ try {
 | 金额被重复换算或乘100 | snapshot金额已是目标币种整数分；只用formatMoney显示 |
 | 连点重复加购 | pending必须在await之前置true并禁用按钮，错误后恢复，不只改变按钮文案 |
 | 换规格后仍加旧SKU | 点击时重新读取当前SKU与数量，不能固定第一次初始化的闭包值 |
+| 选完规格却选不中 SKU / 加购按钮不可用 | `skus[].specs` 的键是 `attr[].id`、值是该组 `attr[].values[].id`：用 `specs[String(attr.id)]` 读值 ID 再到该组 `values` 找同 `id` 的选项；值 ID 只在所属属性内唯一，不能当数组下标（旧实现按下标对齐会错）；旧数据按组名 / 组下标兜底 |
+| 大编号商品 / 评价读不到、编号被舍入 | 商品 / 专辑 / 规格 / 订单编号保持十进制字符串，不 `Number()` / `parseInt` / 一元加号；`sdk.review.page({productId: product.id})` 传原始字符串；嵌套 JSON 文本的大整数用 `ShopCC.parseIdJson(raw)`；遇到 `UNSAFE_NUMERIC_ID` / `REVIEW_PRODUCT_ID_INVALID` 从原始数据重读字符串，不把舍入后的数字转字符串重试 |
+| 声明式商品组件导入报 `jsCode` / 元素不合法 | 顶层写了 `businessBinding` 时 `jsCode` 必须为空字符串；元素用 `data-sc-widget` / `data-sc-bind` / `data-sc-action` 标记（`product.detail` 七个必需元素齐全），`capabilities` 写在 `businessBinding` 里而不是 `params`；精简组件按 `component-compact.schema.json` 校验 |
 | 组件删除后仍刷新或弹出 | events.on返回函数是否onCleanup，定时器/请求是否随signal销毁 |
 
 验收至少覆盖：绑定/取消菜单、多层菜单、错误/空菜单、同一页两份组件、游客及登录、加购成功/失败/连点、赠品、抽屉关闭与Escape、SKU切换及库存不足、预览不写真实数据、后台演示不可用提示。只有浏览器/导入器真实跑过的项目才写“已验证”，不能以文档声明代替验收。

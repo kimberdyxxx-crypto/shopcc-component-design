@@ -1,0 +1,8 @@
+{
+  "key": "sample-blog",
+  "name": "博客正文示例",
+  "html": "<span data-sc=\"blog.title\"></span><div data-sc=\"blog.content\"></div>",
+  "business": {
+    "type": "blog"
+  }
+}

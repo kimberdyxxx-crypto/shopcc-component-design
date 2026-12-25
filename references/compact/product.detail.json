@@ -1,0 +1,8 @@
+{
+  "key": "sample-product-detail",
+  "name": "商品详情示例",
+  "html": "<span data-sc=\"product.title\"></span><span data-sc=\"product.price\"></span><div data-sc=\"product.gallery\"></div><div data-sc=\"product.variants\"></div><div data-sc=\"product.quantity\"></div><span data-sc=\"product.stock\"></span><button type=\"button\" data-sc=\"product.addToCart\">加入购物车</button>",
+  "business": {
+    "type": "product.detail"
+  }
+}

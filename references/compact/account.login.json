@@ -1,0 +1,8 @@
+{
+  "key": "sample-account-login",
+  "name": "登录注册示例",
+  "html": "<div data-sc=\"login.tabs\"></div><div data-sc=\"login.form\"><div data-sc=\"login.name\"></div><div data-sc=\"login.email\"></div><div data-sc=\"login.code\"></div><button type=\"button\" data-sc=\"login.submit\">提交验证</button><div data-sc=\"login.feedback\"></div></div>",
+  "business": {
+    "type": "account.login"
+  }
+}

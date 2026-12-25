@@ -134,18 +134,59 @@ const __kit = (() => {
     return typeof off === 'function' ? off : () => {};
   }
 
+  /** 规格组键：优先属性 ID，其次组名，最后下标（兼容旧数据）。 */
+  function attrKey(group, index) {
+    if (group && group.id != null && String(group.id) !== '') return String(group.id);
+    if (group && (group.name || group.label)) return String(group.name || group.label);
+    return String(index);
+  }
+
+  /** 规格值键：优先值 ID，其次 value / name / label 文本，最后下标（兼容旧数据）。 */
+  function valueKey(value, index) {
+    if (value && typeof value === 'object') {
+      if (value.id != null && String(value.id) !== '') return String(value.id);
+      for (const key of ['value', 'name', 'label']) {
+        if (value[key] != null && String(value[key]) !== '') return String(value[key]);
+      }
+    }
+    if (value != null && typeof value !== 'object') return String(value);
+    return String(index);
+  }
+
   /**
-   * 按 attr 选择映射匹配 SKU。
-   * selected: { [groupIndex]: valueIndex }
+   * 按规格选择匹配 SKU：skus[].specs 的键是 attr[].id、值是该组 values[].id。
+   * 值 ID 只在所属属性内唯一，不能当数组下标；旧数据按组名 / 组下标存储时兜底。
+   * selected: { [attrKey]: valueKey }，空对象返回首个 SKU。
    */
   function findSku(product, selected) {
     const skus = Array.isArray(product?.skus) ? product.skus : [];
     if (!skus.length) return null;
+    const attrs = Array.isArray(product?.attr) ? product.attr : [];
+    const picked = Object.keys(selected || {});
+    if (!picked.length) return skus[0] || null;
     const hit = skus.find((sku) => {
-      const specs = sku.specs || {};
-      return Object.keys(selected || {}).every((g) => String(specs[g]) === String(selected[g]));
+      const specs = (sku && sku.specs) || {};
+      return picked.every((key) => {
+        const want = String(selected[key]);
+        const attr = attrs.find((group, gi) => attrKey(group, gi) === key || (group && group.id != null && String(group.id) === key));
+        const values = attr && Array.isArray(attr.values) ? attr.values : [];
+        const vi = values.findIndex((val, i) => valueKey(val, i) === want);
+        const value = vi >= 0 ? values[vi] : null;
+        const accept = [want];
+        if (value != null) {
+          accept.push(String(value.id != null && String(value.id) !== '' ? value.id : valueKey(value, vi)));
+          accept.push(String(vi));
+        }
+        if (Object.prototype.hasOwnProperty.call(specs, key) && accept.includes(String(specs[key]))) return true;
+        if (!attr) return false;
+        const gi = attrs.indexOf(attr);
+        const aliases = new Set([String(gi)]);
+        if (attr.name) aliases.add(String(attr.name));
+        if (attr.id != null && String(attr.id) !== '') aliases.add(String(attr.id));
+        return [...aliases].some((alias) => Object.prototype.hasOwnProperty.call(specs, alias) && accept.includes(String(specs[alias])));
+      });
     });
-    return hit || skus[0] || null;
+    return hit || null;
   }
 
   /**
@@ -214,6 +255,8 @@ const __kit = (() => {
     productImage,
     moneyText,
     onCurrency,
+    attrKey,
+    valueKey,
     findSku,
     safeHtmlFragment,
     renderSafeHtml,
@@ -231,6 +274,8 @@ const {
   productImage,
   moneyText,
   onCurrency,
+  attrKey,
+  valueKey,
   findSku,
   safeHtmlFragment,
   renderSafeHtml,

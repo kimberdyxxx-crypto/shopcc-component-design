@@ -1,0 +1,8 @@
+{
+  "key": "sample-search",
+  "name": "商品搜索示例",
+  "html": "<span data-sc=\"search.heading\"></span><div data-sc=\"search.filters\"><div data-sc=\"search.keyword\"></div><div data-sc=\"search.sort\"></div><div data-sc=\"search.tags\"></div><div data-sc=\"search.min\"></div><div data-sc=\"search.max\"></div><button type=\"button\" data-sc=\"search.apply\">应用条件</button></div><div data-sc=\"search.results\"></div>",
+  "business": {
+    "type": "search"
+  }
+}

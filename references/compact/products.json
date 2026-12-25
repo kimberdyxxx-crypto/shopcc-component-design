@@ -1,0 +1,8 @@
+{
+  "key": "sample-products",
+  "name": "全部商品示例",
+  "html": "<div data-sc=\"products.heading\"></div><div data-sc=\"products.toolbar\"></div><div data-sc=\"products.filters\"></div><div data-sc=\"products.count\"></div><div data-sc=\"products.grid\"></div><div data-sc=\"products.pager\"></div>",
+  "business": {
+    "type": "products"
+  }
+}

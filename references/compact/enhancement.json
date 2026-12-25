@@ -1,0 +1,10 @@
+{
+  "key": "sample-enhancement",
+  "name": "业务增强组件示例",
+  "html": "<section><h2>业务增强组件示例</h2><span data-sc=\"cart.count\"></span></section>",
+  "business": {
+    "capabilities": [
+      "cart.summary"
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "key": "sample-order-detail",
+  "name": "订单详情示例",
+  "html": "<div data-sc=\"order.heading\"></div><div data-sc=\"order.content\"><div data-sc=\"order.items\"></div><div data-sc=\"order.shipping\"></div><div data-sc=\"order.summary\"><span data-sc=\"order.total\"></span><div data-sc=\"order.breakdown\"></div></div></div><div data-sc=\"order.state\"></div>",
+  "business": {
+    "type": "order.detail"
+  }
+}

@@ -88,10 +88,10 @@ SDK 成功时直接返回商品对象；缺失商品抛业务错误。缺少有�
 | 详情需要的数据 | 实际字段 |
 |---|---|
 | 商品基础 | id（字符串）、name、routeName、description、images、minPrice |
-| 规格与组合 | attr 描述规格组和可选值；skus 是已存在的规格组合，行字段 id（SKU 字符串）、name、specs（索引映射）、stock、price、originalPrice、image；另有 tag、tagColor |
+| 规格与组合 | attr 描述规格组和可选值，组有 id、name，值有 id、value；skus 是已存在的规格组合，行字段 id（SKU 字符串）、name、specs（属性 ID 到值 ID 的映射）、stock、price、originalPrice、image；另有 tag、tagColor |
 | 其他可选内容 | tags、collections 等。评价由独立接口读取，仅在模块展示评价时调用 |
 
-组合以实际 SKU 记录为准，不能靠规格名拼出 SKU，也不能假定所有组合都存在。默认商品详情读取 attr[].values，以值在数组中的位置匹配 skus[].specs 的索引；规格组标识兼容组名或组索引。可选值可以是字符串或带 value／name／label 的对象。选不到组合、库存缺失／售罄或数量超库存时禁用购买操作。详情不保证返回 skus[].available 字段；需要独立可售性时使用已有校验，提交结果仍以 SDK 为准。SKU 图片为空回退 images[0]，画廊为空给占位。description 按富文本安全规则渲染，标题用 textContent。
+组合以实际 SKU 记录为准，不能靠规格名拼出 SKU，也不能假定所有组合都存在。默认商品详情用 `specs[String(attr.id)]` 读取值 ID，再在该组 `values` 里找相同 `id` 的选项。值 ID 只在所属属性内唯一，不能把值 ID 当成数组下标。旧数据若仍按组名或下标存储，可以兜底读取。可选值可以是字符串或带 value／name／label 的对象。选不到组合、库存缺失／售罄或数量超库存时禁用购买操作。详情不保证返回 skus[].available 字段；需要独立可售性时使用已有校验，提交结果仍以 SDK 为准。SKU 图片为空回退 images[0]，画廊为空给占位。description 按富文本安全规则渲染，标题用 textContent。
 
 如需立即购买，默认商品详情先等待同一加购成功，再通过 sdk.navigation.navigate 进入已配置的 /checkout，失败留在详情页。选中规格后使用 SKU 的整数分价格；划线原价只在有效且高于现价时显示，并跟随币种变化。[价格调用](component-shared.md#storefront-price-contract) · [加购和预览边界](component-cart.md)
 

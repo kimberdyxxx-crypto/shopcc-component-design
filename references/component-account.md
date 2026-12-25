@@ -11,8 +11,9 @@
 | 个人中心 | `sdk.auth.isLoggedIn()` 判断当前状态，`sdk.auth.me({signal})` 核对会话，必要时 `sdk.auth.logout()`。资料用 `sdk.customer.profile({}, {signal})`，读取 `id,email,name,phone,birthday,gender,address`。 |
 | 修改资料与收货地址 | 地址用 `sdk.customer.addresses({}, {signal})` 读取 `{shippingAddress1,shippingAddress2,shippingCity,shippingState,shippingCountry,shippingPostalCode}`，与 `profile` 的 `address` 相同。顾客主动保存时调用 `sdk.customer.updateProfile({name?,phone?,birthday?,gender?,shippingAddress1?,shippingAddress2?,shippingCity?,shippingState?,shippingCountry?,shippingPostalCode?}, {signal})`：只提交要修改的字段，省略的字段保持原值，`birthday` 为 `YYYY-MM-DD`。邮箱不能经此修改。成功后重新读取 `profile` 回显，失败时保留表单输入。 |
 | 订单列表 | `sdk.order.list({page,size,status?,keyword?}, {signal})` → `{total,records}`。行字段包括 `id,orderNo,status,totalAmount,payAmount,currency,createTime,itemCount,previewItems`；按 `page * size < total` 翻页。 |
-| 订单详情 | 已配置 `/account/orders/{id}` 时从 `sdk.navigation.segment('/account/orders', true)` 取订单 ID，调用 `sdk.order.detail({id}, {signal})`，读取订单号、状态、币种、金额和 `items` 快照。 |
-| 物流 | 若需要独立读取，用 `sdk.order.shipment({orderId}, {signal})`；字段为 `carrier,trackingNumber,status,shippedAt,deliveredAt`，无物流可返回 null。 |
+| 游客按号查单 | 从 `/account/orders/{orderNo}` 读取订单号，用 `sdk.order.paymentResult({orderNo}, {signal})` 展示摘要。保留金额、商品和配送进度，无需登录，不再用内部 ID 补查。 |
+| 本人订单详情 | 已配置 `/account/orders/{id}` 时从 `sdk.navigation.segment('/account/orders', true)` 取订单 ID，调用 `sdk.order.detail({id}, {signal})`，读取订单号、状态、币种、金额和 `items` 快照。 |
+| 本人物流 | 登录且订单归属当前顾客时，若需要独立读取，用 `sdk.order.shipment({orderId}, {signal})`；字段为 `carrier,trackingNumber,status,shippedAt,deliveredAt`，无物流可返回 null。 |
 | 取消待付款订单 | 仅当订单 `status` 为 `pending` 时显示取消入口。顾客确认后调用 `sdk.order.cancel({id, reason?}, {signal})`，`id` 为订单 ID 字符串。成功后重新读取订单详情或列表；订单不存在或已不是待付款时 SDK 抛出错误，显示返回的提示并刷新状态，界面不预先改写状态。 |
 | 跳转登录 | 未登录访问需要会话的内容时，用 `sdk.navigation.loginPath()` 取得带当前地址回跳参数的登录链接，再交给 `navigate` 或 `bindLink`。 |
 

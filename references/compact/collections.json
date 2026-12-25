@@ -1,0 +1,8 @@
+{
+  "key": "sample-collections",
+  "name": "专辑目录示例",
+  "html": "<div data-sc=\"collections.heading\"></div><div data-sc=\"collections.grid\"></div><div data-sc=\"collections.pager\"></div>",
+  "business": {
+    "type": "collections"
+  }
+}

@@ -52,6 +52,8 @@
 | --- | --- |
 | 商品详情 | `await sdk.product.detail({routeName}, {signal})` 返回商品详情。按实际规格、SKU 和库存决定购买能力。 |
 | 商品搜索与分页 | `await sdk.product.page({keyword,page,size}, {signal})` 返回 `{records,total}`，空数组表示当前条件无记录。 |
+| 商品列表（带可选标签） | `await sdk.product.listPage({page,size,keyword?,collectionId?,tagId?,minPrice?,maxPrice?,sortBy?}, {signal})` 返回 `{total,records,availableTags}`，标签项 `{id,name,color}`；同一轮无需再调 `sdk.product.page`。 |
+| SKU 规格映射 | `skus[].specs` 的键是 `attr[].id`、值是该组 `attr[].values[].id`：用 `specs[String(attr.id)]` 读值 ID，再到该组 `values` 找同 `id` 的选项（值 ID 只在所属属性内唯一，不是数组下标；旧数据按组名 / 组下标可兜底）。 |
 | 专辑列表与详情 | `await sdk.collection.list({}, {signal})` 读取专辑列表。详情用 `await sdk.collection.detail({routeName,page,size}, {signal})`，分页商品位于 `products.records`。 |
 | 套餐与套餐组合 | `await sdk.bundle.detail({routeName}, {signal})` 返回套餐分组、档位和选项；`await sdk.bundle.comboDetail({routeName}, {signal})` 返回组合成员。只读，不能加入购物车。字段与规则见[套餐](component-catalog.md#catalog-bundles)。 |
 | 标签与名称索引 | `await sdk.tag.list({}, {signal})` 返回全店标签 `{id,name,color}`。`await sdk.product.titles({}, {signal})` 返回上架商品 `{routeName,name}`，用于联想和快速跳转。 |
