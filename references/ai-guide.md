@@ -593,8 +593,8 @@ if (typeof context.onParamsChange === 'function') context.onParamsChange(render)
 | options | 保存值 | 用法 |
 |---|---|---|
 | getProducts | 商品 routeName | product-picker 默认来源；商品链接另用 link |
-| getCollections | 专辑 ID 字符串 | 用于确实接收 collectionId 的接口参数，不直接拼公开 URL |
-| getCollectionRoutes | 专辑 routeName | 适合专辑链接 |
+| getCollections | 专辑 ID 字符串 | 用于确实接收 collectionId 的接口参数，不直接拼公开 URL；**面板输入框会直接显示这个数字 ID，不要用它让商家选专辑** |
+| getCollectionRoutes | 专辑 routeName | 适合专辑链接；**工作台面板只对它按值查名称显示专辑名**，组件按专辑取商品 / 调 `sdk.collection.detail({routeName})` 一律用这个选项源 |
 | getArticles / getBlogs | slug | 文章/博客业务绑定 |
 | getMenuNavigations | 菜单 ID 字符串 | 专门菜单下拉分支，JS 再取菜单数据；不自动插入页头 |
 | getEmailTemplates | 邮件模板 ID 字符串 | 需对应业务接口；不能因选了模板就自动发信 |
@@ -606,6 +606,8 @@ if (typeof context.onParamsChange === 'function') context.onParamsChange(render)
 `allowCustom:false` 可使普通商品/链接/动态选项展示输入框只读，仍能打开选择弹窗搜索；不改变媒体和菜单专用控件自己的实现。`multiple:true` 使用数组参数。ID 一律字符串，避免大整数精度损失。选择器只保存选择结果，不替你调用 SDK 或渲染内容。
 
 示例：`{"type":"string","title":"专辑","default":"","x-editor":{"control":"text","options":"getCollections","allowCustom":false}}`。选完保存专辑 ID；公开链接应另取 routeName。静态 choices 和动态 options 不混用。
+
+要给商家选专辑（组件随后按专辑取商品）时，把选项源换成 `getCollectionRoutes`：`{"type":"string","title":"专辑","default":"","x-editor":{"control":"text","options":"getCollectionRoutes","allowCustom":false}}`，保存的是 routeName，面板按值查名称显示**专辑名**；用 `getCollections` 时输入框会直接显示存进去的专辑 ID（数字编号）。
 
 [跳转目标选择器试稿与操作示例](component-editor.md#link-target-picker)写明了对象字段、弹窗来源和回显规则。
 
@@ -1140,6 +1142,7 @@ try {
 | 金额被重复换算或乘100 | snapshot金额已是目标币种整数分；只用formatMoney显示 |
 | 连点重复加购 | pending必须在await之前置true并禁用按钮，错误后恢复，不只改变按钮文案 |
 | 换规格后仍加旧SKU | 点击时重新读取当前SKU与数量，不能固定第一次初始化的闭包值 |
+| 专辑字段显示一串数字编号（如 2136395248723972096） | 字段用了 `options:"getCollections"`（保存专辑 ID）；改成 `options:"getCollectionRoutes"`（保存 routeName，工作台面板按值查名称显示专辑名，`sdk.collection.detail({routeName})` 直接可用） |
 | 选完规格却选不中 SKU / 加购按钮不可用 | `skus[].specs` 的键是 `attr[].id`、值是该组 `attr[].values[].id`：用 `specs[String(attr.id)]` 读值 ID 再到该组 `values` 找同 `id` 的选项；值 ID 只在所属属性内唯一，不能当数组下标（旧实现按下标对齐会错）；旧数据按组名 / 组下标兜底 |
 | 大编号商品 / 评价读不到、编号被舍入 | 商品 / 专辑 / 规格 / 订单编号保持十进制字符串，不 `Number()` / `parseInt` / 一元加号；`sdk.review.page({productId: product.id})` 传原始字符串；嵌套 JSON 文本的大整数用 `ShopCC.parseIdJson(raw)`；遇到 `UNSAFE_NUMERIC_ID` / `REVIEW_PRODUCT_ID_INVALID` 从原始数据重读字符串，不把舍入后的数字转字符串重试 |
 | 声明式商品组件导入报 `jsCode` / 元素不合法 | 顶层写了 `businessBinding` 时 `jsCode` 必须为空字符串；元素用 `data-sc-widget` / `data-sc-bind` / `data-sc-action` 标记（`product.detail` 七个必需元素齐全），`capabilities` 写在 `businessBinding` 里而不是 `params`；精简组件按 `component-compact.schema.json` 校验 |

@@ -86,7 +86,7 @@
 | 单行、多行、颜色 | `type:"string"`，控件分别用 `x-editor.control:"text"/"textarea"/"color"`。颜色可保留透明度，变更要更新实际 CSS。 |
 | 媒体、页面链接 | 图片用 `type:"string",x-editor.control:"image"`；多选用 `type:"array",items:{type:"string"},x-editor:{control:"image",multiple:true}`。链接控件 `control:"link"`，使用宿主给出的路径；外链校验协议。 |
 | 数值、范围、开关 | 数值用 number 或 integer，可用 minimum、maximum、multipleOf；滑杆用 `control:"range"`，开关用 boolean。右侧普通数值框可用 `x-editor.inputWidth:"narrow"`、`"half"` 或 `"full"`，宽度配置不用于滑杆或枚举。数值单位用 `x-editor.unit:"px"`，参数仍存数字，如 `32`。显式空单位 `""` 可关闭从标题推断单位的兼容行为。见[数值示例](examples/v2-open-number-field.json)。 |
-| 固定、动态单选 | 固定值用 enum 或 choices；动态用 `control:"select",options:"来源名"`。`getProducts` 保存商品 routeName，`getCollections` 保存专辑 ID，`getCollectionRoutes` 保存专辑 routeName，`getArticles/getBlogs` 保存各自 slug，`getMenuNavigations/getEmailTemplates` 保存对应 ID 字符串。商品专用控件可用 `product-picker`。 |
+| 固定、动态单选 | 固定值用 enum 或 choices；动态用 `control:"select",options:"来源名"`。`getProducts` 保存商品 routeName，`getCollections` 保存专辑 ID（面板输入框会直接显示数字 ID，不要用来让商家选专辑），`getCollectionRoutes` 保存专辑 routeName（**面板按值查名称显示专辑名，组件选专辑一律用它**），`getArticles/getBlogs` 保存各自 slug，`getMenuNavigations/getEmailTemplates` 保存对应 ID 字符串。商品专用控件可用 `product-picker`。 |
 | 跳转目标选择（试稿） | 在 `control:"link"` 的对象字段声明候选来源或自定义列表。商家点开工作台弹窗选择具体资源，字段回显名称并保存 `label`、`href` 和可选的 `targetId`。 [声明与操作示例](#link-target-picker) |
 | 重复条目 | `type:"array"`，`items` 声明字符串或带 properties 的对象，确保每项字段和默认值落到相同层级。 |
 | 优惠活动 | `type:"string",x-editor:{control:"select",options:"getDiscountActivities",allowCustom:false}` 保存活动ID字符串；多选用对象数组包裹。只列当前店铺有效公开活动，商城读取和自动匹配见[优惠活动指南](discount-activities-guide.md)。 |

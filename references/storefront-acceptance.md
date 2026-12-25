@@ -72,7 +72,8 @@ SDK 简称见[五项约束的适用规则](#five-component-requirements)。每�
 
 1. 新组件交付一个标准 JSON，按实际用途填写 `category`、页面主体的 `pageType` 及已承担的 `functions`，两处 SDK 版本声明均为 2.26.0。给需要维护的素材、文案和业务配置声明可编辑字段，实际验证修改、清空和恢复默认值。页面主体和可独立复用的区块分别交付。 [交付格式与检查](component-basics.md) · [工作台参数约束](component-editor.md)
 2. 业务调用使用宿主提供的公开 SDK。CSS、DOM 与事件限定在实例范围，遵守 CSP。等待首屏异步数据并提供三档 `loadingBox`。请求、动画、监听与计时器随实例销毁；切换参数时旧响应不得覆盖新选择。素材为空、网络失败时保留可用的界面和操作反馈。受管图片按实际展示尺寸给 URL 设置 `width`，图片清空时撤下旧资源。 [加载与交互约束](component-basics.md#content-and-pending-states) · [图片规格](component-basics.md#image-width-contract)
-3. 站内跳转用 SDK，商品和专辑使用 `routeName`，文章和博客使用 `slug`。显示金额须核对来源、单位和币种。按所承担的全部业务留稳定插槽，空槽不占布局，同名槽每页唯一；纯展示按豁免执行。试稿使用隔离数据，上线验收用目标店实际组合。 [导航约束](component-navigation.md) · [金额与插槽](component-shared.md)
+3. 站内跳转用 SDK，商品和专辑使用 `routeName`，文章和博客使用 `slug`。显示金额须核对来源、单位和币种。按所承担的全部业务留稳定插槽，空槽不占布局，同名槽每页唯一；纯展示按豁免执行。试稿使用隔离数据，上线验收用目标店实际组合。
+4. 需要按专辑读取数据的组件，「专辑」配置字段用 `x-editor.options:"getCollectionRoutes"`（保存 routeName，面板按值查名称显示专辑名），不用 `getCollections`（存专辑 ID、输入框直接显示数字编号）。 [导航约束](component-navigation.md) · [金额与插槽](component-shared.md)
 
 「必做」按组件承担的角色验收。同类页头、页脚、全部商品页、商品详情、结账和支付结果各选一个可用版本。经典商品列表用作搜索时为选做。单商品站可由首页直达商品详情。采用文章模板承载政策时，文章内容为必做。专辑作为主要购物入口时，专辑列表和专辑商品页也纳入该店必做。
 

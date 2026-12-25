@@ -221,7 +221,7 @@
       ],
       "category": "专辑",
       "status": "generated",
-      "bytes": 14454
+      "bytes": 14506
     },
     {
       "componentKey": "ai-checklist-collection-products-press",
@@ -339,7 +339,7 @@
       ],
       "category": "商品",
       "status": "generated",
-      "bytes": 13521
+      "bytes": 13573
     },
     {
       "componentKey": "ai-checklist-default-product-detail",
@@ -629,7 +629,7 @@
       ],
       "category": "商品",
       "status": "generated",
-      "bytes": 14394
+      "bytes": 14169
     },
     {
       "componentKey": "ai-checklist-product-carousel",
@@ -642,7 +642,7 @@
       ],
       "category": "商品",
       "status": "generated",
-      "bytes": 13399
+      "bytes": 13451
     },
     {
       "componentKey": "ai-checklist-product-detail",
@@ -742,7 +742,7 @@
       ],
       "category": "商品",
       "status": "generated",
-      "bytes": 13994
+      "bytes": 14046
     },
     {
       "componentKey": "ai-checklist-single-product",
@@ -850,5 +850,5 @@
       "bytes": 11688
     }
   ],
-  "updatedAt": "2026-12-25T06:13:38.143Z"
+  "updatedAt": "2026-12-25T10:03:40.685Z"
 }

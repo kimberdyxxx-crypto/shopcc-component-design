@@ -19,7 +19,7 @@ const collectionSelect = {
   type: 'string',
   title: '专辑',
   default: '',
-  'x-editor': { control: 'select', options: 'getCollections' },
+  'x-editor': { control: 'select', options: 'getCollectionRoutes' },
 };
 
 export const batch2Lists = [
@@ -341,10 +341,10 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(()=>{ page
     category: '商品',
     functions: ['catalog-section', 'product-purchase'],
     loadingBox: LB.section,
-    propertyOrder: ['collectionId', 'pageSize', 'enableQuickAdd', 'openDrawer'],
-    defaultParams: { collectionId: '', pageSize: 8, enableQuickAdd: false, openDrawer: false },
+    propertyOrder: ['collectionRouteName', 'pageSize', 'enableQuickAdd', 'openDrawer'],
+    defaultParams: { collectionRouteName: '', pageSize: 8, enableQuickAdd: false, openDrawer: false },
     properties: {
-      collectionId: collectionSelect,
+      collectionRouteName: collectionSelect,
       pageSize: { type: 'number', title: '数量', default: 8 },
       enableQuickAdd: { type: 'boolean', title: '快捷加购', default: false },
       openDrawer: { type: 'boolean', title: '加购后开抽屉', default: false },
@@ -386,11 +386,9 @@ async function load(){
   const size=Math.max(1,Number(read().pageSize)||8);
   try{
     let records=[];
-    const collectionId=String(read().collectionId||'').trim();
-    if(collectionId && sdk.collection?.detail){
-      // 配置选择器通常存 ID；若像 routeName 则走 routeName
-      const detail=await sdk.collection.detail(/^[0-9]+$/.test(collectionId)?{id:collectionId,page:1,size}:{routeName:collectionId,page:1,size},{signal}).catch(()=>null)
-        || await sdk.collection.detail({routeName:collectionId,page:1,size},{signal});
+    const route=String(read().collectionRouteName||'').trim();
+    if(route && sdk.collection?.detail){
+      const detail=await sdk.collection.detail({routeName:route,page:1,size},{signal});
       if(my!==seq) return;
       records=detail?.products?.records||[];
     } else {
@@ -435,7 +433,7 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(load);
     propertyOrder: ['collectionRouteName', 'pageSize'],
     defaultParams: { collectionRouteName: '', pageSize: 10 },
     properties: {
-      collectionRouteName: { type: 'string', title: '专辑路径标识', default: '' },
+      collectionRouteName: { type: 'string', title: '专辑', default: '', 'x-editor': { control: 'select', options: 'getCollectionRoutes' } },
       pageSize: { type: 'number', title: '数量', default: 10 },
     },
     htmlCode: `<section class="ai-pcar"><button type="button" data-prev aria-label="Prev">‹</button><div class="ai-pcar__viewport" data-view></div><button type="button" data-next aria-label="Next">›</button><div data-plugin-slot="catalog-section-after"></div><p data-status></p></section>`,
@@ -493,7 +491,7 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(load);
     propertyOrder: ['collectionRouteName', 'pageSize', 'enableQuickAdd', 'openDrawer'],
     defaultParams: { collectionRouteName: '', pageSize: 8, enableQuickAdd: true, openDrawer: true },
     properties: {
-      collectionRouteName: { type: 'string', title: '专辑路径标识', default: '' },
+      collectionRouteName: { type: 'string', title: '专辑', default: '', 'x-editor': { control: 'select', options: 'getCollectionRoutes' } },
       pageSize: { type: 'number', title: '数量', default: 8 },
       enableQuickAdd: { type: 'boolean', title: '快捷加购', default: true },
       openDrawer: { type: 'boolean', title: '加购后开抽屉', default: true },

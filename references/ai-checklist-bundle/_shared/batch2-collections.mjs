@@ -40,7 +40,7 @@ export const batch2Collections = [
           type: 'object',
           properties: {
             label: { type: 'string', title: '名称' },
-            collectionRouteName: { type: 'string', title: '专辑路径标识' },
+            collectionRouteName: { type: 'string', title: '专辑', 'x-editor': { control: 'select', options: 'getCollectionRoutes' } },
           },
         },
       },
@@ -269,7 +269,7 @@ if(typeof context.onParamsChange==='function') context.onParamsChange(load);
     propertyOrder: ['collectionRouteName', 'pageSize'],
     defaultParams: { collectionRouteName: '', pageSize: 8 },
     properties: {
-      collectionRouteName: { type: 'string', title: '专辑路径标识', default: '' },
+      collectionRouteName: { type: 'string', title: '专辑', default: '', 'x-editor': { control: 'select', options: 'getCollectionRoutes' } },
       pageSize: { type: 'number', title: '数量', default: 8 },
     },
     htmlCode: `<section class="ai-orbit"><div class="ai-orbit__stage" data-stage tabindex="0"></div><button type="button" data-prev>‹</button><button type="button" data-next>›</button><div data-plugin-slot="catalog-section-after"></div><p data-status></p></section>`,
