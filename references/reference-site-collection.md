@@ -380,6 +380,12 @@ console.log("rootVars:", Object.keys(basics.rootVars).length, "brokenImages:", b
 - **零高度页头外壳**：Pebble 桌面 `.shopify-section.__header` 外层 `height:0`，真正 `<header>` 是内部 `position:absolute` 子元素（初始 `y=30..110`，滚动后 body 加 `header-pinned` 使其固定在 `0..80`）。只量 `.shopify-section` 会把它判成 `visible:false` 并漏采页头、`pinnedHeader=0`。规则：外层高 ≤2px 时用**直接可见子元素**（宽 ≥45% 视口、高 16px–25% 视口高）求有效 top/height 并集；`pinnedHeader` 改为在 `scrollY=300`（等 800ms）时遍历 header 组内所有 `.shopify-section` 及其 `header, [class*='header__top'], [class*='header__background-inner']` 等可见块，取 `rect.top ∈ [-6, 8]` 的最大 `bottom`（Lorenza 64/65；Pebble 桌面 80 / 手机 60）。顶部区 `isTopZone` 放宽为 `group === "header" || flowTop <= pinnedHeader + 140`，让「页头 + 首屏 hero」作为整体在 `scrollY=0` 取景。
 - **JS 平滑滚动库 / 动态布局**：Pebble 的 `html.lenis` 和 `body.header-pinned` 表示主题接管滚动与页头。`scrollTo({top, behavior:"instant"})` 后仍要等 350–500ms，并把实际 `scrollY` 写入 `shotMeta` 校验（目标与实际偏差大时重设一次再截）；若发现同一页面在滚动前后 flowTop 有 ±60px 偏移，以截图/实测为准并在 `notes` 记录，不要硬信第一次清单坐标。预滚动仍用 Node 侧步进循环。
 
+- **自定义弹窗标签 & 年龄门（Local lively 实测）**：弹窗不一定是 `dialog` 或 `.modal`——Local 用 `<modal-box id="modal-popup-age-verification" class="popup-age-verification active">`（`position:fixed` 全屏 1.0 面积、无 `role=dialog`、只有 `Enter` 按钮、无关闭按钮），并设置 `body.modal-opened` + `overflow:hidden`；Igloo 用 `<modal-opener>`（图片放大包装，relative，**不是弹窗**）与 `<quick-add-modal>`（默认 `hide-popup`）。v4 检测器：候选含 `modal-box, quick-add-modal, custom-popup, modal-dialog, dialog-component` 及 `[role=dialog],[class*=modal],[class*=popup],[id*=popup]`，但要求 `position: fixed`、可见面积 ≥18% 或高 ≥50% 视口、有子节点，且排除 `modal-opener/trigger/button/link/toggle`、`popup-title/text/__inner`、`rt-cart-popup`、`quick-add-modal__` 等包装/子件；当 `scrollLocked=true` 而 overlays 为空时记 `suspectedHiddenOverlay` 提醒复核。**年龄/地区验证门**：演示店审计可点击其确认按钮（如 `Enter` / `I am over 18` / `I'm 21+`）通过并记 `ageGateConfirmed:true`（不要填个人信息）；只有拒绝/关闭按钮则正常关闭；若不确认则记录为阻断层并停止后续截图。频控：桌面确认后同会话手机视口可能不再弹（Local/Lollipop/Pebble/Athora 均出现），不要反复追。
+- **overlay / layer 分组不止一个名字（Shapes 实测）**：Shapes 把 `cart-drawer / promo-popup / age-check` 放在新的 `shopify-section-group-layer-group`（wrapper 还有 `display:contents`，rect=0，demo 中为空占位）；Local 把 `shopify-section-popups / popup-age-verification / store-selector` 以普通 `.shopify-section` 直接挂在 main（无 group class，`id="shopify-section-<name>"`）。规则：**任意 `shopify-section-group-<X>-group` 且非 header/footer 组都归 overlay/layer**；`display:contents` 的 wrapper 需检查其 fixed 子元素；关闭态 h=0 与空占位（htmlLen≈140）分开记录；section 类型解析要支持 `shopify-section-<name>` 直连 ID 与 UUID（`custom-<uuid 前 8 位>`）。
+- **overlay 组里的常驻底栏不是弹窗（Athora 实测）**：Athora 的 overlay 组包含 `mobile_bottom_navbar`（手机可见，h58，`Home/Shop/Search/Account/Cart` 常驻底部）——若不排除，每次滚动检查都会误报弹窗（实测 15 次假报、close 点 0）。规则：overlay/layer 组内可见 section 若 `id/class` 匹配 `bottom-nav|navbar|bottom-bar|toolbar|sticky-(bar|atc|add|cart)|mobile-nav|announcement` 且高度 ≤140px，或可见面积 <15% 且高 <50% 视口 → 归 `persistentBars`（记录一次，不当日志弹窗、不点击关闭、不截弹窗图）。
+- **自动隐藏粘性页头（Athora 实测）**：Athora 的 `<header>` 是 `position: sticky`，但下滑时 `top:-60px`（rect y=-60..0，视觉隐藏），上滑时 `top:0` 固定 0..60。只在 `scrollY=300` 向下测会得到 `pinnedHeader=0`（对「向下滚动截区块」的落点是正确的，因为截图时页头确实隐藏）；但必须再上滑到 250 测一次得到 `revealedPinned=60` 并记 `autoHideHeader:true`，同时把「上滑后页头出现」截图为 `shots/states/`；不能因下滑时 0 就断定「无粘性页头」。反之 Shapes（`data-island.site-header` absolute 高 70 随页滚出）与 Local（`main-header.site-header--absolute` 高 160 滚出）、Igloo（header 静态滚出）是真正非粘性，`pinnedHeader=0/revealedPinned=0`。
+- **非 `<header>` 标签页头（Shapes/Local 实测）**：Shapes 页头是 0 高 wrapper 里的 `<data-island class="site-header absolute ...">`，Local 是 `<main-header class="site-header">`；`measureHeads` 若只查 `header` 标签会 rows 为空。v4 对每个 header 组 section 同时考虑：section 本身、**直接子元素**、以及 `header, [data-island], [class*='site-header'], [class*='header'], [class*='toolbar']`（限 24 个）的可见块。
+
 ---
 
 ## 7. 阶段 3：逐视口区块清单与计算样式
@@ -407,23 +413,21 @@ function measureFlowBox(el) {
 - **sticky 子元素与滚动行程（runway）**：对每个区块扫描后代 `position: sticky`（取前 3 个记录 `tag/cls/height/top`）。当 `outerHeight > innerHeight * 1.5` 且存在高度远小于外层的 sticky 子元素时，标记 `isRunway: true`（如 Helix `scroll_reading_text` 外层约 3104px、内层 sticky 约 726px；`scrolling_cards` 约 2591px 含 3 个 sticky 卡；`scrolling_hotspots` 约 2381px），后续要按滚动进度多帧截图。
 - **懒加载预滚**：截图前必须渐进滚动整页一遍（步长 `0.8 * innerHeight`，每步停 150–250ms），触发 `loading="lazy"` / `data-src` / IntersectionObserver 入场动画，再回到顶部。否则首轮截图会出现灰块、空白图或未淡入的透明区块（**这正是「截断/残缺截图误导判断」的主要来源之一**）。
 
-### 7.2 清单采集脚本（round-02-inventory.mjs，toolkit v3，2026-12-28 修正版）
+### 7.2 清单采集脚本（round-02-inventory.mjs，toolkit v4，2026-12-28 六主题冒烟修正）
 
-脚本已收入 `references/reference-audit-toolkit/round-02-inventory.mjs`：一次跑完 `audit.config.json` 里 `viewportsToAudit` 的全部视口，写 `sections.desktop.json`、`sections.mobile.json`、`popups.json`；含弹窗加载/滚动检测与关闭（含拒绝式按钮与 `dialog.close()` 兜底）、去重、`headerProbe`（scroll 300 实测 `pinnedHeader`）、零高度页头外壳有效高度、连字符/时间戳 section 类型解析、overlay-group 配置摘要。核心内容（与工具包一致）：
+脚本已收入 `references/reference-audit-toolkit/round-02-inventory.mjs`：一次跑完 `audit.config.json` 里 `viewportsToAudit` 的全部视口，写 `sections.desktop.json` / `sections.mobile.json` / `popups.json`。v4 在 v3 基础上增加：自定义弹窗标签 `modal-box/quick-add-modal/custom-popup/modal-dialog` 识别、`modal-opener/trigger/button` 排除、`shopify-section-group-layer-group` 与 `display:contents`、常驻底栏（`mobile_bottom_navbar` 等）归 `persistentBars` 不当弹窗、年龄门（仅 `Enter`）自动确认并记 `ageGateConfirmed`、`scrollLocked` 但无 overlay 时的 `suspectedHiddenOverlay` 警告、`headerProbe` 支持 `data-island.site-header` 等非 `<header>` 标签并测量下滑(300)/上滑(250) 得到 `revealedPinned` 与 `autoHideHeader`。核心内容（与工具包一致）：
 
 ```js
-// round-02-inventory.mjs — 逐视口区块清单 + 弹窗审计（参考审计工具包，2026-12-28 修正版 v3）
-// 用法：先配好 audit.config.json；改 ROOT 后运行
+// round-02-inventory.mjs — 逐视口区块清单 + 弹窗/页头审计（参考审计工具包 v4，2026-12-28 六主题冒烟修正）
+// 用法：先配好 audit.config.json（theme/preset/themeUrl/demoOrigin/spaceName/viewports）；改 ROOT 后运行：
 //   ego-browser nodejs -e "await import('file:///C:/.../reference-audit-toolkit/round-02-inventory.mjs')"
-// v3 修正（Lorenza + Pebble 实测）：
-//   ① Node 侧渐进滚动（避免页面内 setTimeout 循环触发 15s evaluate 超时）；
-//   ② section 类型支持连字符/time-stamp 自定义段；
-//   ③ 组类名在 .shopify-section 自身，用 classList.contains 判组；
-//   ④ 外层 0 高但内部有绝对定位可见子元素的区块（如 Pebble 桌面透明叠图页头 wrapper h=0、内含 <header> h80）仍算可见，
-//      高度取「外层与可见直接子元素」的并集（≤ vh*0.25）；
-//   ⑤ pinnedHeader 用 header 组内所有可见 header/内层元素在 scroll 300 时实测（Pebble 桌面=80，手机=60）；
-//   ⑥ 弹窗检测去重（同一 dialog 不再被 dialog + modal-like 计两次）、附关闭入口匹配（含 I'll pay full price 等拒绝按钮）、
-//      overlay-group 区块记录 children/htmlLen 而不以高度判断 configured（关闭态抽屉/弹窗本来 h=0）。
+// v4 新增（Lorenza / Pebble / Shapes / Local / Igloo / Lollipop / Athora 冒烟实测）：
+//   ① 通用弹窗识别：dialog[open] + 自定义标签 modal-box/quick-add-modal/custom-popup/modal-dialog + overlay/layer 组 section + 固定定位 modal/popup 元素（排除 modal-opener/trigger/button 等包装、排除 hide-popup）；
+//   ② 弹窗按元素去重；区分常驻底栏（mobile_bottom_navbar/toolbar 等）不当作弹窗，记 persistentBars；
+//   ③ 年龄验证门（如 Local lively <modal-box class="popup-age-verification active">，无关闭按钮只有 Enter）自动确认进入并记 ageGateConfirmed；
+//   ④ overlay/layer 组检测支持 shopify-section-group-layer-group 及 display:contents；main 内 h0 弹窗挂载（popup-age-verification/store-selector）记录可见性/子节点；
+//   ⑤ 页头探测改 descendant-aware：包含 header 组 section 的直接子元素（data-island.site-header 等）与 [class*='header'] 元素；并在 scroll 300（下滑）与再上滑到 250 分别测量，记录 revealedPinned/autoHideHeader（Athora 下滑隐藏 top:-60、上滑固定在 0..60）；
+//   ⑥ section 类型解析：支持连字符、时间戳、UUID（缩短 custom-xxxxxxxx）与 shopify-section-<name> 直接 ID；任意非 header/footer 的 section-group 归为 overlay。
 const ROOT = "C:/Users/<you>/ego/ref-audit/<theme>-<preset>"; // ★ 改成你的审计目录
 const fs = await import("node:fs/promises");
 const cfg = JSON.parse(await fs.readFile(`${ROOT}/audit.config.json`, "utf8"));
@@ -431,79 +435,129 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const DEMO = `${cfg.demoOrigin}/`;
 const task = await useTaskSpace(cfg.spaceName);
 const page = task.page("p1");
-const popupLogGlobal = [];
-const CLOSE_RE = /close|dismiss|×|关闭|pay full price|no thanks|no, thanks|maybe later|not now|decline|later|skip/i;
+const CLOSE_RE_SRC = "close|dismiss|×|关闭|pay full price|no thanks|no, thanks|maybe later|not now|decline|later|skip|btn-close|modal-close|quick-add__close|drawer-menu__close";
+const AGE_RE_SRC = "age verification|verify (your )?age|over the age|over 18|over 21|are you (over )?(18|21)|must be (18|21)";
+const CONFIRM_RE_SRC = "enter|yes|i am|i'm over|confirm|agree|continue";
+const OVERLAY_CANDS_SRC = "dialog[open], modal-box, quick-add-modal, custom-popup, modal-dialog, dialog-component, [role='dialog'], [class*='modal'], [class*='popup'], [id*='popup']";
+const EXCLUDE_MODAL_SRC = "modal-opener|modal-trigger|modal-button|modal-link|modal-toggle|popup-link|popup-trigger|popup-button|quick-add-modal__|popup-title|popup-text|popup__inner|popup--inner|rt-cart-popup|modal-heading|modal-close";
+const PERSISTENT_BAR_SRC = "bottom[_-]?nav|navbar|bottom[_-]?bar|toolbar|sticky[_-]?(bar|atc|add|cart)|mobile[_-]?nav|announcement";
 
-const detectOverlays = () => page.evaluate(() => {
+const detectOverlays = () => page.evaluate(({ overlayCands, excludeModal, persistentBar }) => {
   const vw = document.documentElement.clientWidth, vh = innerHeight;
-  const rectInfo = (el) => {
+  const rxC = new RegExp(overlayCands, "i"), rxX = new RegExp(excludeModal, "i"), rxP = new RegExp(persistentBar, "i");
+  const info = (el) => {
     const cs = getComputedStyle(el); const r = el.getBoundingClientRect();
     if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity || "1") <= 0.05) return null;
     if (el.closest('[aria-hidden="true"], [inert]')) return null;
     const ix = Math.min(r.right, vw) - Math.max(r.left, 0);
     const iy = Math.min(r.bottom, vh) - Math.max(r.top, 0);
     if (ix < 8 || iy < 8) return null;
-    return { cs, r, ix, iy, areaRatio: (ix * iy) / (vw * vh) };
+    return { cs, r, ix, iy, area: (ix * iy) / (vw * vh) };
   };
-  const out = []; const seen = new Set();
-  document.querySelectorAll("dialog[open]").forEach((d) => {
-    seen.add(d); const i = rectInfo(d);
-    if (i) out.push({ kind: "dialog", cls: String(d.className).slice(0, 70), area: +i.areaRatio.toFixed(2), text: (d.innerText || "").replace(/\s+/g, " ").trim().slice(0, 160) });
+  const out = [], persistent = [], seen = new Set();
+  const add = (kind, el, i, extra = {}) => {
+    if (seen.has(el)) return; seen.add(el);
+    out.push({ kind, tag: el.tagName.toLowerCase(), id: el.id, cls: String(el.className || "").replace(/\s+/g, " ").slice(0, 80), area: +(i ? i.area : 0).toFixed(2), text: (el.innerText || "").replace(/\s+/g, " ").trim().slice(0, 140), ...extra });
+  };
+  document.querySelectorAll("dialog[open]").forEach((d) => { const i = info(d); if (i) add("dialog", d, i); });
+  document.querySelectorAll("modal-box, quick-add-modal, custom-popup, modal-dialog").forEach((el) => {
+    if (seen.has(el)) return;
+    const cls = String(el.className || "");
+    if (/hide-popup|hidden/.test(cls)) return;
+    const i = info(el); if (!i) return;
+    if (i.cs.position !== "fixed" && i.cs.position !== "absolute") return;
+    if (i.area < 0.18 && i.r.height < vh * 0.5) return;
+    add("modal-tag", el, i);
   });
   document.querySelectorAll(".shopify-section").forEach((s) => {
-    if (!s.classList.contains("shopify-section-group-overlay-group")) return;
-    const i = rectInfo(s);
-    if (i && i.r.height > 24 && s.children.length > 0) out.push({ kind: "overlay-section", id: s.id, area: +i.areaRatio.toFixed(2), text: (s.innerText || "").replace(/\s+/g, " ").trim().slice(0, 140) });
-  });
-  document.querySelectorAll("[role='dialog'], [class*='modal'], dialog-component").forEach((d) => {
-    if (seen.has(d) || d.closest("dialog[open]")) return;
-    if (d.tagName.toLowerCase() === "dialog-component" && !d.open && !d.hasAttribute("open")) {
-      // custom element dialogs only count when showing via open attr or has visible modal child
-      const innerOpen = d.querySelector("dialog[open]"); if (!innerOpen) return;
+    const cls = String(s.className || "");
+    if (!/shopify-section-group-(overlay-group|layer-group|[a-z0-9-]+-group)/.test(cls)) return;
+    if (/shopify-section-group-(header-group|footer-group)/.test(cls)) return;
+    if (getComputedStyle(s).display === "contents") {
+      Array.from(s.querySelectorAll("*")).slice(0, 60).forEach((ch) => {
+        const i = info(ch);
+        if (i && i.cs.position === "fixed" && ch.children.length > 0 && (i.area >= 0.18 || i.r.height >= vh * 0.5) && !rxX.test(ch.tagName + " " + String(ch.className || ""))) add("layer-child", ch, i);
+      });
+      return;
     }
-    const i = rectInfo(d); if (!i) return;
-    if ((i.cs.position === "fixed" || i.cs.position === "absolute" || i.cs.position === "relative") && i.areaRatio >= 0.25 && d.children.length > 0) { seen.add(d); out.push({ kind: "modal-like", tag: d.tagName.toLowerCase(), cls: String(d.className).slice(0, 70), area: +i.areaRatio.toFixed(2), text: (d.innerText || "").replace(/\s+/g, " ").trim().slice(0, 140) }); }
+    const i = info(s); if (!i || i.r.height < 24 || s.children.length === 0) return;
+    if (rxP.test(s.id + " " + cls) && i.r.height <= 140) { persistent.push({ id: s.id, cls: cls.slice(0, 80), h: Math.round(i.r.height), text: (s.innerText || "").replace(/\s+/g, " ").trim().slice(0, 80) }); return; }
+    if (i.area >= 0.15 || i.r.height >= vh * 0.5) add("overlay-section", s, i);
+    else persistent.push({ id: s.id, cls: cls.slice(0, 80), h: Math.round(i.r.height), text: (s.innerText || "").replace(/\s+/g, " ").trim().slice(0, 80), note: "small visible overlay-group item; treated as persistent bar" });
+  });
+  document.querySelectorAll("[role='dialog'], [class*='modal'], [class*='popup'], [id*='popup'], dialog-component").forEach((d) => {
+    if (seen.has(d) || d.closest("dialog[open]")) return;
+    const tag = d.tagName.toLowerCase(); const cls = String(d.className || "");
+    if (tag === "dialog-component" && !d.open && !d.hasAttribute("open") && !d.querySelector("dialog[open]")) return;
+    if (rxX.test(tag + " " + cls)) return;
+    if (d.children.length === 0) return;
+    const i = info(d); if (!i) return;
+    if (i.cs.position !== "fixed") return;
+    if (i.area < 0.18 && i.r.height < vh * 0.5) return;
+    add("modal-like", d, i);
   });
   const bodyCs = getComputedStyle(document.body);
-  return {
-    overlays: out,
-    scrollLocked: bodyCs.overflow === "hidden" || getComputedStyle(document.documentElement).overflow === "hidden" || bodyCs.position === "fixed",
-    scrollY: Math.round(scrollY),
-  };
-});
+  const scrollLocked = bodyCs.overflow === "hidden" || getComputedStyle(document.documentElement).overflow === "hidden" || bodyCs.position === "fixed";
+  return { overlays: out, persistentBars: persistent, scrollLocked, bodyClasses: document.body.className.slice(0, 120), scrollY: Math.round(scrollY), suspectedHiddenOverlay: out.length === 0 && scrollLocked };
+}, { overlayCands: OVERLAY_CANDS_SRC, excludeModal: EXCLUDE_MODAL_SRC, persistentBar: PERSISTENT_BAR_SRC });
 
-const overlayGroupSummary = () => page.evaluate(() => Array.from(document.querySelectorAll(".shopify-section")).filter((s) => s.classList.contains("shopify-section-group-overlay-group")).map((s) => ({
-  id: s.id, children: s.children.length, htmlLen: s.outerHTML.length, textSample: (s.innerText || "").replace(/\s+/g, " ").trim().slice(0, 100),
-  note: "关闭态抽屉/弹窗容器高度为 0 属正常；是否配置请结合 textSample/children 与交互触发判断（不能只看 h=0）",
+const overlayGroupSummary = () => page.evaluate(() => Array.from(document.querySelectorAll(".shopify-section")).filter((s) => {
+  const cls = String(s.className || "");
+  return /shopify-section-group-(overlay-group|layer-group|[a-z0-9-]+-group)/.test(cls) && !/shopify-section-group-(header-group|footer-group)/.test(cls);
+}).map((s) => ({
+  id: s.id, cls: String(s.className).replace(/\s+/g, " ").slice(0, 90), children: s.children.length, htmlLen: s.outerHTML.length,
+  textSample: (s.innerText || "").replace(/\s+/g, " ").trim().slice(0, 100),
+  note: "关闭态抽屉/弹窗容器高度为 0 或 display:contents 属正常；是否配置结合 textSample/children 与交互触发判断",
 })));
 
 const closeOverlays = async () => {
-  const res = await page.evaluate((reSrc) => {
-    const re = new RegExp(reSrc, "i");
+  const res = await page.evaluate(({ closeSrc, ageSrc, confirmSrc, overlayCands, excludeModal }) => {
+    const rxClose = new RegExp(closeSrc, "i"), rxAge = new RegExp(ageSrc, "i"), rxConfirm = new RegExp(confirmSrc, "i");
+    const rxC = new RegExp(overlayCands, "i"), rxX = new RegExp(excludeModal, "i");
     const vw = document.documentElement.clientWidth, vh = innerHeight;
     const vis = (el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return r.right > 2 && r.left < vw - 2 && r.bottom > 2 && r.top < vh - 2 && r.width > 10 && r.height > 10 && cs.display !== "none" && cs.visibility !== "hidden" && Number(cs.opacity || "1") > 0.05 && cs.pointerEvents !== "none" && !el.closest('[aria-hidden="true"]'); };
     const roots = new Set();
     document.querySelectorAll("dialog[open]").forEach((d) => roots.add(d));
-    document.querySelectorAll(".shopify-section").forEach((s) => { if (s.classList.contains("shopify-section-group-overlay-group") && s.children.length > 0 && vis(s)) roots.add(s); });
-    document.querySelectorAll("[role='dialog'], [class*='modal']").forEach((d) => { if (vis(d) && (d.getBoundingClientRect().width * d.getBoundingClientRect().height) / (vw * vh) >= 0.25) roots.add(d); });
-    let clicked = 0; const details = [];
+    document.querySelectorAll("modal-box, quick-add-modal, custom-popup, modal-dialog").forEach((el) => { if (!/hide-popup/.test(String(el.className || "")) && vis(el)) roots.add(el); });
+    document.querySelectorAll(".shopify-section").forEach((s) => {
+      const cls = String(s.className || "");
+      if (/shopify-section-group-(overlay-group|layer-group|[a-z0-9-]+-group)/.test(cls) && !/shopify-section-group-(header-group|footer-group)/.test(cls)) {
+        if (getComputedStyle(s).display !== "contents" && vis(s) && (s.getBoundingClientRect().height >= vh * 0.5 || (s.getBoundingClientRect().width * s.getBoundingClientRect().height) / (vw * vh) >= 0.15)) roots.add(s);
+        else if (getComputedStyle(s).display === "contents") s.querySelectorAll("*").forEach((ch) => { if (vis(ch) && getComputedStyle(ch).position === "fixed" && ch.children.length > 0) roots.add(ch); });
+      }
+    });
+    document.querySelectorAll("[role='dialog'], [class*='modal'], [class*='popup'], [id*='popup'], dialog-component").forEach((d) => {
+      const tag = d.tagName.toLowerCase(); const cls = String(d.className || "");
+      if (d.closest("dialog[open]") || rxX.test(tag + " " + cls)) return;
+      if (!vis(d)) return;
+      const r = d.getBoundingClientRect(); const cs = getComputedStyle(d);
+      if (cs.position === "fixed" && d.children.length > 0 && ((r.width * r.height) / (vw * vh) >= 0.18 || r.height >= vh * 0.5)) roots.add(d);
+    });
+    const clickable = (root) => Array.from(root.querySelectorAll("button, a, [role='button'], input[type='submit'], input[type='button']")).filter(vis);
+    const desc = (b) => ({ tag: b.tagName.toLowerCase(), cls: String(b.className || "").slice(0, 50), text: (b.innerText || b.value || "").trim().slice(0, 30), aria: b.getAttribute("aria-label") });
+    let clicked = 0, ageGateConfirmed = false, forceClosed = 0; const details = [];
     for (const root of roots) {
-      const b = Array.from(root.querySelectorAll("button, a, [role='button']")).find((x) => vis(x) && re.test(String(x.className || "") + " " + (x.getAttribute("aria-label") || "") + " " + (x.innerText || "")));
-      if (b) { const d = { tag: b.tagName.toLowerCase(), cls: String(b.className || "").slice(0, 50), text: (b.innerText || "").trim().slice(0, 30), aria: b.getAttribute("aria-label") }; b.click(); clicked++; details.push(d); }
+      const btns = clickable(root);
+      let b = btns.find((x) => rxClose.test(String(x.className || "") + " " + (x.getAttribute("aria-label") || "") + " " + (x.innerText || "") + " " + (x.value || "")));
+      if (!b && rxAge.test((root.innerText || "") + " " + String(root.className || ""))) {
+        b = btns.find((x) => rxConfirm.test((x.innerText || x.value || "").trim()));
+        if (b) ageGateConfirmed = true;
+      }
+      if (b) { details.push(desc(b)); b.click(); clicked++; }
     }
-    let forceClosed = 0;
     for (const root of roots) {
-      const dlg = root.tagName.toLowerCase() === "dialog" ? root : root.querySelector("dialog[open]") || (root.tagName.toLowerCase() === "dialog" ? root : null);
+      const dlg = root.tagName.toLowerCase() === "dialog" ? root : root.querySelector("dialog[open]");
       if (dlg && dlg.open && typeof dlg.close === "function") { try { dlg.close(); forceClosed++; } catch (e) {} }
     }
-    return { clicked, forceClosed, details };
-  }, CLOSE_RE.source);
-  await sleep(350);
+    return { clicked, ageGateConfirmed, forceClosed, details };
+  }, { closeSrc: CLOSE_RE_SRC, ageSrc: AGE_RE_SRC, confirmSrc: CONFIRM_RE_SRC, overlayCands: OVERLAY_CANDS_SRC, excludeModal: EXCLUDE_MODAL_SRC });
+  await sleep(450);
   await page.keyboard.press("Escape").catch(() => null);
-  await sleep(300);
+  await sleep(350);
   return res;
 };
 
+const popupLogGlobal = [];
 for (const vpName of (cfg.viewportsToAudit || ["desktop", "mobile"])) {
   const vpCfg = cfg.viewports[vpName] || (vpName === "mobile" ? { width: 390, height: 844, deviceScaleFactor: 1, mobile: true } : { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   await page.cdp("Emulation.setDeviceMetricsOverride", { width: vpCfg.width, height: vpCfg.height, deviceScaleFactor: vpCfg.deviceScaleFactor || 1, mobile: Boolean(vpCfg.mobile) });
@@ -512,17 +566,17 @@ for (const vpName of (cfg.viewportsToAudit || ["desktop", "mobile"])) {
   await page.waitForLoadState("load", { timeout: 20000 }).catch(() => null);
   await page.waitForFunction(() => document.fonts && document.fonts.status === "loaded", undefined, { timeout: 8000 }).catch(() => null);
   await sleep(1000);
-  const popupLog = popupLogGlobal;
-  popupLog.push({ viewport: vpName, at: "load+1s", ...(await detectOverlays()) });
+  const log = (at, st) => popupLogGlobal.push({ viewport: vpName, at, ...st });
+  log("load+1s", await detectOverlays());
   await sleep(3000);
-  popupLog.push({ viewport: vpName, at: "load+4s", ...(await detectOverlays()) });
-  if (popupLog[popupLog.length - 1].overlays.length > 0) {
+  log("load+4s", await detectOverlays());
+  const last = popupLogGlobal[popupLogGlobal.length - 1];
+  if (last.overlays.length > 0) {
     await page.screenshot({ path: `${ROOT}/shots/popups/${vpName}-load-popup.png` }).catch(() => null);
-    popupLog.push({ viewport: vpName, at: "load-popup-close-attempt", close: await closeOverlays() });
-    popupLog.push({ viewport: vpName, at: "load-popup-after-close", ...(await detectOverlays()) });
+    log("load-popup-close", { close: await closeOverlays() });
+    log("load-popup-after-close", await detectOverlays());
   }
-
-  // Node-side progressive scroll with periodic popup checks
+  // Node-side progressive scroll with periodic overlay checks
   const si = await page.evaluate(() => ({ h: document.documentElement.scrollHeight, step: Math.max(320, Math.round(innerHeight * 0.8)) }));
   let stepIdx = 0;
   for (let y = 0; y <= Math.min(si.h, 90000); y += si.step) {
@@ -532,19 +586,18 @@ for (const vpName of (cfg.viewportsToAudit || ["desktop", "mobile"])) {
     if (stepIdx % 5 === 0) {
       const st = await detectOverlays();
       if (st.overlays.length > 0) {
-        popupLog.push({ viewport: vpName, at: `scroll-${y}`, ...st });
+        log(`scroll-${y}`, st);
         await page.screenshot({ path: `${ROOT}/shots/popups/${vpName}-scroll-popup-${y}.png` }).catch(() => null);
-        const cl = await closeOverlays();
-        popupLog.push({ viewport: vpName, at: `scroll-${y}-close-attempt`, close: cl });
-        popupLog.push({ viewport: vpName, at: `scroll-${y}-after-close`, ...(await detectOverlays()) });
+        log(`scroll-${y}-close`, { close: await closeOverlays() });
+        log(`scroll-${y}-after-close`, await detectOverlays());
       }
     }
   }
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await sleep(400);
-  popupLog.push({ viewport: vpName, at: "after-scroll-top", ...(await detectOverlays()) });
+  log("after-scroll-top", await detectOverlays());
 
-  // header probe (descendant-aware)
+  // header probe: descendant-aware + scroll down 300 vs scroll up to 250
   const measureHeads = () => page.evaluate(() => {
     const vw = document.documentElement.clientWidth, vh = innerHeight;
     const heads = Array.from(document.querySelectorAll(".shopify-section")).filter((x) => x.classList.contains("shopify-section-group-header-group"));
@@ -552,17 +605,27 @@ for (const vpName of (cfg.viewportsToAudit || ["desktop", "mobile"])) {
     const consider = (el) => {
       const r = el.getBoundingClientRect(); const cs = getComputedStyle(el);
       if (cs.display === "none" || cs.visibility === "hidden" || r.width < vw * 0.35 || r.height < 16 || r.height > vh * 0.45) return;
-      rows.push({ tag: el.tagName.toLowerCase(), cls: String(el.className || "").replace(/\s+/g, " ").slice(0, 60), y: Math.round(r.y), bottom: Math.round(r.bottom), h: Math.round(r.height), pos: cs.position });
+      rows.push({ tag: el.tagName.toLowerCase(), cls: String(el.className || "").replace(/\s+/g, " ").slice(0, 60), y: Math.round(r.y), bottom: Math.round(r.bottom), h: Math.round(r.height), pos: cs.position, top: cs.top });
       if (r.top >= -6 && r.top <= 8 && r.bottom > 20) pinned = Math.max(pinned, Math.round(r.bottom));
     };
-    heads.forEach((h) => { consider(h); h.querySelectorAll("header, [class*='header__top'], [class*='header__background-inner']").forEach(consider); });
-    return { pinned, rows: rows.slice(0, 14) };
+    heads.forEach((h) => {
+      consider(h);
+      Array.from(h.children).forEach(consider);
+      Array.from(h.querySelectorAll("header, [data-island], [class*='site-header'], [class*='header'], [class*='toolbar']")).slice(0, 24).forEach(consider);
+    });
+    const seen = new Set(); const uniq = rows.filter((x) => { const k = x.tag + "|" + x.cls + "|" + x.y + "|" + x.h; if (seen.has(k)) return false; seen.add(k); return true; });
+    return { pinned, rows: uniq.slice(0, 16) };
   });
   const headerStateTop = await measureHeads();
   await page.evaluate(() => window.scrollTo({ top: 300, behavior: "instant" }));
+  await sleep(900);
+  const headerStateDown = await measureHeads();
+  await page.evaluate(() => window.scrollTo({ top: 250, behavior: "instant" }));
   await sleep(800);
-  const headerStateScrolled = await measureHeads();
-  const pinnedHeader = headerStateScrolled.pinned || 0;
+  const headerStateUp = await measureHeads();
+  const pinnedHeader = headerStateDown.pinned || 0;
+  const revealedPinned = headerStateUp.pinned || 0;
+  const autoHideHeader = revealedPinned > pinnedHeader + 10;
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await sleep(350);
 
@@ -572,8 +635,11 @@ for (const vpName of (cfg.viewportsToAudit || ["desktop", "mobile"])) {
     const list = [];
     nodes.forEach((el, index) => {
       const cs = getComputedStyle(el); const id = el.id || ""; const cls = String(el.className || "");
-      const group = /shopify-section-group-overlay-group/.test(cls) ? "overlay" : /shopify-section-group-header-group/.test(cls) ? "header" : /shopify-section-group-footer-group/.test(cls) ? "footer" : "main";
-      let type = "unknown"; let typeRaw = "";
+      let group = "main";
+      if (/shopify-section-group-header-group/.test(cls)) group = "header";
+      else if (/shopify-section-group-footer-group/.test(cls)) group = "footer";
+      else if (/shopify-section-group-[a-z0-9-]+-group/.test(cls)) group = "overlay";
+      let type = "unknown", typeRaw = "";
       const m1 = id.match(/__([a-zA-Z0-9_-]+)_([a-zA-Z0-9]+)$/);
       if (m1 && !/^[a-f0-9]{8,}$/i.test(m1[2])) { type = m1[1]; typeRaw = m1[1]; }
       else if (id.includes("__header")) type = "header";
@@ -581,13 +647,18 @@ for (const vpName of (cfg.viewportsToAudit || ["desktop", "mobile"])) {
       else if (id.includes("__utility-bar")) type = "utility-bar";
       else if (id.includes("__popup")) type = "popup";
       else if (m1) { typeRaw = m1[1]; type = /^\d/.test(m1[1]) ? `custom-${m1[1].slice(0, 10)}` : m1[1]; }
-      else { const m2 = id.match(/__([a-zA-Z0-9_-]+)$/); typeRaw = m2 ? m2[1] : ""; type = typeRaw ? (/^\d/.test(typeRaw) ? `custom-${typeRaw.slice(0, 10)}` : typeRaw) : "unknown"; }
+      else {
+        const m2 = id.match(/__([a-zA-Z0-9_-]+)$/) || id.match(/^shopify-section-([a-zA-Z0-9_-]+)$/);
+        typeRaw = m2 ? m2[1] : "";
+        if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(typeRaw)) type = `custom-${typeRaw.slice(0, 8)}`;
+        else if (/^\d/.test(typeRaw)) type = `custom-${typeRaw.slice(0, 10)}`;
+        else type = typeRaw || "unknown";
+      }
       const prevStyle = el.getAttribute("style"); const pos = cs.position;
       if (pos === "sticky" || pos === "fixed") el.style.setProperty("position", "relative", "important");
       const rect = el.getBoundingClientRect();
       let flowTop = rect.top + scrollY, bottom = rect.bottom;
-      if (rect.height < 2) {
-        // zero-height wrapper (e.g. transparent overlay header with abs-positioned <header> child)
+      if (rect.height < 2 && cs.display !== "contents") {
         for (const ch of Array.from(el.children)) {
           const cs2 = getComputedStyle(ch);
           if (cs2.display === "none" || cs2.visibility === "hidden") continue;
@@ -605,13 +676,17 @@ for (const vpName of (cfg.viewportsToAudit || ["desktop", "mobile"])) {
     });
     return { viewport: { innerWidth, innerHeight, clientWidth: vw, scrollHeight: document.documentElement.scrollHeight }, total: list.length, visibleCount: list.filter((s) => s.visible && s.group !== "overlay").length, sections: list };
   });
-  const out = { ...sections, viewportName: vpName, viewportCfg: vpCfg, gotoWarn, headerProbe: { headerStateTop, headerStateScrolled, pinnedHeader }, popups: popupLogGlobal.filter((p) => p.viewport === vpName), capturedAt: new Date().toISOString() };
+  const headerProbe = { headerStateTop, headerStateDown, headerStateUp, pinnedHeader, revealedPinned, autoHideHeader };
+  const out = { ...sections, viewportName: vpName, viewportCfg: vpCfg, gotoWarn, headerProbe, popups: popupLogGlobal.filter((p) => p.viewport === vpName), capturedAt: new Date().toISOString() };
   await fs.writeFile(`${ROOT}/sections.${vpName}.json`, JSON.stringify(out, null, 2), "utf8");
-  console.log(vpName, "viewport:", JSON.stringify(sections.viewport), "pinnedHeader:", pinnedHeader, "gotoWarn:", gotoWarn);
-  console.log("  popups:", popupLogGlobal.filter((p) => p.viewport === vpName).map((p) => `${p.at}:${p.overlays ? p.overlays.length : (p.close ? "clicked=" + p.close.clicked + ",force=" + p.close.forceClosed : "")}`).join(" | "));
-  for (const s of sections.sections) console.log(`  ${String(s.index).padStart(2, "0")} | ${s.type} | ${s.group} | vis=${s.visible} | top=${s.flowTop} h=${s.height} | sticky=${s.stickyKids.length} runway=${s.isRunway} | ${s.textSample.slice(0, 60)}`);
+  console.log(vpName, "viewport:", JSON.stringify(sections.viewport), "pinnedHeader:", pinnedHeader, "revealedPinned:", revealedPinned, "autoHide:", autoHideHeader, "gotoWarn:", gotoWarn);
+  console.log("  popups:", popupLogGlobal.filter((p) => p.viewport === vpName).map((p) => `${p.at}:${p.overlays ? p.overlays.length + (p.persistentBars && p.persistentBars.length ? "(persist " + p.persistentBars.length + ")" : "") + (p.suspectedHiddenOverlay ? " SUSPECTED_LOCK" : "") : (p.close ? "clicked=" + p.close.clicked + ",ageGate=" + p.close.ageGateConfirmed + ",force=" + p.close.forceClosed : "")}`).join(" | "));
+  for (const s of sections.sections) console.log(`  ${String(s.index).padStart(2, "0")} | ${s.type} | ${s.group} | vis=${s.visible} | top=${s.flowTop} h=${s.height} | sticky=${s.stickyKids.length} runway=${s.isRunway} | ${s.textSample.slice(0, 58)}`);
 }
 await fs.writeFile(`${ROOT}/popups.json`, JSON.stringify({ timeline: popupLogGlobal, overlayGroupSections: await overlayGroupSummary(), capturedAt: new Date().toISOString() }, null, 2), "utf8");
+await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" })).catch(() => null);
+await page.cdp("Emulation.clearDeviceMetricsOverride").catch(() => null);
+console.log("inventory done");
 ```
 
 **组类名位置与 headerProbe（实测修正）**：Lorenza 与 Helix 都是把 `shopify-section-group-header-group` / `-footer-group` / `-overlay-group` **直接加在 `.shopify-section` 自身**，不是包在祖先容器上——写后代选择器 `document.querySelector(".shopify-section-group-header-group .shopify-section")` 会返回空（Lorenza 实测导致 `pinnedHeader=0`）。一律这样取组内 section：
@@ -661,9 +736,9 @@ const heads = Array.from(document.querySelectorAll(".shopify-section")).filter((
   - 记录 `notes`：布局形态（如「左侧 5 个专辑行 + 右侧大图 + 右上 2 张色卡托盘」）、关键颜色（与样式 JSON 对照）、轮播/标签等状态。
 - **验收门禁**：`sections.desktop.json` 和 `sections.mobile.json` 里所有 `visible && group !== "overlay"` 的区块，`shots.length > 0` 且 `verified === true`，否则不允许开始写组件。
 
-### 8.2 逐区块截图 + 样式 + 看图脚本（round-03-capture.mjs，toolkit v3，2026-12-28 修正版）
+### 8.2 逐区块截图 + 样式 + 看图脚本（round-03-capture.mjs，toolkit v4，2026-12-28 六主题冒烟修正）
 
-脚本已收入 `references/reference-audit-toolkit/round-03-capture.mjs`（改 `<auditRoot>/capture-request.json` 的 `start/end` 分批 4–8 个区块；每批立即写回 `sections.<viewport>.json`）。修正点：Node 侧渐进滚动；**descendant-aware** 页头探测（`pinnedHeader` 兼容 `header-container.is-sticky`、`body.header-pinned` + 绝对定位 `<header>`、0 高 `.shopify-section` 外壳；Lorenza 64/65、Pebble 80/60）；顶部区 `flowTop <= pinnedHeader + 140` 从 scroll 0 截；普通区块 `flowTop - pinnedHeader` 起算并按 `usable = vh - pinnedHeader` 分段；预检用 `clientWidth` + 真实弹窗条件并按元素去重；`closeOverlays` 含拒绝式按钮文案与 `dialog.close()` 兜底；`shotMeta` 记录实际 `scrollY`/PNG 尺寸/预检结果。完整脚本（与工具包一致）：
+脚本已收入 `references/reference-audit-toolkit/round-03-capture.mjs`（改 `<auditRoot>/capture-request.json` 的 `start/end` 分批；每批立即写回 `sections.<viewport>.json`）。v4：Node 侧渐进滚动；descendant-aware 页头探测（含 header 组直接子元素与 `data-island.site-header`、`main-header` 等自定义标签；下滑/上滑双测存 `revealedPinned`/`autoHideHeader`）；顶部区 `flowTop <= pinnedHeader + 140` 从 scroll 0 截；普通区块 `flowTop - pinnedHeader` 起算并按 `usable = vh - pinnedHeader` 分段；预检/关闭与 inventory v4 同款（自定义弹窗标签/年龄门/persistentBars/modal-opener 排除/按元素去重/clientWidth 视口相交）；`shotMeta` 记录实际 `scrollY`/PNG 尺寸/预检。完整脚本（与工具包一致）：
 
 ```js
 // round-03-capture.mjs — 逐区块截图 + 计算样式 + 预检（参考审计工具包，2026-12-28 修正版）
@@ -713,28 +788,38 @@ const scrollInfo = await page.evaluate(() => ({ h: document.documentElement.scro
 }
 await sleep(400);
 
-const measureHeaders = () => page.evaluate(() => {
+const measureHeads = () => page.evaluate(() => {
   const vw = document.documentElement.clientWidth, vh = innerHeight;
   const heads = Array.from(document.querySelectorAll(".shopify-section")).filter((x) => x.classList.contains("shopify-section-group-header-group"));
   const rows = []; let pinned = 0;
   const consider = (el) => {
     const r = el.getBoundingClientRect(); const cs = getComputedStyle(el);
     if (cs.display === "none" || cs.visibility === "hidden" || r.width < vw * 0.35 || r.height < 16 || r.height > vh * 0.45) return;
-    rows.push({ tag: el.tagName.toLowerCase(), cls: String(el.className || "").replace(/\s+/g, " ").slice(0, 60), y: Math.round(r.y), bottom: Math.round(r.bottom), h: Math.round(r.height), pos: cs.position });
+    rows.push({ tag: el.tagName.toLowerCase(), cls: String(el.className || "").replace(/\s+/g, " ").slice(0, 60), y: Math.round(r.y), bottom: Math.round(r.bottom), h: Math.round(r.height), pos: cs.position, top: cs.top });
     if (r.top >= -6 && r.top <= 8 && r.bottom > 20) pinned = Math.max(pinned, Math.round(r.bottom));
   };
-  heads.forEach((h) => { consider(h); h.querySelectorAll("header, [class*='header__top'], [class*='header__background-inner']").forEach(consider); });
-  return { pinned, rows: rows.slice(0, 14) };
+  heads.forEach((h) => {
+    consider(h);
+    Array.from(h.children).forEach(consider);
+    Array.from(h.querySelectorAll("header, [data-island], [class*='site-header'], [class*='header'], [class*='toolbar']")).slice(0, 24).forEach(consider);
+  });
+  const seen = new Set();
+  const uniq = rows.filter((x) => { const k = x.tag + "|" + x.cls + "|" + x.y + "|" + x.h; if (seen.has(k)) return false; seen.add(k); return true; });
+  return { pinned, rows: uniq.slice(0, 16) };
 });
-const headerStateTop = await measureHeaders();
+const headerStateTop = await measureHeads();
 await page.evaluate(() => window.scrollTo({ top: 300, behavior: "instant" }));
+await sleep(900);
+const headerStateDown = await measureHeads();
+await page.evaluate(() => window.scrollTo({ top: 250, behavior: "instant" }));
 await sleep(800);
-const headerStateScrolled = await measureHeaders();
-const pinnedHeader = headerStateScrolled.pinned || 0;
+const headerStateUp = await measureHeads();
+const pinnedHeader = headerStateDown.pinned || 0;
+const revealedPinned = headerStateUp.pinned || 0;
+const autoHideHeader = revealedPinned > pinnedHeader + 10;
 await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-await sleep(300);
-console.log("headerStateTop:", JSON.stringify(headerStateTop));
-console.log("headerStateScrolled:", JSON.stringify(headerStateScrolled), "=> pinnedHeader:", pinnedHeader);
+await sleep(350);
+console.log("headerProbe:", JSON.stringify({ pinnedHeader, revealedPinned, autoHideHeader, downRows: headerStateDown.rows.slice(0, 4), upRows: headerStateUp.rows.slice(0, 4) }));
 
 async function preflightState(idx) {
   return page.evaluate((sectionIndex) => {
@@ -749,15 +834,37 @@ async function preflightState(idx) {
       if (ix < 8 || iy < 8) return null;
       return { cs, r, ix, iy, areaRatio: (ix * iy) / (vw * vh) };
     };
-    const overlays = []; const seen = new Set();
-    document.querySelectorAll("dialog[open]").forEach((d) => { seen.add(d); const i = rectInfo(d); if (i) overlays.push({ kind: "dialog", cls: String(d.className).slice(0, 70), area: +i.areaRatio.toFixed(2), text: (d.innerText || "").replace(/\s+/g, " ").trim().slice(0, 120) }); });
-    document.querySelectorAll(".shopify-section").forEach((s) => { if (!s.classList.contains("shopify-section-group-overlay-group")) return; const i = rectInfo(s); if (i && i.r.height > 24 && s.children.length > 0) overlays.push({ kind: "overlay-section", id: s.id.slice(-24), area: +i.areaRatio.toFixed(2) }); });
-    document.querySelectorAll("[role='dialog'], [class*='modal'], dialog-component").forEach((d) => {
+    const overlays = []; const seen = new Set(); const persistentBars = [];
+    document.querySelectorAll("dialog[open]").forEach((d) => { seen.add(d); const i = rectInfo(d); if (i) overlays.push({ kind: "dialog", cls: String(d.className).slice(0, 70), area: +i.areaRatio.toFixed(2) }); });
+    document.querySelectorAll("modal-box, quick-add-modal, custom-popup, modal-dialog").forEach((el) => {
+      if (seen.has(el) || /hide-popup|hidden/.test(String(el.className || ""))) return;
+      const i = rectInfo(el); if (!i) return;
+      if (i.cs.position !== "fixed" && i.cs.position !== "absolute") return;
+      if (i.areaRatio < 0.18 && i.r.height < vh * 0.5) return;
+      seen.add(el); overlays.push({ kind: "modal-tag", tag: el.tagName.toLowerCase(), cls: String(el.className).slice(0, 70), area: +i.areaRatio.toFixed(2) });
+    });
+    document.querySelectorAll(".shopify-section").forEach((s) => {
+      const cls = String(s.className || "");
+      if (!/shopify-section-group-(overlay-group|layer-group|[a-z0-9-]+-group)/.test(cls) || /shopify-section-group-(header-group|footer-group)/.test(cls)) return;
+      if (getComputedStyle(s).display === "contents") {
+        Array.from(s.querySelectorAll("*")).slice(0, 60).forEach((ch) => { if (seen.has(ch)) return; const i = rectInfo(ch); if (i && i.cs.position === "fixed" && ch.children.length > 0 && (i.areaRatio >= 0.18 || i.r.height >= vh * 0.5)) { seen.add(ch); overlays.push({ kind: "layer-child", tag: ch.tagName.toLowerCase(), cls: String(ch.className).slice(0, 70), area: +i.areaRatio.toFixed(2) }); } });
+        return;
+      }
+      const i = rectInfo(s); if (!i || i.r.height < 24 || s.children.length === 0) return;
+      if (/bottom[_-]?nav|navbar|bottom[_-]?bar|toolbar|sticky[_-]?(bar|atc|add|cart)|mobile[_-]?nav|announcement/i.test(s.id + " " + cls) && i.r.height <= 140) { persistentBars.push({ id: s.id, h: Math.round(i.r.height) }); return; }
+      if (i.areaRatio >= 0.15 || i.r.height >= vh * 0.5) overlays.push({ kind: "overlay-section", id: s.id.slice(-24), area: +i.areaRatio.toFixed(2) });
+      else persistentBars.push({ id: s.id, h: Math.round(i.r.height) });
+    });
+    document.querySelectorAll("[role='dialog'], [class*='modal'], [class*='popup'], [id*='popup'], dialog-component").forEach((d) => {
       if (seen.has(d) || d.closest("dialog[open]")) return;
-      if (d.tagName.toLowerCase() === "dialog-component" && !d.open && !d.hasAttribute("open") && !d.querySelector("dialog[open]")) return;
+      const tag = d.tagName.toLowerCase(); const cls = String(d.className || "");
+      if (tag === "dialog-component" && !d.open && !d.hasAttribute("open") && !d.querySelector("dialog[open]")) return;
+      if (/modal-opener|modal-trigger|modal-button|modal-link|modal-toggle|popup-link|popup-trigger|popup-button|quick-add-modal__|popup-title|popup-text|popup__inner|popup--inner|rt-cart-popup|modal-heading|modal-close/i.test(tag + " " + cls)) return;
+      if (d.children.length === 0) return;
       const i = rectInfo(d); if (!i) return;
-      const pos = i.cs.position;
-      if ((pos === "fixed" || pos === "absolute") && i.areaRatio >= 0.25 && d.children.length > 0) { seen.add(d); overlays.push({ kind: "modal-like", tag: d.tagName.toLowerCase(), cls: String(d.className).slice(0, 70), pos, area: +i.areaRatio.toFixed(2) }); }
+      if (i.cs.position !== "fixed") return;
+      if (i.areaRatio < 0.18 && i.r.height < vh * 0.5) return;
+      seen.add(d); overlays.push({ kind: "modal-like", tag, cls: cls.slice(0, 70), area: +i.areaRatio.toFixed(2) });
     });
     const bodyCs = getComputedStyle(document.body);
     const locked = bodyCs.overflow === "hidden" || getComputedStyle(document.documentElement).overflow === "hidden" || bodyCs.position === "fixed";
@@ -779,28 +886,51 @@ async function preflightState(idx) {
 
 async function closeOverlays() {
   const res = await page.evaluate(() => {
-    const rx = /close|dismiss|×|关闭|pay full price|no thanks|no, thanks|maybe later|not now|decline|later|skip/i;
+    const rxClose = /close|dismiss|×|关闭|pay full price|no thanks|no, thanks|maybe later|not now|decline|later|skip|btn-close|modal-close|quick-add__close|drawer-menu__close/i;
+    const rxAge = /age verification|verify (your )?age|over the age|over 18|over 21|are you (over )?(18|21)|must be (18|21)/i;
+    const rxConfirm = /enter|yes|i am|i'm over|confirm|agree|continue/i;
     const vw = document.documentElement.clientWidth, vh = innerHeight;
     const vis = (el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return r.right > 2 && r.left < vw - 2 && r.bottom > 2 && r.top < vh - 2 && r.width > 10 && r.height > 10 && cs.display !== "none" && cs.visibility !== "hidden" && Number(cs.opacity || "1") > 0.05 && cs.pointerEvents !== "none" && !el.closest('[aria-hidden="true"]'); };
     const roots = new Set();
     document.querySelectorAll("dialog[open]").forEach((d) => roots.add(d));
-    document.querySelectorAll(".shopify-section").forEach((s) => { if (s.classList.contains("shopify-section-group-overlay-group") && s.children.length > 0 && vis(s)) roots.add(s); });
-    document.querySelectorAll("[role='dialog'], [class*='modal']").forEach((d) => { if (vis(d) && (d.getBoundingClientRect().width * d.getBoundingClientRect().height) / (vw * vh) >= 0.25) roots.add(d); });
-    let clicked = 0; const details = [];
+    document.querySelectorAll("modal-box, quick-add-modal, custom-popup, modal-dialog").forEach((el) => { if (!/hide-popup/.test(String(el.className || "")) && vis(el)) roots.add(el); });
+    document.querySelectorAll(".shopify-section").forEach((s) => {
+      const cls = String(s.className || "");
+      if (!/shopify-section-group-(overlay-group|layer-group|[a-z0-9-]+-group)/.test(cls) || /shopify-section-group-(header-group|footer-group)/.test(cls)) return;
+      if (getComputedStyle(s).display === "contents") { s.querySelectorAll("*").forEach((ch) => { if (vis(ch) && getComputedStyle(ch).position === "fixed" && ch.children.length > 0) roots.add(ch); }); return; }
+      if (!vis(s)) return;
+      const r = s.getBoundingClientRect();
+      if (r.height >= vh * 0.5 || (r.width * r.height) / (vw * vh) >= 0.15) roots.add(s);
+    });
+    document.querySelectorAll("[role='dialog'], [class*='modal'], [class*='popup'], [id*='popup'], dialog-component").forEach((d) => {
+      const tag = d.tagName.toLowerCase(); const cls = String(d.className || "");
+      if (d.closest("dialog[open]")) return;
+      if (/modal-opener|modal-trigger|modal-button|modal-link|modal-toggle|popup-link|popup-trigger|popup-button|quick-add-modal__|popup-title|popup-text|popup__inner|popup--inner|rt-cart-popup|modal-heading|modal-close/i.test(tag + " " + cls)) return;
+      if (!vis(d) || d.children.length === 0) return;
+      const r = d.getBoundingClientRect(); const cs = getComputedStyle(d);
+      if (cs.position === "fixed" && ((r.width * r.height) / (vw * vh) >= 0.18 || r.height >= vh * 0.5)) roots.add(d);
+    });
+    const clickable = (root) => Array.from(root.querySelectorAll("button, a, [role='button'], input[type='submit'], input[type='button']")).filter(vis);
+    const desc = (b) => ({ tag: b.tagName.toLowerCase(), cls: String(b.className || "").slice(0, 50), text: (b.innerText || b.value || "").trim().slice(0, 30), aria: b.getAttribute("aria-label") });
+    let clicked = 0, ageGateConfirmed = false, forceClosed = 0; const details = [];
     for (const root of roots) {
-      const b = Array.from(root.querySelectorAll("button, a, [role='button']")).find((x) => vis(x) && rx.test(String(x.className || "") + " " + (x.getAttribute("aria-label") || "") + " " + (x.innerText || "")));
-      if (b) { details.push({ tag: b.tagName.toLowerCase(), cls: String(b.className || "").slice(0, 50), text: (b.innerText || "").trim().slice(0, 30), aria: b.getAttribute("aria-label") }); b.click(); clicked++; }
+      const btns = clickable(root);
+      let b = btns.find((x) => rxClose.test(String(x.className || "") + " " + (x.getAttribute("aria-label") || "") + " " + (x.innerText || "") + " " + (x.value || "")));
+      if (!b && rxAge.test((root.innerText || "") + " " + String(root.className || ""))) {
+        b = btns.find((x) => rxConfirm.test((x.innerText || x.value || "").trim()));
+        if (b) ageGateConfirmed = true;
+      }
+      if (b) { details.push(desc(b)); b.click(); clicked++; }
     }
-    let forceClosed = 0;
     for (const root of roots) {
       const dlg = root.tagName.toLowerCase() === "dialog" ? root : root.querySelector("dialog[open]");
       if (dlg && dlg.open && typeof dlg.close === "function") { try { dlg.close(); forceClosed++; } catch (e) {} }
     }
-    return { clicked, forceClosed, details };
+    return { clicked, ageGateConfirmed, forceClosed, details };
   });
-  await sleep(350);
+  await sleep(450);
   await page.keyboard.press("Escape").catch(() => null);
-  await sleep(300);
+  await sleep(350);
   return res;
 }
 
@@ -909,7 +1039,7 @@ for (const sec of manifest.sections) {
 }
 await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
 // save header state info into manifest
-manifest.headerProbe = { headerStateTop, headerStateScrolled, pinnedHeader };
+manifest.headerProbe = { headerStateTop, headerStateDown, headerStateUp, pinnedHeader, revealedPinned, autoHideHeader };
 await fs.writeFile(`${OUT}/${manifestFile}`, JSON.stringify(manifest, null, 2), "utf8");
 await page.cdp("Emulation.clearDeviceMetricsOverride").catch(() => null);
 console.log("DONE", JSON.stringify(results));
@@ -1465,7 +1595,13 @@ STRIDE 线上首页顺序（2026-12-27 版本）与 Helix 实店区块的对应�
 | 11 | overlay 抽屉/弹窗全被判 `configured:false` | `cart-drawer / search-drawer / quick-add-drawer / popup` 等 overlay-group section 关闭态高 0 是正常表现（内部 dialog/drawer 未展开），不能按高度判断是否配置 | §6.5 + toolkit：记录 `children`/`htmlLen`/`textSample`，通过交互/滚动触发确认；不把存在但空的占位（Lorenza `popup` 127B 无子节点）当已配置弹窗 |
 | 12 | 滚动叙事块 + 小条块 + 长页面导致截图量爆炸（Pebble 19 区块 → 桌面 35 张；Lorenza collections 手机 7 段、商品主区桌面 5 段） | 3 个 runway 块各 5 帧（Pebble `scrolling_cards` h2299、`scrolling_card_layered` h2209 含 3 sticky、`testimonials_parallax` h2944）+ 多个 2 段高块 + 70px 小条（`Comfort Products`）+ Lenis/动态布局造成 flowTop 疑似 ±60px 偏差 | §6.5/§15 + toolkit：runway 帧先取状态指纹（激活卡/标题/opacity/transform/热点序号），无状态变化可只截 0/50/100 并记 `stateUnchangedFrames`；<80px 小条按 `tiny` 与相邻合并或只记样式/文本；`shotMeta` 记录实际 `scrollY` 校准；`isTopZone` 放宽 `pinnedHeader + 140`；内页 P0/P1 分层 |
 
-**新增工具与校验**：`references/reference-audit-toolkit/`（4 个 `.mjs` + `config.example.json`，2026-12-28 v3：Lorenza + Pebble 实测修正）；采样/采集完运行 `node verify-audit.mjs <auditRoot>` 校验每个可见区块都有 shots/styles/`verified:true`、PNG 尺寸与视口一致、内页 `topScreenshot` 存在。Lorenza 案例实测结果：28/28 区块 verified、32 张首页区块图（17 桌面 + 15 手机）、13 张交互态图、20 份内页清单（55 张内页截图）0 错误通过。Pebble 部分采集（按用户要求未继续深采）验证了 0 高页头外壳、`pinnedHeader=80/60`、滚动弹窗去重与关闭等修正。
+| 13 | Local lively 年龄门 `<modal-box class="popup-age-verification active">`（仅 `Enter` 按钮）完全漏检，`scrollLocked=true` 但 overlays=0；Igloo `modal-opener`（relative 包装）被误判弹窗 | 自定义标签/类名不走 `dialog/role=dialog`；`[class*='modal']` 命中 `modal-opener` 等包装；`top`/相对定位元素 + 面积阈值不足 | v4：候选含 `modal-box/quick-add-modal/custom-popup/modal-dialog/dialog-component` 与 `[role=dialog],[class*=modal],[class*=popup],[id*=popup]`，限 `position:fixed`、面积≥18% 或高≥50% 视口，排除 `modal-opener/trigger/button/link/...`；年龄门点击 `Enter`/确认按钮记 `ageGateConfirmed`；`scrollLocked && overlays==0` 记 `suspectedHiddenOverlay` |
+| 14 | Shapes 的抽屉/弹窗挂在 `shopify-section-group-layer-group`（`display:contents`、rect=0、空占位）被归入 main；Local 有 4 个 `shopify-section-popup-age-verification` 等无 `__type` 的隐藏挂载；Athora overlay 组内常驻 `mobile_bottom_navbar`（h58 可见）被误当弹窗，日志刷 15 次误报 | 分组判断只认 `overlay-group`；类型解析只认 `__<type>`；overlay 组内可能有常驻导航条而非弹窗 | v4：任意 `shopify-section-group-<X>-group`（非 header/footer）→ overlay；`display:contents` 检查 fixed 子元素；类型解析支持 `shopify-section-<name>` 直连 ID 与 UUID 缩短；overlay 组内 `bottom-nav/navbar/toolbar/sticky-*` ≤140px 或面积<15% 高<50% 视口 → `persistentBars`（不弹窗、不点关闭、不截弹窗图） |
+| 15 | Athora header 下滑时 `top:-60px`（y=-60..0）导致 `pinnedHeader=0`，上滑才回到 0..60；若只看下滑会误判「无粘性页头」 | 主题用「自动隐藏粘性页头」（sticky + top 负值 / transform）只在滚动方向向上时显示 | v4：headerProbe 在 scroll 300（下滑）与再上滑到 250 各测一次，输出 `pinnedHeader` / `revealedPinned` / `autoHideHeader`；下滑截图按 pinnedHeader=0 落点正确；另截上滑页头状态存 `shots/states/` |
+| 16 | Shapes 页头 `<data-island class="site-header">`（0 高 wrapper 直接子元素）、Local `<main-header class="site-header">` 导致 `measureHeads` rows 为空 | 页头探测只查 `header` 标签/固定 class；未测 header 组直接子元素 | v4：`consider(h)` + `Array.from(h.children)` + `header, [data-island], [class*='site-header'], [class*='header'], [class*='toolbar']`（限 24 个）可见块；Shapes 正确显示 `data-island.site-header y=-300`（非粘性→pinned 0） |
+| 17 | 同为「粘性页头」各主题形态差异大：Pebble 80/60（body.header-pinned + abs 子元素、wrapper h=0）、Lollipop 118/114（sticky 大页头 + 公告滚出）、Athora 0→60（自动隐藏）、Shapes/Local/Igloo 0（真非粘性）；runway 也随视口变化（Athora 桌面 4 个 vs 手机 3 个且集合不同；Pebble 桌面 3 vs 手机 1）；Athora 页面 27148px | 主题各异：页头实现方式、粘性方向、长页叙事块数量不同 | §15.5 六主题冒烟记录；每主题独立实测 `pinnedHeader/revealedPinned`、按视口分别计算 runway 与高度预算；超长页（>15k px）用 Node 侧滚动与分段/状态指纹策略 |
+
+**新增工具与校验**：`references/reference-audit-toolkit/`（4 个 `.mjs` + `config.example.json`，2026-12-28 v4：Lorenza 完整采集 + 六主题（Pebble/Shapes/Local lively/Igloo/Lollipop/Athora quantum）冒烟修正）；采样/采集完运行 `node verify-audit.mjs <auditRoot>` 校验每个可见区块都有 shots/styles/`verified:true`、PNG 尺寸与视口一致、内页 `topScreenshot` 存在。Lorenza 案例实测结果：28/28 区块 verified、32 张首页区块图（17 桌面 + 15 手机）、13 张交互态图、20 份内页清单（55 张内页截图）0 错误通过。Pebble 部分采集（按用户要求未继续深采）验证了 0 高页头外壳、`pinnedHeader=80/60`、滚动弹窗去重与关闭等修正。
 
 ---
 
@@ -1531,4 +1667,24 @@ STRIDE 线上首页顺序（2026-12-27 版本）与 Helix 实店区块的对应�
 
 - **Lorenza suede（完整）**：`verify-audit` 0 错误；28/28 区块 verified；首页桌面 17 张 + 手机 15 张（含 05/10/13 分段）；交互态 13 张（页头、公告、轮播 next、hover、搜索、购物车、Quick shop、移动菜单、页脚折叠）；内页 20 份清单 55 张（P0 三个页面全量双端、P1 七个页面/404 首屏）；tokens/交互/弹窗齐全。
 - **Pebble（仅部分，按用户要求停止深采）**：验证了 v3 修正——桌面 `pinnedHeader=80`（`body.header-pinned` + 绝对定位 `<header>`，外层 section h=0 不再漏采，header 有效 h=110）；手机 `pinnedHeader=60`；19 个可见区块含 3 个 runway（`scrolling_cards` 2299、`scrolling_card_layered` 2209/3 sticky、`testimonials_parallax` 2944）、4 个 overlay 抽屉/弹窗、多个 70px 小条与 timestamp custom_section；桌面滚动 ~4320px 触发原生 `dialog.dialog--modal` 订阅弹窗（去重、拒绝式关闭 `I'll pay full price`、频控），桌面首屏截图 35 张生成成功但按用户要求未继续手机/内页与全量看图，相关模板审计输出已清理。
+- **六主题冒烟（2026-12-28，Pebble/Shapes/Local lively/Igloo/Lollipop/Athora quantum）**：每个只做 resolve + 双端 inventory + 弹窗/页头探测（不做区块截图/内页/组件），结果见 §15.5；证据在项目 `reference-audit/smoke/<theme>-<preset>/` 的 `resolve-demo.json`、`sections.desktop.json`、`sections.mobile.json`、`popups.json` 与 `summary.json`。v4 工具包验证通过：Local 年龄门识别并确认、Igloo 误报消除、Shapes layer-group/自定义页头标签、Athora auto-hide header/persistent bar 分类。
+
+### 15.5 六主题冒烟验证结果（2026-12-28，仅 resolve + 双端清单 + 弹窗/页头探测）
+
+> 方法：每个主题只运行修正版 `round-01-resolve-demo.mjs` 与 `round-02-inventory.mjs`（双端 `viewportsToAudit`），不逐区块截图、不采内页、不建组件；目的是验证工具包对不同主题结构/弹窗/页头形态的适应性并找新坑。证据存于项目 `reference-audit/smoke/<theme>-<preset>/`（`resolve-demo.json`、`sections.desktop.json`、`sections.mobile.json`、`popups.json`、`inventory-v4.log`）与汇总 `reference-audit/smoke/summary.json`。
+
+| 主题 / preset | 真实 demo（iframe.src 优先） | 页面高 桌面/手机 | pinnedHeader 下滑/上滑 | 可见区块（桌/手）与 runway | overlay 组 / 弹窗探测发现 |
+|---|---|---|---|---|---|
+| Pebble / pebble | `https://pebble-little.myshopify.com` | 17006 / 12166 | 80 / 80（桌）· 60 / 60（手） | 19 / 19；runway 桌面 3（scrolling_cards 2299、scrolling_card_layered 2209[3 sticky]、testimonials_parallax 2944）/ 手机 1（scrolling_card_layered 1693） | overlay 组 4（cart/search/quick-add/popup 关闭态 h=0）；滚动触发原生 `dialog.dialog--modal` 订阅弹窗（频控）；Lenis；0 高 wrapper + `body.header-pinned` |
+| Shapes / shapes | `https://shapes-preset-pantry.myshopify.com` | 11578 / 12375 | 0 / 0（真非粘性） | 17 / 17；runway 0 | `shopify-section-group-layer-group`（cart-drawer / promo-popup / age-check，`display:contents`，demo 中空占位）；header 是 0 高 wrapper 的 `data-island.site-header`（absolute h70 滚出，非粘性）；footer 组含 footer + `hero_logo` 大 Logo（合法） |
+| Local / lively | `https://local-theme-lively.myshopify.com` | 10683（关闭年龄门后）/ 11054 | 0 / 0（`main-header.site-header--absolute` 滚出） | 14 / 14；runway 0 | **加载即弹年龄验证门** `<modal-box id=modal-popup-age-verification class="popup-age-verification active">`（fixed 全屏，`body.modal-opened` + `overflow:hidden`，仅 `Enter`）→ v4 识别并 `ageGateConfirmed` 关闭；另有 popups / exit-intent-popup / store-selector 隐藏挂载在 main；UUID 型自定义 section |
+| Igloo / igloo | `https://igloo-theme.myshopify.com` | 9024 / 8943 | 0 / 0（header 静态滚出） | 17 / 17；runway 0 | 无 overlay 组；曾把 `<modal-opener class="product__modal-opener--image">`（relative 386×520）误判弹窗 → v4 排除 opener/非 fixed；存在 `<quick-add-modal>`（默认 hide-popup） |
+| Lollipop / lollipop | `https://lollipop-theme.myshopify.com` | 11901 / 9326 | 118 / 118（桌）· 114 / 114（手） | 19 / 19；runway 0（product_comparison_table 有 1/3 个 sticky 子元素） | overlay 组 1（newsletter-popup）；桌面 load+1s 检测到 fixed `modal-like` div（`role=dialog` 面积 1，`Subscribe To Our Newsletter…`），`.btn-close[aria=Close]` 关闭成功；桌面关闭后手机因频控未再弹；区块含 quiz/shoppable_videos/wave_marquee×2/comparison_banner 等 |
+| Athora / quantum | `https://athora-theme-quantum.myshopify.com` | 27148 / 21756 | 0 / 60（桌）· 0 / 60（手）→ `autoHideHeader:true` | 24 / 24；runway 桌面 4（scrolling_hero_media_grid 4950、hero_stack_scroll 2460、shop_the_look 3230、media_and_text_block 1620）/ 手机 3（featured_product 变 runway，集合不同） | overlay 组 4（cart/search/promo_popup/mobile_bottom_navbar）：手机 `mobile_bottom_navbar` 可见 h58 → 归 `persistentBars` 不误报；`promo_popup` 为原生 `dialog.hdt-dialog.hdt-modal`，滚动至 ~17280px 才触发，`aria=Close` 按钮可关；header 下滑 `top:-60px` 隐藏、上滑固定 0..60 |
+
+**冒烟新增的通用结论**：
+1. 主题 demo 域名必须取点击 View demo 后的 `iframe.src`（igloo 主题页 HTML 还混着 `ea3769-2`、`imprint-plastic` 两个其它演示域名；shapes/local 的 iframe 列表包含 YouTube 嵌入）；同主题 preset 列表要按 `/themes/<theme>/presets/` 过滤并排除 `/reviews`。
+2. 「有无弹窗 / 有无粘性页头」都不能靠单一假设：弹窗可能是自定义标签（`modal-box`）、relative 包装（`modal-opener` 非弹窗）、`layer-group`/`display:contents`、main 内挂载、滚动深处触发、频控只出现一次；页头可能 0 高 wrapper + 自定义标签、`is-sticky`/`header-pinned`、自动隐藏 sticky（上滑才显）、或完全非粘性。必须用 v4 的候选/排除规则与双方向实测。
+3. 超长页与叙事块常见：Athora 27k px / 4 个 runway、Pebble 17k px / 3 个；且 runway 集合按视口不同（Athora 桌面 4 vs 手机 3、Pebble 桌面 3 vs 手机 1）→ 清单、截图预算与状态指纹必须按视口独立计算（§15.3）。
+4. 六主题都是不同的风格/组件体系（Pebble 童装柔和、Shapes 复古零食 Hella Goods、Local 酒类 LIVELY WINES、Igloo 通用、Lollipop 美妆、Athora 综合大首页），再次说明 tokens/组件样式必须每主题独立实测、不跨主题套用（§15.1）。
 

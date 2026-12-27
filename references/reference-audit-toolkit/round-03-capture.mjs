@@ -45,28 +45,38 @@ const scrollInfo = await page.evaluate(() => ({ h: document.documentElement.scro
 }
 await sleep(400);
 
-const measureHeaders = () => page.evaluate(() => {
+const measureHeads = () => page.evaluate(() => {
   const vw = document.documentElement.clientWidth, vh = innerHeight;
   const heads = Array.from(document.querySelectorAll(".shopify-section")).filter((x) => x.classList.contains("shopify-section-group-header-group"));
   const rows = []; let pinned = 0;
   const consider = (el) => {
     const r = el.getBoundingClientRect(); const cs = getComputedStyle(el);
     if (cs.display === "none" || cs.visibility === "hidden" || r.width < vw * 0.35 || r.height < 16 || r.height > vh * 0.45) return;
-    rows.push({ tag: el.tagName.toLowerCase(), cls: String(el.className || "").replace(/\s+/g, " ").slice(0, 60), y: Math.round(r.y), bottom: Math.round(r.bottom), h: Math.round(r.height), pos: cs.position });
+    rows.push({ tag: el.tagName.toLowerCase(), cls: String(el.className || "").replace(/\s+/g, " ").slice(0, 60), y: Math.round(r.y), bottom: Math.round(r.bottom), h: Math.round(r.height), pos: cs.position, top: cs.top });
     if (r.top >= -6 && r.top <= 8 && r.bottom > 20) pinned = Math.max(pinned, Math.round(r.bottom));
   };
-  heads.forEach((h) => { consider(h); h.querySelectorAll("header, [class*='header__top'], [class*='header__background-inner']").forEach(consider); });
-  return { pinned, rows: rows.slice(0, 14) };
+  heads.forEach((h) => {
+    consider(h);
+    Array.from(h.children).forEach(consider);
+    Array.from(h.querySelectorAll("header, [data-island], [class*='site-header'], [class*='header'], [class*='toolbar']")).slice(0, 24).forEach(consider);
+  });
+  const seen = new Set();
+  const uniq = rows.filter((x) => { const k = x.tag + "|" + x.cls + "|" + x.y + "|" + x.h; if (seen.has(k)) return false; seen.add(k); return true; });
+  return { pinned, rows: uniq.slice(0, 16) };
 });
-const headerStateTop = await measureHeaders();
+const headerStateTop = await measureHeads();
 await page.evaluate(() => window.scrollTo({ top: 300, behavior: "instant" }));
+await sleep(900);
+const headerStateDown = await measureHeads();
+await page.evaluate(() => window.scrollTo({ top: 250, behavior: "instant" }));
 await sleep(800);
-const headerStateScrolled = await measureHeaders();
-const pinnedHeader = headerStateScrolled.pinned || 0;
+const headerStateUp = await measureHeads();
+const pinnedHeader = headerStateDown.pinned || 0;
+const revealedPinned = headerStateUp.pinned || 0;
+const autoHideHeader = revealedPinned > pinnedHeader + 10;
 await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-await sleep(300);
-console.log("headerStateTop:", JSON.stringify(headerStateTop));
-console.log("headerStateScrolled:", JSON.stringify(headerStateScrolled), "=> pinnedHeader:", pinnedHeader);
+await sleep(350);
+console.log("headerProbe:", JSON.stringify({ pinnedHeader, revealedPinned, autoHideHeader, downRows: headerStateDown.rows.slice(0, 4), upRows: headerStateUp.rows.slice(0, 4) }));
 
 async function preflightState(idx) {
   return page.evaluate((sectionIndex) => {
@@ -81,15 +91,37 @@ async function preflightState(idx) {
       if (ix < 8 || iy < 8) return null;
       return { cs, r, ix, iy, areaRatio: (ix * iy) / (vw * vh) };
     };
-    const overlays = []; const seen = new Set();
-    document.querySelectorAll("dialog[open]").forEach((d) => { seen.add(d); const i = rectInfo(d); if (i) overlays.push({ kind: "dialog", cls: String(d.className).slice(0, 70), area: +i.areaRatio.toFixed(2), text: (d.innerText || "").replace(/\s+/g, " ").trim().slice(0, 120) }); });
-    document.querySelectorAll(".shopify-section").forEach((s) => { if (!s.classList.contains("shopify-section-group-overlay-group")) return; const i = rectInfo(s); if (i && i.r.height > 24 && s.children.length > 0) overlays.push({ kind: "overlay-section", id: s.id.slice(-24), area: +i.areaRatio.toFixed(2) }); });
-    document.querySelectorAll("[role='dialog'], [class*='modal'], dialog-component").forEach((d) => {
+    const overlays = []; const seen = new Set(); const persistentBars = [];
+    document.querySelectorAll("dialog[open]").forEach((d) => { seen.add(d); const i = rectInfo(d); if (i) overlays.push({ kind: "dialog", cls: String(d.className).slice(0, 70), area: +i.areaRatio.toFixed(2) }); });
+    document.querySelectorAll("modal-box, quick-add-modal, custom-popup, modal-dialog").forEach((el) => {
+      if (seen.has(el) || /hide-popup|hidden/.test(String(el.className || ""))) return;
+      const i = rectInfo(el); if (!i) return;
+      if (i.cs.position !== "fixed" && i.cs.position !== "absolute") return;
+      if (i.areaRatio < 0.18 && i.r.height < vh * 0.5) return;
+      seen.add(el); overlays.push({ kind: "modal-tag", tag: el.tagName.toLowerCase(), cls: String(el.className).slice(0, 70), area: +i.areaRatio.toFixed(2) });
+    });
+    document.querySelectorAll(".shopify-section").forEach((s) => {
+      const cls = String(s.className || "");
+      if (!/shopify-section-group-(overlay-group|layer-group|[a-z0-9-]+-group)/.test(cls) || /shopify-section-group-(header-group|footer-group)/.test(cls)) return;
+      if (getComputedStyle(s).display === "contents") {
+        Array.from(s.querySelectorAll("*")).slice(0, 60).forEach((ch) => { if (seen.has(ch)) return; const i = rectInfo(ch); if (i && i.cs.position === "fixed" && ch.children.length > 0 && (i.areaRatio >= 0.18 || i.r.height >= vh * 0.5)) { seen.add(ch); overlays.push({ kind: "layer-child", tag: ch.tagName.toLowerCase(), cls: String(ch.className).slice(0, 70), area: +i.areaRatio.toFixed(2) }); } });
+        return;
+      }
+      const i = rectInfo(s); if (!i || i.r.height < 24 || s.children.length === 0) return;
+      if (/bottom[_-]?nav|navbar|bottom[_-]?bar|toolbar|sticky[_-]?(bar|atc|add|cart)|mobile[_-]?nav|announcement/i.test(s.id + " " + cls) && i.r.height <= 140) { persistentBars.push({ id: s.id, h: Math.round(i.r.height) }); return; }
+      if (i.areaRatio >= 0.15 || i.r.height >= vh * 0.5) overlays.push({ kind: "overlay-section", id: s.id.slice(-24), area: +i.areaRatio.toFixed(2) });
+      else persistentBars.push({ id: s.id, h: Math.round(i.r.height) });
+    });
+    document.querySelectorAll("[role='dialog'], [class*='modal'], [class*='popup'], [id*='popup'], dialog-component").forEach((d) => {
       if (seen.has(d) || d.closest("dialog[open]")) return;
-      if (d.tagName.toLowerCase() === "dialog-component" && !d.open && !d.hasAttribute("open") && !d.querySelector("dialog[open]")) return;
+      const tag = d.tagName.toLowerCase(); const cls = String(d.className || "");
+      if (tag === "dialog-component" && !d.open && !d.hasAttribute("open") && !d.querySelector("dialog[open]")) return;
+      if (/modal-opener|modal-trigger|modal-button|modal-link|modal-toggle|popup-link|popup-trigger|popup-button|quick-add-modal__|popup-title|popup-text|popup__inner|popup--inner|rt-cart-popup|modal-heading|modal-close/i.test(tag + " " + cls)) return;
+      if (d.children.length === 0) return;
       const i = rectInfo(d); if (!i) return;
-      const pos = i.cs.position;
-      if ((pos === "fixed" || pos === "absolute") && i.areaRatio >= 0.25 && d.children.length > 0) { seen.add(d); overlays.push({ kind: "modal-like", tag: d.tagName.toLowerCase(), cls: String(d.className).slice(0, 70), pos, area: +i.areaRatio.toFixed(2) }); }
+      if (i.cs.position !== "fixed") return;
+      if (i.areaRatio < 0.18 && i.r.height < vh * 0.5) return;
+      seen.add(d); overlays.push({ kind: "modal-like", tag, cls: cls.slice(0, 70), area: +i.areaRatio.toFixed(2) });
     });
     const bodyCs = getComputedStyle(document.body);
     const locked = bodyCs.overflow === "hidden" || getComputedStyle(document.documentElement).overflow === "hidden" || bodyCs.position === "fixed";
@@ -111,28 +143,51 @@ async function preflightState(idx) {
 
 async function closeOverlays() {
   const res = await page.evaluate(() => {
-    const rx = /close|dismiss|×|关闭|pay full price|no thanks|no, thanks|maybe later|not now|decline|later|skip/i;
+    const rxClose = /close|dismiss|×|关闭|pay full price|no thanks|no, thanks|maybe later|not now|decline|later|skip|btn-close|modal-close|quick-add__close|drawer-menu__close/i;
+    const rxAge = /age verification|verify (your )?age|over the age|over 18|over 21|are you (over )?(18|21)|must be (18|21)/i;
+    const rxConfirm = /enter|yes|i am|i'm over|confirm|agree|continue/i;
     const vw = document.documentElement.clientWidth, vh = innerHeight;
     const vis = (el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return r.right > 2 && r.left < vw - 2 && r.bottom > 2 && r.top < vh - 2 && r.width > 10 && r.height > 10 && cs.display !== "none" && cs.visibility !== "hidden" && Number(cs.opacity || "1") > 0.05 && cs.pointerEvents !== "none" && !el.closest('[aria-hidden="true"]'); };
     const roots = new Set();
     document.querySelectorAll("dialog[open]").forEach((d) => roots.add(d));
-    document.querySelectorAll(".shopify-section").forEach((s) => { if (s.classList.contains("shopify-section-group-overlay-group") && s.children.length > 0 && vis(s)) roots.add(s); });
-    document.querySelectorAll("[role='dialog'], [class*='modal']").forEach((d) => { if (vis(d) && (d.getBoundingClientRect().width * d.getBoundingClientRect().height) / (vw * vh) >= 0.25) roots.add(d); });
-    let clicked = 0; const details = [];
+    document.querySelectorAll("modal-box, quick-add-modal, custom-popup, modal-dialog").forEach((el) => { if (!/hide-popup/.test(String(el.className || "")) && vis(el)) roots.add(el); });
+    document.querySelectorAll(".shopify-section").forEach((s) => {
+      const cls = String(s.className || "");
+      if (!/shopify-section-group-(overlay-group|layer-group|[a-z0-9-]+-group)/.test(cls) || /shopify-section-group-(header-group|footer-group)/.test(cls)) return;
+      if (getComputedStyle(s).display === "contents") { s.querySelectorAll("*").forEach((ch) => { if (vis(ch) && getComputedStyle(ch).position === "fixed" && ch.children.length > 0) roots.add(ch); }); return; }
+      if (!vis(s)) return;
+      const r = s.getBoundingClientRect();
+      if (r.height >= vh * 0.5 || (r.width * r.height) / (vw * vh) >= 0.15) roots.add(s);
+    });
+    document.querySelectorAll("[role='dialog'], [class*='modal'], [class*='popup'], [id*='popup'], dialog-component").forEach((d) => {
+      const tag = d.tagName.toLowerCase(); const cls = String(d.className || "");
+      if (d.closest("dialog[open]")) return;
+      if (/modal-opener|modal-trigger|modal-button|modal-link|modal-toggle|popup-link|popup-trigger|popup-button|quick-add-modal__|popup-title|popup-text|popup__inner|popup--inner|rt-cart-popup|modal-heading|modal-close/i.test(tag + " " + cls)) return;
+      if (!vis(d) || d.children.length === 0) return;
+      const r = d.getBoundingClientRect(); const cs = getComputedStyle(d);
+      if (cs.position === "fixed" && ((r.width * r.height) / (vw * vh) >= 0.18 || r.height >= vh * 0.5)) roots.add(d);
+    });
+    const clickable = (root) => Array.from(root.querySelectorAll("button, a, [role='button'], input[type='submit'], input[type='button']")).filter(vis);
+    const desc = (b) => ({ tag: b.tagName.toLowerCase(), cls: String(b.className || "").slice(0, 50), text: (b.innerText || b.value || "").trim().slice(0, 30), aria: b.getAttribute("aria-label") });
+    let clicked = 0, ageGateConfirmed = false, forceClosed = 0; const details = [];
     for (const root of roots) {
-      const b = Array.from(root.querySelectorAll("button, a, [role='button']")).find((x) => vis(x) && rx.test(String(x.className || "") + " " + (x.getAttribute("aria-label") || "") + " " + (x.innerText || "")));
-      if (b) { details.push({ tag: b.tagName.toLowerCase(), cls: String(b.className || "").slice(0, 50), text: (b.innerText || "").trim().slice(0, 30), aria: b.getAttribute("aria-label") }); b.click(); clicked++; }
+      const btns = clickable(root);
+      let b = btns.find((x) => rxClose.test(String(x.className || "") + " " + (x.getAttribute("aria-label") || "") + " " + (x.innerText || "") + " " + (x.value || "")));
+      if (!b && rxAge.test((root.innerText || "") + " " + String(root.className || ""))) {
+        b = btns.find((x) => rxConfirm.test((x.innerText || x.value || "").trim()));
+        if (b) ageGateConfirmed = true;
+      }
+      if (b) { details.push(desc(b)); b.click(); clicked++; }
     }
-    let forceClosed = 0;
     for (const root of roots) {
       const dlg = root.tagName.toLowerCase() === "dialog" ? root : root.querySelector("dialog[open]");
       if (dlg && dlg.open && typeof dlg.close === "function") { try { dlg.close(); forceClosed++; } catch (e) {} }
     }
-    return { clicked, forceClosed, details };
+    return { clicked, ageGateConfirmed, forceClosed, details };
   });
-  await sleep(350);
+  await sleep(450);
   await page.keyboard.press("Escape").catch(() => null);
-  await sleep(300);
+  await sleep(350);
   return res;
 }
 
@@ -241,7 +296,7 @@ for (const sec of manifest.sections) {
 }
 await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
 // save header state info into manifest
-manifest.headerProbe = { headerStateTop, headerStateScrolled, pinnedHeader };
+manifest.headerProbe = { headerStateTop, headerStateDown, headerStateUp, pinnedHeader, revealedPinned, autoHideHeader };
 await fs.writeFile(`${OUT}/${manifestFile}`, JSON.stringify(manifest, null, 2), "utf8");
 await page.cdp("Emulation.clearDeviceMetricsOverride").catch(() => null);
 console.log("DONE", JSON.stringify(results));
