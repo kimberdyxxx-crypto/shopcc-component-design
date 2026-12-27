@@ -23,6 +23,7 @@ shopcc-component-design/
 │  ├─ storefront-v2-sdk-api-reference.md + api-controllers.ts + shopcc-sdk-v2.ts
 │  ├─ ai-guide.md                       # 完整长指南
 │  ├─ reference-site-collection.md      # 参考网站完整采集流程 + 「基础设置」跨工作台规范与 STRIDE 偏好（自定义补充）
+│  ├─ reference-audit-toolkit/          # 可运行采集工具包：round-01/02/03 + verify-audit + config.example.json
 │  ├─ examples/                         # 14 个完整可导入示例
 │  └─ ai-checklist-bundle/              # 62 个可导入对照组件
 ├─ shopoem-shopcc-admin/ # 第二个 Skill：SHOPOEM / ShopCC 商家后台操作手册
@@ -105,6 +106,7 @@ curl --silent --show-error --write-out '\nHTTP %{http_code}\n' \
 - **模板复用**：优先使用接口返回内容（`sdk.shop.info`、`sdk.navigationData.get`、`sdk.collection.list` 等），静态参数仅作兜底
 - **参考网站采集**：参照 Shopify 主题等参考网站做整套模板时，按 `references/reference-site-collection.md` 完成双端（1440×900 / 390×844）逐区块逐屏截图（禁 `fullPage` 长图，高区块分段、滚动叙事按进度多帧）、计算样式与 `:root` 变量、交互态、内页路由审计，每张图实际打开看过再标 `verified`；`View demo` 可能只激活页内缩放 iframe，需提取真实 `*.myshopify.com` 演示站；弹窗先单独截图存档再关闭并每张图前复查；纯展示模块也做成可配组件；配色按实测分布（青柠仅点缀、主按钮黑胶囊）；两版页头 + 完整页脚
 - **「基础设置」与跨工作台字段**：根 `x-editor.propertyOrder` 显式排序（数据/内容→布局→开关/交互→文案→`background`/`textColor`/`accentColor`/`contentWidth`/`spaceY`）；下拉 `enum` + `x-editor.choices` 双写；数组用对象数组 + `itemLabel` + `itemTitleField` + 完整 `items.default`；`x-editor.showWhen` 官方读 `value`、小金工作台读 `equals`（核心字段常显 + JS 渲染；必须显隐时单字段双值 `{field,value,equals}` 并双端验证）；不写字段 `description`；`x-product-config.fields` 为字段 key 字符串数组；通用默认值不混入线上实例值（`SoleDuo`/`STRIDE`/`mock-nav-header`/`best-sellers`/参考站 CDN 图）
+- **跨主题采集自检与高效策略**：主题与组件风格各自独立（每次按实测取 tokens 与组件样式，不跨主题套用）；用 `references/reference-audit-toolkit/`（resolve → 双端 inventory/弹窗审计/headerProbe → 逐区块截图 → verify-audit）与 DOM 预扫按预算采集：弹窗首次出现即存档并处理频控/拒绝式关闭、0 高页头外壳与 JS 粘性（header-pinned/is-sticky）用子元素实测 pinnedHeader、runway 帧按状态指纹去重、高块首尾+代表段、<80px 小条合并、内页 P0/P1 分层、批量看图回写 verified；采完 `verify-audit.mjs` 0 错误自检。常见问题库与自检清单见 `references/reference-site-collection.md` §6.4/§6.5/§14/§15 与 SKILL §6.20
 - **硬缺口禁止**：8 条官方点名的常见缺失（空事件桩、SKU 映射未按属性 ID / 值 ID、结账省略进阶契约等）
 
 完整细节见 `SKILL.md` 与 `references/`。
@@ -113,7 +115,7 @@ curl --silent --show-error --write-out '\nHTTP %{http_code}\n' \
 
 - 规范来源：`external-ai-component-kit` 2026-12-23 最新同步版（商品接口更新：SKU 规格按属性 ID → 值 ID 映射、`sdk.product.listPage`（`availableTags`）、`sdk.collection.list`、`sdk.review.allPage` / `summary`、`managedCommerce.product` / `bindSlot` / `subscribe`、`businessBinding` 声明式元素组件与精简组件 `compact/`、`ShopCC.parseIdJson` 大整数编号；并含结账会话、支付结果 watch / inspect / state、transactionExtensions、componentTools 等；保留商品详情 / 专辑 `subtitle` 副标题与仓库自定义规则）
 - SDK：2.26.0
-- 更新日期：2026-12-28（新增自定义分册 `references/reference-site-collection.md` 与 SKILL §6.20：参考网站（Shopify 主题等）完整采集流程、弹窗/视口/逐屏截图门禁、「基础设置」跨工作台字段规范与 STRIDE 偏好基线；2026-12-25 同步 `external-ai-component-kit` 2026-12-23 最新版，重点更新商品接口：SKU 规格按属性 ID → 值 ID 映射、`sdk.product.listPage`、`managedCommerce` 商品运行时、`businessBinding` 元素组件与 `compact/` 精简组件、`ShopCC.parseIdJson`；此前 2026-12-21 新增 SKILL §6 自定义规范与社媒图标仅海外平台）
+- 更新日期：2026-12-28（新增自定义分册 `references/reference-site-collection.md` 与 SKILL §6.20：参考网站（Shopify 主题等）完整采集流程、弹窗/视口/逐屏截图门禁、「基础设置」跨工作台字段规范与 STRIDE 偏好基线；2026-12-25 同步 `external-ai-component-kit` 2026-12-23 最新版，重点更新商品接口：SKU 规格按属性 ID → 值 ID 映射、`sdk.product.listPage`、`managedCommerce` 商品运行时、`businessBinding` 元素组件与 `compact/` 精简组件、`ShopCC.parseIdJson`；此前 2026-12-21 新增 SKILL §6 自定义规范与社媒图标仅海外平台；2026-12-28 追加参考采集工具包 `references/reference-audit-toolkit/`、Lorenza/Pebble 实战缺陷修正与「跨主题差异 + 高效采集/自检」章节（§14/§15））
 
 ## License
 

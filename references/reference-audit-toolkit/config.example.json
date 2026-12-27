@@ -1,0 +1,40 @@
+{
+  "theme": "lorenza",
+  "preset": "suede",
+  "themeUrl": "https://themes.shopify.com/themes/lorenza/presets/suede?surface_detail=shoes&surface_inter_position=2&surface_intra_position=4&surface_type=industry",
+  "demoOrigin": "https://lorenza-theme-modern.myshopify.com",
+  "spaceName": "ref-audit-lorenza-suede",
+  "viewports": {
+    "desktop": {
+      "width": 1440,
+      "height": 900,
+      "deviceScaleFactor": 1,
+      "mobile": false
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "deviceScaleFactor": 1,
+      "mobile": true
+    }
+  },
+  "viewportsToAudit": [
+    "desktop",
+    "mobile"
+  ],
+  "innerPagesTiering": {
+    "p0FullDualViewport": [
+      "/collections/all",
+      "/collections/<handle>",
+      "/products/<handle>"
+    ],
+    "p1TopAndManifest": [
+      "/search",
+      "/cart",
+      "/account",
+      "/blogs/news",
+      "/pages/about",
+      "/pages/__audit_404_probe__"
+    ]
+  }
+}

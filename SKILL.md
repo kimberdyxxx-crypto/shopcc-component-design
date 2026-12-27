@@ -219,6 +219,7 @@ description: "生成、修改、转换和审查 ShopCC V2 原生组件导入 JSO
 56. 「基础设置」字段规范：根 `x-editor.propertyOrder` 已写且顺序为 数据/内容→布局/显示方式→开关/交互→文案→ `background`/`textColor`/`accentColor`/`contentWidth`/`spaceY`；下拉 `enum`+`x-editor.choices` 双写（中文 label、英文保存值）；数字 `integer` + min/max + `x-editor.unit` + 显式 `control`；无字段 `description`；无「条目 N」「值」占位；数组为 `items:{type:"object"}` + `itemLabel` + `itemTitleField:"title"`（或 `"label"`）+ 完整 `items.default`。
 57. 跨工作台兼容：`showWhen` 仅必要时用，写成单字段双键 `{"field":"...","value":x,"equals":x}` 并在两个工作台验证（不依赖 `hiddenWhenSet`；核心/常用字段保持常显）；专辑选择用 `control:"select"` + `options:"getCollectionRoutes"`（不用 `getCollections`，不写未在 `$defs/control` 枚举里的 `collection-picker`）；使用 `x-product-config` 时 `fields` 为字段 key 字符串数组且 `defaultParams` 含 `productConfigMode:"uniform"`。
 58. 默认值与实例分离：组件 JSON 的 `defaultParams` / 字段 `default` 为干净中立默认（`brandName:"Kimberdy"`、`logoUrl:"https://kimberdy.top/favicon.svg"`、`collectionRouteName:""`、公开可访问 HTTPS 图），未混入线上店铺实例值（如 `SoleDuo`、`STRIDE`、`mock-nav-header`、`best-sellers`、参考站 CDN 图）或 Preview only 文案；多实例复用同一组件不复制组件；`showCount` 等显式参考覆盖项仅按最新参考截图/用户指定设置并带开关。
+59. 跨主题自检与高效采集：主题与组件风格彼此独立，禁止跨主题套用配色/圆角/字体/默认布局；优先用 `references/reference-audit-toolkit/`（round-01 demo 解析、round-02 双端清单+弹窗审计+headerProbe、round-03 逐区块截图、verify-audit 校验）与 DOM 预扫定计划；弹窗首次出现即存档（可能滚动触发+频控+拒绝式关闭 `I'll pay full price`、`dialog.close()` 兜底）；页头粘性可能由祖先 `is-sticky` 或 `body.header-pinned`+绝对定位子 `<header>` 实现（外层 `.shopify-section` 可能高 0，`pinnedHeader` 在 scroll 300 用子元素实测）；runway 帧按状态指纹去重、<80px 小条合并或 `tiny`、高块首尾+代表段、内页 P0/P1 分层、批量看图一次性回写 `verified+notes`；采完运行 `node verify-audit.mjs <auditRoot>` 0 错误，并在交付说明写清覆盖与未覆盖项。完整预判与预算见 `references/reference-site-collection.md` §6.5/§15。
 
 **Admin2 syntax-check**（把 `component.json` 换成最终文件名；文件任何字节变化后重跑，并核对 HTTP 200、`valid: true` 与 `sha256` 与本地一致）：
 
@@ -940,6 +941,12 @@ function pickSku(product, selected) {
 ```
 
 
+**8）跨主题差异、自检与高效采集（Lorenza + Pebble 实测，2026-12-28 自检）**
+- **风格彼此独立**：每个主题、每个组件都按实测建立 tokens 与样式（色板/字体/圆角/按钮/图片底/页头/页脚/动效都可能完全不同），不跨主题套用；同主题同类型多实例也可不同变体 → 用参数开关而不是复制组件或写死样式。通用默认（无眉题、无 2 列、无数量）仅在参考未展示时用并做成可开关。
+- **工具包** `references/reference-audit-toolkit/`：`config.example.json` + `round-01-resolve-demo.mjs`（`iframe.src` 优先、同主题 preset 过滤、其它主题 demo 域名不误取）+ `round-02-inventory.mjs`（双端清单、弹窗观察/关闭/去重、`headerProbe`、0 高页头外壳有效高度、连字符/时间戳 type）+ `round-03-capture.mjs`（Node 侧渐进滚动、descendant `pinnedHeader`、顶部区 `flowTop <= pinnedHeader+140`、`usable = vh - pinnedHeader` 分段、预检 dedupe + clientWidth、拒绝式关闭 + `dialog.close()`）+ `verify-audit.mjs`（证据/PNG 尺寸/verified 校验）。
+- **常见坑**：主题页 HTML 混入其它主题演示域名；页内 `await setTimeout` 滚动循环会撞 15s `evaluate` 超时（改 Node 侧 + `behavior:"instant"`）；组类名在 `.shopify-section` 自身（勿用后代选择器）；页头粘性可能是祖先 `header-container.is-sticky`、`body.header-pinned` 或 sticky 外壳（Lorenza 64/65，Pebble 桌面 80 / 手机 60），0 高 wrapper 需取可见子元素并集；弹窗可能滚动触发 + 频控 + 原生 `<dialog class="dialog dialog--modal">` + 拒绝式按钮（`I'll pay full price`/No thanks 等），首次出现即截图存档，按元素去重，`dialog.close()` 兜底；overlay group 关闭态 h=0 是正常（看 children/htmlLen/textSample，不看高度）；离屏抽屉 `rect.x == clientWidth` 不算视口内弹窗（用 `clientWidth` + 面积比例）；重复 ID（如两个 `#quick-search`）要遍历可见项；`html.lenis` / 平滑滚动库或动态布局使 flowTop 漂移 → `shotMeta` 记录实际 scrollY 校验；公告/跑马灯过渡帧会叠字 → 350–500ms 重截并记 `animatedTickerTransition`；桌面轮播箭头/快捷购买按钮 hover 才现形；hero 测 6.5s + 控件数判断是否自动轮播；`/account` 可能 302 到 `/account/login`；同商品桌面/手机显示价可能有市场舍入差；手机列数/布局以参考为准（Lorenza 专辑页单列、故事/社媒单卡轮播）。
+- **高效采集**：先 DOM 预扫（≤20 条按钮/触发器/弹窗/轮播清单）定 5–8 个关键交互；双端清单一次跑完；截图预算——runway 先取状态指纹（无变化只留 0/50/100 或更少并记 `stateUnchangedFrames`）、静态高块按 `0.8–0.85 × usable` 覆盖首尾（超 5 段只截首/中/尾并注明）、<80px 小条 `sharedWith`/`tiny`、P0 核心交易页全量双端 + P1 内容页 `00-top`+清单；每批 4–8 区块增量写盘；Read 看图批量 5–6 张并一次脚本回写 `verified+notes`（未看分段标 `notRead:true` + 原因）；采完必须 `node verify-audit.mjs <auditRoot>` 0 错误并把自检结论写进 `manifest.selfCheck`/交付说明；用户说「不用采集这些模板」时停止扩展，把经验回填 skill。完整问题库与自检 10 项见 `references/reference-site-collection.md` §15。
+
 ## 7. 文件清单
 
 - `references/llms.txt` — 官方入口页
@@ -956,6 +963,7 @@ function pickSku(product, selected) {
 - `references/address-regions-guide.md`、`discount-activities-guide.md`、`product-component-config-guide.md`、`export-conversion-guide.md`、`trial-preview-guide.md`
 - `references/examples/` — 14 个可导入示例（已带 `loadingBox` 与 2.26.0 声明）
 - `references/reference-site-collection.md` — 参考网站（Shopify 主题等）完整采集流程（demo 解析 / 弹窗治理 / 双端逐屏截图 / 计算样式 / 交互 / 内页 / 映射表）、小金工作台「基础设置」跨工作台规范与 STRIDE 偏好基线（用户自定义补充）
+- `references/reference-audit-toolkit/` — 参考网站采集可运行工具包（`config.example.json`、`round-01-resolve-demo.mjs`、`round-02-inventory.mjs`、`round-03-capture.mjs`、`verify-audit.mjs`；2026-12-28 由 Lorenza/Pebble 实测修正 v3）
 - `references/assets/social-icons/` — 19 枚社媒 SVG 图标（`icons.json` 元数据 + `*.svg` 完整文件，Simple Icons / Remix Icon，CC0 / Apache 2.0；**只收海外主流平台，不含国内社媒**）
 - `references/ai-checklist-bundle/` — 62 个可导入对照组件与 `_shared` 构建脚本
 - `references/ai-guide.md` — 完整长指南

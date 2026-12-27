@@ -66,11 +66,12 @@ STRIDE 首轮做 Helix 参照时出现过以下完整失误链（来自项目复
 
 ```
 reference-audit/<theme>-<preset>/
+├─ audit.config.json          本审计配置（theme/preset/themeUrl/demoOrigin/spaceName/viewports…，见 toolkit/config.example.json）
 ├─ manifest.json              主题/preset/URL、demo origin、双端视口、页面路由、生成时间、覆盖率统计
 ├─ tokens.json                :root CSS 变量全量 + 字体/色板/圆角/按钮实测汇总
 ├─ popups.json                弹窗与浮层清单：触发条件、DOM、关闭方式、滚动锁状态、截图路径
-├─ sections.desktop.json      桌面端逐区块清单（含 h=0 项、visible、flowTop、height、stickyInner、styles、shots、verified、notes）
-├─ sections.mobile.json       手机端逐区块清单（独立生成）
+├─ sections.desktop.json      桌面端逐区块清单（含 h=0 项、visible、flowTop、height、stickyInner、styles、shots、verified、notes、headerProbe）
+├─ sections.mobile.json       手机端逐区块清单（独立生成，同上）
 ├─ interactions.json          hover/点击/选项卡/色卡/弹窗/抽屉/热点/轮播等交互状态记录
 ├─ pages/<pageKey>.desktop.json / .mobile.json   内页逐区块清单
 └─ shots/
@@ -80,6 +81,8 @@ reference-audit/<theme>-<preset>/
    ├─ states/<slug>-<state>.png
    └─ pages/<pageKey>-<viewport>/NN-<slug>.png
 ```
+
+> 配套可运行脚本见 `references/reference-audit-toolkit/`（2026-12-28 新增，均由 Lorenza suede 实测修正而来）：`round-01-resolve-demo.mjs`（主题页→真实 demo）、`round-02-inventory.mjs`（双端清单+弹窗审计+headerProbe）、`round-03-capture.mjs`（逐区块截图+样式+预检）、`verify-audit.mjs`（校验证据完整性与 PNG 尺寸，纯 Node）。用法：复制 `config.example.json` 为 `<auditRoot>/audit.config.json` 填写，把脚本顶部 `ROOT` 改成 `<auditRoot>`，按脚本头部注释运行；每轮写 `capture-request.json` 分批。
 
 **采集完成门禁（全部满足才允许写第一行组件代码）：**
 
@@ -141,31 +144,38 @@ reference-audit/<theme>-<preset>/
 - 确认页面标题/页头属于目标主题；出现国家/地区重定向、年龄门、Cookie 横幅时，按阶段 3 记录后再关。
 - 记录实店基础信息（主题名、币种、语言、国家、首次打开是否有弹窗）到 `manifest.json`。
 
-### 5.4 参考脚本：round-01-resolve-demo.mjs（主题页解析，实测可用）
+### 5.4 参考脚本：round-01-resolve-demo.mjs（主题页解析，2026-12-28 修正版）
+
+> 修正（Lorenza 实测）：主题页 HTML 里可能混入**其它主题**的演示域名（Lorenza 页面同时出现 `lorenza-theme-modern.myshopify.com` 与 `aard-sthlm.myshopify.com`）和交叉推荐的 preset 链接（`/themes/prestige/...`、`/helix.../reviews` 等）。因此 **demo origin 必须优先取点击 View demo 后被激活的 `iframe.src`**；preset 列表要过滤为同主题 `/themes/<theme>/presets/...` 并排除 `/reviews`、`/modal_version_details`。脚本见 `references/reference-audit-toolkit/round-01-resolve-demo.mjs`（此处同款）：
 
 ```js
-// round-01-resolve-demo.mjs
-// 用法（PowerShell）：ego-browser nodejs -e "await import('file:///C:/Users/<user>/ego/round-01-resolve-demo.mjs')"
-const outDir = "C:/Users/<user>/ego/ref-audit/helix-helix";
+// round-01-resolve-demo.mjs — 从 Shopify 主题链接解析真实演示站（参考审计工具包，2026-12-28 修正版）
+// 修正：① preset 链接只保留同主题（排除其它主题交叉推荐与 /reviews、/modal_version_details 子页）；
+//       ② demoOrigin 优先取点击 View demo 后被激活的 iframe.src（页面 HTML 里可能混入其它主题的演示域名）；
+//       ③ 保留候选列表供核对。用法：改 ROOT 后 ego-browser nodejs -e "await import('file:///.../round-01-resolve-demo.mjs')"
+const ROOT = "C:/Users/<you>/ego/ref-audit/<theme>-<preset>"; // ★ 改成审计目录（需先放 audit.config.json）
 const fs = await import("node:fs/promises");
-await fs.mkdir(outDir, { recursive: true });
+const cfg = JSON.parse(await fs.readFile(`${ROOT}/audit.config.json`, "utf8"));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+await fs.mkdir(`${ROOT}/shots/popups`, { recursive: true });
 
-const task = await createTaskSpace("ref-audit-helix-helix");
+const task = await createTaskSpace(cfg.spaceName);
 const page = task.page("p1");
-await page.goto("https://themes.shopify.com/themes/helix/presets/helix?surface_detail=shoes&surface_inter_position=1&surface_intra_position=20&surface_type=industry");
-await sleep(2500);
+let themeGotoWarn = "";
+try { await page.goto(cfg.themeUrl); } catch (e) { themeGotoWarn = String(e).slice(0, 180); }
+await sleep(3000);
 
-const before = await page.evaluate(() => ({
-  title: document.title,
-  presets: Array.from(new Set(Array.from(document.querySelectorAll("a[href*='/presets/']")).map((a) => a.href.split("?")[0]))),
-  demoUrls: Array.from(new Set((document.documentElement.innerHTML.match(/https?:\/\/[a-z0-9-]+\.myshopify\.com[^"'\s<>\\]*/gi) || []).map((u) => u.split("?")[0]))),
-  iframeSrc: Array.from(document.querySelectorAll("iframe")).map((f) => f.src),
-  viewDemoBtn: (() => {
+const before = await page.evaluate(() => {
+  const themeMatch = location.pathname.match(/^\/themes\/([^/]+)\//);
+  const themeSlug = themeMatch ? themeMatch[1] : "";
+  const presets = Array.from(new Set(Array.from(document.querySelectorAll("a[href*='/presets/']")).map((a) => a.href.split("?")[0]).filter((u) => u.includes(`/themes/${themeSlug}/presets/`) && !/\/(reviews|modal_version_details)$/.test(u))));
+  const demoUrls = Array.from(new Set((document.documentElement.innerHTML.match(/https?:\/\/[a-z0-9-]+\.myshopify\.com[^"'\s<>\\]*/gi) || []).map((u) => { try { return new URL(u).origin; } catch { return ""; } }).filter(Boolean)));
+  const viewDemoBtn = (() => {
     const b = Array.from(document.querySelectorAll("button")).find((x) => /view demo/i.test(x.innerText || ""));
-    return b ? { text: b.innerText.trim(), action: b.getAttribute("data-action"), disabled: b.disabled } : null;
-  })(),
-}));
+    return b ? { text: (b.innerText || "").trim(), action: b.getAttribute("data-action"), disabled: b.disabled } : null;
+  })();
+  return { title: document.title, themeSlug, presets, demoUrls, iframeSrc: Array.from(document.querySelectorAll("iframe")).map((f) => f.src), viewDemoBtn };
+});
 
 const clicked = await page.evaluate(() => {
   const b = Array.from(document.querySelectorAll("button")).find((x) => /view demo/i.test(x.innerText || ""));
@@ -173,24 +183,31 @@ const clicked = await page.evaluate(() => {
   b.click();
   return true;
 });
-await sleep(3500);
+await sleep(4000);
 
 const after = await page.evaluate(() => ({
   iframeSrc: Array.from(document.querySelectorAll("iframe")).map((f) => f.src),
-  shopifyOrigins: Array.from(new Set((document.documentElement.innerHTML.match(/https?:\/\/[a-z0-9-]+\.myshopify\.com[^"'\s<>\\]*/gi) || []).map((u) => new URL(u).origin))),
+  shopifyOrigins: Array.from(new Set((document.documentElement.innerHTML.match(/https?:\/\/[a-z0-9-]+\.myshopify\.com[^"'\s<>\\]*/gi) || []).map((u) => { try { return new URL(u).origin; } catch { return ""; } }).filter(Boolean))),
 }));
 
+const originOf = (u) => { try { return new URL(u).origin; } catch { return ""; } };
+const fromIframe = after.iframeSrc.map(originOf).find((o) => o.includes(".myshopify.com"));
+const demoOrigin = fromIframe || before.demoUrls[0] || after.shopifyOrigins[0] || "";
 const manifest = {
-  theme: "helix",
-  preset: "helix",
+  theme: cfg.theme || before.themeSlug,
+  preset: cfg.preset,
+  themeUrl: cfg.themeUrl,
+  themeGotoWarn,
   before,
   clickedViewDemo: clicked,
   after,
-  demoOrigin: after.shopifyOrigins[0] || before.demoUrls[0] || (after.iframeSrc.find((s) => s.includes(".myshopify.com")) || ""),
+  candidateDemoOrigins: Array.from(new Set([fromIframe, ...before.demoUrls, ...after.shopifyOrigins].filter(Boolean))),
+  demoOrigin,
+  demoOriginSource: fromIframe ? "iframe.src after View demo click" : (before.demoUrls[0] ? "theme page HTML regex (fallback)" : "none"),
   capturedAt: new Date().toISOString(),
 };
-await fs.writeFile(`${outDir}/resolve-demo.json`, JSON.stringify(manifest, null, 2), "utf8");
-console.log(JSON.stringify(manifest, null, 2));
+await fs.writeFile(`${ROOT}/resolve-demo.json`, JSON.stringify(manifest, null, 2), "utf8");
+console.log(JSON.stringify({ demoOrigin, demoOriginSource: manifest.demoOriginSource, candidateDemoOrigins: manifest.candidateDemoOrigins, sameThemePresets: before.presets, viewDemoBtn: before.viewDemoBtn, clicked, iframeSrcAfter: after.iframeSrc }, null, 1));
 ```
 
 拿到 `demoOrigin` 后，下一轮用 `useTaskSpace("ref-audit-helix-helix")` 在同一空间打开实店。`before.presets` 会列出同主题的兄弟 preset，避免混采。
@@ -314,16 +331,15 @@ console.log("page state:", JSON.stringify(state));
 await page.waitForLoadState("load", { timeout: 20000 }).catch(() => null);
 await page.waitForFunction(() => document.fonts.status === "loaded", undefined, { timeout: 8000 }).catch(() => null);
 
-// 2) 渐进滚动一遍：触发懒加载图片与入场动画
-await page.evaluate(async () => {
-  const step = Math.round(innerHeight * 0.8);
-  const total = document.documentElement.scrollHeight;
-  for (let y = 0; y <= total; y += step) {
-    window.scrollTo(0, y);
-    await new Promise((r) => setTimeout(r, 180));
-  }
-  window.scrollTo(0, 0);
-});
+// 2) 渐进滚动一遍：触发懒加载图片与入场动画（Node 侧逐步执行！）
+// 不要把 await setTimeout 循环塞进单个 page.evaluate：后台标签页会节流计时器（≥1s/次），
+// 14+ 步就会超过 ego 15s 的 evaluate 超时并抛 PageEvaluationTimeoutError（Lorenza 实测）。
+const scrollInfo = await page.evaluate(() => ({ h: document.documentElement.scrollHeight, step: Math.max(320, Math.round(innerHeight * 0.8)), behavior: getComputedStyle(document.documentElement).scrollBehavior }));
+for (let y = 0; y <= Math.min(scrollInfo.h, 90000); y += scrollInfo.step) {
+  await page.evaluate((yy) => window.scrollTo({ top: yy, behavior: "instant" }), y);
+  await sleep(140);
+}
+await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
 await sleep(800);
 
 // 3) 记录页面基础信息与 :root 变量
@@ -348,6 +364,21 @@ console.log("rootVars:", Object.keys(basics.rootVars).length, "brokenImages:", b
 ```
 
 （切手机视口时用同一脚本换 `width: 390, height: 844, mobile: true`、输出 `page-mobile.json` 并存到 `shots/mobile/`；切视口后记得先执行一次弹窗检测与关闭。）
+
+### 6.4 动态文本 / 轮播 / 悬停控件：防过渡帧与漏采（Lorenza 实测补充）
+
+- **动态公告条 / 跑马灯 / 促销条**：同一容器里可能同时挂着多条文案（DOM 都存在，靠动画/轮播显示其一）。过渡帧截图会出现两行叠字或半透明重影（Lorenza 内页 `collections-all-desktop/00-top.png`、`04-banner.png` 抓到 `OuQuality footwear since 1987 available` 叠字；首页不同时刻分别显示 `Our new collection is now available` / `Quality footwear since 1987`，两张都是单条干净状态）。规则：截图前用 `evaluate` 检查动态文本容器内是否 ≥2 个文本子项同时 `opacity > 0.1` 且 rect 相交/重叠；重叠则 `sleep(350~500)` 重截（最多 3 次），仍重叠在 `notes` 记 `animatedTickerTransition`，**不要当成页面 bug**。同时在交互轮记录轮播条目数量与切换间隔。
+- **自动轮播 vs 静态 hero**：不要假设 hero 一定自动播放。隔 6–7 秒读当前激活 slide 标题与控件数量（`.is-active/.is-selected` 或 `aria-hidden="false"` 的 slide；以及 arrows/dots 按钮），未变化且无控件 → 记为静态单图 hero（Lorenza `04-slideshow` 6.5s 未变且无控制按钮 = 单张）；Helix 主图 3 张自动切换带数字序号。
+- **悬停才出现的控件**：Lorenza 桌面商品轮播的方形左右箭头平时不可见，hover/操作后才出现（`shots/states/desktop-product-card-hover.png` 才同时看到 ←/→ 按钮），手机端始终显示。所以静态整屏没看到箭头 ≠ 不可手动轮播——交互轮要 `page.hover()` 或 `page.mouse.move()` 到轮播/卡片上再扫描与截图，否则会漏记控件。
+- **无文字控件先扫 DOM 再点**：先输出所有可见 `button, a, summary` 的 `tag|class|aria-label|text` 清单（Lorenza 扫出 `product-item__quick-shop-button`「Quick shop」、`carousel__navigation carousel__next-button`「Move to next carousel slide」、`.quick-search__trigger`「Open quick search」、`.quick-cart__trigger`、`.mobile-nav__trigger`（`<a>` 不是 button）、`footer__header` 折叠按钮），再按可用选择器逐个点开。主题可能用重复 ID（Lorenza 页面有 2 个 `#quick-search`）——遍历 `querySelectorAll` 并挑可见的，不要 `querySelector("#id")` 拿第一个。
+
+### 6.5 弹窗触发频控、零高度页头外壳与平滑滚动（Pebble 实测补充）
+
+- **滚动触发 + 频控（frequency cap）**：弹窗不一定在加载时弹。Pebble 桌面滚到约 4320px 时才弹出原生 `<dialog class="dialog dialog--modal">`（文案 `Unlock 10% OFF your order… I'll pay full price`）；展示/关闭后同一浏览器会话再次访问或切手机视口不再弹（站点写入了关闭/展示标记）。规则：**弹窗证据在第一次出现时截图存档**；之后不再出现不要反复追，记 `frequencyCapped`。若需对比双端弹窗外观，在关闭前先切视口截另一形态，或新建独立任务空间/浏览器配置再测——**不要为此清空整个浏览器 profile**。
+- **原生 dialog 的关闭**：弹窗可能没有 `Close`，而是拒绝按钮（`I'll pay full price` / `No thanks` / `Maybe later` / `Not now` 等）。`closeOverlays` 的匹配正则要包含 `close|dismiss|×|关闭|pay full price|no thanks|no, thanks|maybe later|not now|decline|later|skip`，点完再 `Escape`，仍有 `dialog[open]` 就兜底 `dlg.close()`。检测按元素去重：同一个 `dialog` 同时命中 `dialog[open]` 与 `[role=dialog]/modal-like` 会被重复算成 2 个（Pebble 桌面弹窗实测）。
+- **overlay-group 关闭态高度恒为 0**：`cart-drawer`、`search-drawer`、`quick-add-drawer`、`popup` 等 overlay section 关闭态 `rect.height=0` 属正常（内部是关闭的 dialog/drawer 或 `dialog-component`），不能据此判「未配置」。toolkit 记录 `children` / `htmlLen` / `textSample`（Pebble popup section 含 11KB 内容），通过交互/滚动触发确认。
+- **零高度页头外壳**：Pebble 桌面 `.shopify-section.__header` 外层 `height:0`，真正 `<header>` 是内部 `position:absolute` 子元素（初始 `y=30..110`，滚动后 body 加 `header-pinned` 使其固定在 `0..80`）。只量 `.shopify-section` 会把它判成 `visible:false` 并漏采页头、`pinnedHeader=0`。规则：外层高 ≤2px 时用**直接可见子元素**（宽 ≥45% 视口、高 16px–25% 视口高）求有效 top/height 并集；`pinnedHeader` 改为在 `scrollY=300`（等 800ms）时遍历 header 组内所有 `.shopify-section` 及其 `header, [class*='header__top'], [class*='header__background-inner']` 等可见块，取 `rect.top ∈ [-6, 8]` 的最大 `bottom`（Lorenza 64/65；Pebble 桌面 80 / 手机 60）。顶部区 `isTopZone` 放宽为 `group === "header" || flowTop <= pinnedHeader + 140`，让「页头 + 首屏 hero」作为整体在 `scrollY=0` 取景。
+- **JS 平滑滚动库 / 动态布局**：Pebble 的 `html.lenis` 和 `body.header-pinned` 表示主题接管滚动与页头。`scrollTo({top, behavior:"instant"})` 后仍要等 350–500ms，并把实际 `scrollY` 写入 `shotMeta` 校验（目标与实际偏差大时重设一次再截）；若发现同一页面在滚动前后 flowTop 有 ±60px 偏移，以截图/实测为准并在 `notes` 记录，不要硬信第一次清单坐标。预滚动仍用 Node 侧步进循环。
 
 ---
 
@@ -376,108 +407,218 @@ function measureFlowBox(el) {
 - **sticky 子元素与滚动行程（runway）**：对每个区块扫描后代 `position: sticky`（取前 3 个记录 `tag/cls/height/top`）。当 `outerHeight > innerHeight * 1.5` 且存在高度远小于外层的 sticky 子元素时，标记 `isRunway: true`（如 Helix `scroll_reading_text` 外层约 3104px、内层 sticky 约 726px；`scrolling_cards` 约 2591px 含 3 个 sticky 卡；`scrolling_hotspots` 约 2381px），后续要按滚动进度多帧截图。
 - **懒加载预滚**：截图前必须渐进滚动整页一遍（步长 `0.8 * innerHeight`，每步停 150–250ms），触发 `loading="lazy"` / `data-src` / IntersectionObserver 入场动画，再回到顶部。否则首轮截图会出现灰块、空白图或未淡入的透明区块（**这正是「截断/残缺截图误导判断」的主要来源之一**）。
 
-### 7.2 清单采集脚本（round-03-inventory.mjs）
+### 7.2 清单采集脚本（round-02-inventory.mjs，toolkit v3，2026-12-28 修正版）
+
+脚本已收入 `references/reference-audit-toolkit/round-02-inventory.mjs`：一次跑完 `audit.config.json` 里 `viewportsToAudit` 的全部视口，写 `sections.desktop.json`、`sections.mobile.json`、`popups.json`；含弹窗加载/滚动检测与关闭（含拒绝式按钮与 `dialog.close()` 兜底）、去重、`headerProbe`（scroll 300 实测 `pinnedHeader`）、零高度页头外壳有效高度、连字符/时间戳 section 类型解析、overlay-group 配置摘要。核心内容（与工具包一致）：
 
 ```js
-// round-03-inventory.mjs：分别生成 desktop / mobile 两份区块清单
-// 用法（PowerShell）：ego-browser nodejs -e "await import('file:///C:/Users/user/ego/round-03-inventory.mjs')"
-const outDir = "C:/Users/user/ego/ref-audit/helix-helix";
+// round-02-inventory.mjs — 逐视口区块清单 + 弹窗审计（参考审计工具包，2026-12-28 修正版 v3）
+// 用法：先配好 audit.config.json；改 ROOT 后运行
+//   ego-browser nodejs -e "await import('file:///C:/.../reference-audit-toolkit/round-02-inventory.mjs')"
+// v3 修正（Lorenza + Pebble 实测）：
+//   ① Node 侧渐进滚动（避免页面内 setTimeout 循环触发 15s evaluate 超时）；
+//   ② section 类型支持连字符/time-stamp 自定义段；
+//   ③ 组类名在 .shopify-section 自身，用 classList.contains 判组；
+//   ④ 外层 0 高但内部有绝对定位可见子元素的区块（如 Pebble 桌面透明叠图页头 wrapper h=0、内含 <header> h80）仍算可见，
+//      高度取「外层与可见直接子元素」的并集（≤ vh*0.25）；
+//   ⑤ pinnedHeader 用 header 组内所有可见 header/内层元素在 scroll 300 时实测（Pebble 桌面=80，手机=60）；
+//   ⑥ 弹窗检测去重（同一 dialog 不再被 dialog + modal-like 计两次）、附关闭入口匹配（含 I'll pay full price 等拒绝按钮）、
+//      overlay-group 区块记录 children/htmlLen 而不以高度判断 configured（关闭态抽屉/弹窗本来 h=0）。
+const ROOT = "C:/Users/<you>/ego/ref-audit/<theme>-<preset>"; // ★ 改成你的审计目录
 const fs = await import("node:fs/promises");
+const cfg = JSON.parse(await fs.readFile(`${ROOT}/audit.config.json`, "utf8"));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const task = await useTaskSpace("ref-audit-helix-helix");
+const DEMO = `${cfg.demoOrigin}/`;
+const task = await useTaskSpace(cfg.spaceName);
 const page = task.page("p1");
+const popupLogGlobal = [];
+const CLOSE_RE = /close|dismiss|×|关闭|pay full price|no thanks|no, thanks|maybe later|not now|decline|later|skip/i;
 
-const viewports = [
-  { name: "desktop", width: 1440, height: 900, mobile: false },
-  { name: "mobile", width: 390, height: 844, mobile: true },
-];
-
-for (const vp of viewports) {
-  await page.cdp("Emulation.setDeviceMetricsOverride", { width: vp.width, height: vp.height, deviceScaleFactor: 1, mobile: vp.mobile });
-  try {
-    await page.goto("https://helix-theme-shoes.myshopify.com/");
-  } catch (e) {
-    console.log(vp.name, "goto warning:", String(e).slice(0, 140));
-  }
-  await page.waitForLoadState("load", { timeout: 20000 }).catch(() => null);
-  await page.waitForFunction(() => document.fonts.status === "loaded", undefined, { timeout: 8000 }).catch(() => null);
-
-  // 渐进滚动触发懒加载与动画
-  await page.evaluate(async () => {
-    const step = Math.round(innerHeight * 0.8);
-    const total = document.documentElement.scrollHeight;
-    for (let y = 0; y <= total; y += step) {
-      window.scrollTo(0, y);
-      await new Promise((r) => setTimeout(r, 180));
-    }
-    window.scrollTo(0, 0);
+const detectOverlays = () => page.evaluate(() => {
+  const vw = document.documentElement.clientWidth, vh = innerHeight;
+  const rectInfo = (el) => {
+    const cs = getComputedStyle(el); const r = el.getBoundingClientRect();
+    if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity || "1") <= 0.05) return null;
+    if (el.closest('[aria-hidden="true"], [inert]')) return null;
+    const ix = Math.min(r.right, vw) - Math.max(r.left, 0);
+    const iy = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+    if (ix < 8 || iy < 8) return null;
+    return { cs, r, ix, iy, areaRatio: (ix * iy) / (vw * vh) };
+  };
+  const out = []; const seen = new Set();
+  document.querySelectorAll("dialog[open]").forEach((d) => {
+    seen.add(d); const i = rectInfo(d);
+    if (i) out.push({ kind: "dialog", cls: String(d.className).slice(0, 70), area: +i.areaRatio.toFixed(2), text: (d.innerText || "").replace(/\s+/g, " ").trim().slice(0, 160) });
   });
-  await sleep(700);
+  document.querySelectorAll(".shopify-section").forEach((s) => {
+    if (!s.classList.contains("shopify-section-group-overlay-group")) return;
+    const i = rectInfo(s);
+    if (i && i.r.height > 24 && s.children.length > 0) out.push({ kind: "overlay-section", id: s.id, area: +i.areaRatio.toFixed(2), text: (s.innerText || "").replace(/\s+/g, " ").trim().slice(0, 140) });
+  });
+  document.querySelectorAll("[role='dialog'], [class*='modal'], dialog-component").forEach((d) => {
+    if (seen.has(d) || d.closest("dialog[open]")) return;
+    if (d.tagName.toLowerCase() === "dialog-component" && !d.open && !d.hasAttribute("open")) {
+      // custom element dialogs only count when showing via open attr or has visible modal child
+      const innerOpen = d.querySelector("dialog[open]"); if (!innerOpen) return;
+    }
+    const i = rectInfo(d); if (!i) return;
+    if ((i.cs.position === "fixed" || i.cs.position === "absolute" || i.cs.position === "relative") && i.areaRatio >= 0.25 && d.children.length > 0) { seen.add(d); out.push({ kind: "modal-like", tag: d.tagName.toLowerCase(), cls: String(d.className).slice(0, 70), area: +i.areaRatio.toFixed(2), text: (d.innerText || "").replace(/\s+/g, " ").trim().slice(0, 140) }); }
+  });
+  const bodyCs = getComputedStyle(document.body);
+  return {
+    overlays: out,
+    scrollLocked: bodyCs.overflow === "hidden" || getComputedStyle(document.documentElement).overflow === "hidden" || bodyCs.position === "fixed",
+    scrollY: Math.round(scrollY),
+  };
+});
+
+const overlayGroupSummary = () => page.evaluate(() => Array.from(document.querySelectorAll(".shopify-section")).filter((s) => s.classList.contains("shopify-section-group-overlay-group")).map((s) => ({
+  id: s.id, children: s.children.length, htmlLen: s.outerHTML.length, textSample: (s.innerText || "").replace(/\s+/g, " ").trim().slice(0, 100),
+  note: "关闭态抽屉/弹窗容器高度为 0 属正常；是否配置请结合 textSample/children 与交互触发判断（不能只看 h=0）",
+})));
+
+const closeOverlays = async () => {
+  const res = await page.evaluate((reSrc) => {
+    const re = new RegExp(reSrc, "i");
+    const vw = document.documentElement.clientWidth, vh = innerHeight;
+    const vis = (el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return r.right > 2 && r.left < vw - 2 && r.bottom > 2 && r.top < vh - 2 && r.width > 10 && r.height > 10 && cs.display !== "none" && cs.visibility !== "hidden" && Number(cs.opacity || "1") > 0.05 && cs.pointerEvents !== "none" && !el.closest('[aria-hidden="true"]'); };
+    const roots = new Set();
+    document.querySelectorAll("dialog[open]").forEach((d) => roots.add(d));
+    document.querySelectorAll(".shopify-section").forEach((s) => { if (s.classList.contains("shopify-section-group-overlay-group") && s.children.length > 0 && vis(s)) roots.add(s); });
+    document.querySelectorAll("[role='dialog'], [class*='modal']").forEach((d) => { if (vis(d) && (d.getBoundingClientRect().width * d.getBoundingClientRect().height) / (vw * vh) >= 0.25) roots.add(d); });
+    let clicked = 0; const details = [];
+    for (const root of roots) {
+      const b = Array.from(root.querySelectorAll("button, a, [role='button']")).find((x) => vis(x) && re.test(String(x.className || "") + " " + (x.getAttribute("aria-label") || "") + " " + (x.innerText || "")));
+      if (b) { const d = { tag: b.tagName.toLowerCase(), cls: String(b.className || "").slice(0, 50), text: (b.innerText || "").trim().slice(0, 30), aria: b.getAttribute("aria-label") }; b.click(); clicked++; details.push(d); }
+    }
+    let forceClosed = 0;
+    for (const root of roots) {
+      const dlg = root.tagName.toLowerCase() === "dialog" ? root : root.querySelector("dialog[open]") || (root.tagName.toLowerCase() === "dialog" ? root : null);
+      if (dlg && dlg.open && typeof dlg.close === "function") { try { dlg.close(); forceClosed++; } catch (e) {} }
+    }
+    return { clicked, forceClosed, details };
+  }, CLOSE_RE.source);
+  await sleep(350);
+  await page.keyboard.press("Escape").catch(() => null);
+  await sleep(300);
+  return res;
+};
+
+for (const vpName of (cfg.viewportsToAudit || ["desktop", "mobile"])) {
+  const vpCfg = cfg.viewports[vpName] || (vpName === "mobile" ? { width: 390, height: 844, deviceScaleFactor: 1, mobile: true } : { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  await page.cdp("Emulation.setDeviceMetricsOverride", { width: vpCfg.width, height: vpCfg.height, deviceScaleFactor: vpCfg.deviceScaleFactor || 1, mobile: Boolean(vpCfg.mobile) });
+  let gotoWarn = "";
+  try { await page.goto(DEMO); } catch (e) { gotoWarn = String(e).slice(0, 180); }
+  await page.waitForLoadState("load", { timeout: 20000 }).catch(() => null);
+  await page.waitForFunction(() => document.fonts && document.fonts.status === "loaded", undefined, { timeout: 8000 }).catch(() => null);
+  await sleep(1000);
+  const popupLog = popupLogGlobal;
+  popupLog.push({ viewport: vpName, at: "load+1s", ...(await detectOverlays()) });
+  await sleep(3000);
+  popupLog.push({ viewport: vpName, at: "load+4s", ...(await detectOverlays()) });
+  if (popupLog[popupLog.length - 1].overlays.length > 0) {
+    await page.screenshot({ path: `${ROOT}/shots/popups/${vpName}-load-popup.png` }).catch(() => null);
+    popupLog.push({ viewport: vpName, at: "load-popup-close-attempt", close: await closeOverlays() });
+    popupLog.push({ viewport: vpName, at: "load-popup-after-close", ...(await detectOverlays()) });
+  }
+
+  // Node-side progressive scroll with periodic popup checks
+  const si = await page.evaluate(() => ({ h: document.documentElement.scrollHeight, step: Math.max(320, Math.round(innerHeight * 0.8)) }));
+  let stepIdx = 0;
+  for (let y = 0; y <= Math.min(si.h, 90000); y += si.step) {
+    await page.evaluate((yy) => window.scrollTo({ top: yy, behavior: "instant" }), y);
+    await sleep(130);
+    stepIdx++;
+    if (stepIdx % 5 === 0) {
+      const st = await detectOverlays();
+      if (st.overlays.length > 0) {
+        popupLog.push({ viewport: vpName, at: `scroll-${y}`, ...st });
+        await page.screenshot({ path: `${ROOT}/shots/popups/${vpName}-scroll-popup-${y}.png` }).catch(() => null);
+        const cl = await closeOverlays();
+        popupLog.push({ viewport: vpName, at: `scroll-${y}-close-attempt`, close: cl });
+        popupLog.push({ viewport: vpName, at: `scroll-${y}-after-close`, ...(await detectOverlays()) });
+      }
+    }
+  }
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await sleep(400);
+  popupLog.push({ viewport: vpName, at: "after-scroll-top", ...(await detectOverlays()) });
+
+  // header probe (descendant-aware)
+  const measureHeads = () => page.evaluate(() => {
+    const vw = document.documentElement.clientWidth, vh = innerHeight;
+    const heads = Array.from(document.querySelectorAll(".shopify-section")).filter((x) => x.classList.contains("shopify-section-group-header-group"));
+    const rows = []; let pinned = 0;
+    const consider = (el) => {
+      const r = el.getBoundingClientRect(); const cs = getComputedStyle(el);
+      if (cs.display === "none" || cs.visibility === "hidden" || r.width < vw * 0.35 || r.height < 16 || r.height > vh * 0.45) return;
+      rows.push({ tag: el.tagName.toLowerCase(), cls: String(el.className || "").replace(/\s+/g, " ").slice(0, 60), y: Math.round(r.y), bottom: Math.round(r.bottom), h: Math.round(r.height), pos: cs.position });
+      if (r.top >= -6 && r.top <= 8 && r.bottom > 20) pinned = Math.max(pinned, Math.round(r.bottom));
+    };
+    heads.forEach((h) => { consider(h); h.querySelectorAll("header, [class*='header__top'], [class*='header__background-inner']").forEach(consider); });
+    return { pinned, rows: rows.slice(0, 14) };
+  });
+  const headerStateTop = await measureHeads();
+  await page.evaluate(() => window.scrollTo({ top: 300, behavior: "instant" }));
+  await sleep(800);
+  const headerStateScrolled = await measureHeads();
+  const pinnedHeader = headerStateScrolled.pinned || 0;
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await sleep(350);
 
   const sections = await page.evaluate(() => {
     const nodes = Array.from(document.querySelectorAll(".shopify-section"));
-    const viewportH = innerHeight;
+    const vw = document.documentElement.clientWidth, vh = innerHeight;
     const list = [];
     nodes.forEach((el, index) => {
-      const cs = getComputedStyle(el);
-      const id = el.id || "";
-      const cls = String(el.className || "");
-      const group = /shopify-section-group-overlay-group/.test(cls) ? "overlay"
-        : /shopify-section-group-header-group/.test(cls) ? "header"
-        : /shopify-section-group-footer-group/.test(cls) ? "footer" : "main";
-      const typeMatch = id.match(/__([a-zA-Z0-9_]+?)_[A-Za-z0-9]+$/) || id.match(/__([a-zA-Z0-9_]+)$/);
-      const type = typeMatch ? typeMatch[1] : (id.includes("__header") ? "header" : id.includes("__footer") ? "footer" : "unknown");
-
-      // 测量流式盒子（同一同步任务内临时中和外层 sticky/fixed）
-      const prevStyle = el.getAttribute("style");
-      const pos = cs.position;
+      const cs = getComputedStyle(el); const id = el.id || ""; const cls = String(el.className || "");
+      const group = /shopify-section-group-overlay-group/.test(cls) ? "overlay" : /shopify-section-group-header-group/.test(cls) ? "header" : /shopify-section-group-footer-group/.test(cls) ? "footer" : "main";
+      let type = "unknown"; let typeRaw = "";
+      const m1 = id.match(/__([a-zA-Z0-9_-]+)_([a-zA-Z0-9]+)$/);
+      if (m1 && !/^[a-f0-9]{8,}$/i.test(m1[2])) { type = m1[1]; typeRaw = m1[1]; }
+      else if (id.includes("__header")) type = "header";
+      else if (id.includes("__footer")) type = "footer";
+      else if (id.includes("__utility-bar")) type = "utility-bar";
+      else if (id.includes("__popup")) type = "popup";
+      else if (m1) { typeRaw = m1[1]; type = /^\d/.test(m1[1]) ? `custom-${m1[1].slice(0, 10)}` : m1[1]; }
+      else { const m2 = id.match(/__([a-zA-Z0-9_-]+)$/); typeRaw = m2 ? m2[1] : ""; type = typeRaw ? (/^\d/.test(typeRaw) ? `custom-${typeRaw.slice(0, 10)}` : typeRaw) : "unknown"; }
+      const prevStyle = el.getAttribute("style"); const pos = cs.position;
       if (pos === "sticky" || pos === "fixed") el.style.setProperty("position", "relative", "important");
       const rect = el.getBoundingClientRect();
-      const flowTop = Math.round((rect.top + window.scrollY) * 10) / 10;
-      const height = Math.round(rect.height * 10) / 10;
-      if (prevStyle === null) el.removeAttribute("style");
-      else el.setAttribute("style", prevStyle);
-
+      let flowTop = rect.top + scrollY, bottom = rect.bottom;
+      if (rect.height < 2) {
+        // zero-height wrapper (e.g. transparent overlay header with abs-positioned <header> child)
+        for (const ch of Array.from(el.children)) {
+          const cs2 = getComputedStyle(ch);
+          if (cs2.display === "none" || cs2.visibility === "hidden") continue;
+          const r2 = ch.getBoundingClientRect();
+          if (r2.width >= vw * 0.45 && r2.height >= 16 && r2.height <= vh * 0.25) { flowTop = Math.min(flowTop, r2.top + scrollY); bottom = Math.max(bottom, r2.bottom); }
+        }
+      }
+      if (prevStyle === null) el.removeAttribute("style"); else el.setAttribute("style", prevStyle);
+      flowTop = Math.round(flowTop * 10) / 10;
+      const height = Math.round(Math.max(rect.height, bottom - (rect.top + scrollY)) * 10) / 10;
       const visible = cs.display !== "none" && cs.visibility !== "hidden" && height > 0;
-      const stickyKids = Array.from(el.querySelectorAll("*")).slice(0, 80).filter((k) => getComputedStyle(k).position === "sticky").slice(0, 3)
-        .map((k) => ({ tag: k.tagName.toLowerCase(), cls: String(k.className).slice(0, 80), h: Math.round(k.getBoundingClientRect().height) }));
-
-      const cleanText = (s) => String(s || "").replace(/\s+/g, " ").trim();
-      // 只取可见正文文本，避免 <style>/<script> 文本混入
-      const clone = el.cloneNode(true);
-      clone.querySelectorAll("script, style, noscript, template").forEach((n) => n.remove());
-      const text = cleanText(clone.textContent).slice(0, 320);
-
-      list.push({
-        index: index + 1,
-        id,
-        type,
-        group,
-        cls: cls.slice(0, 120),
-        visible,
-        position: pos,
-        flowTop,
-        height,
-        hasStickyInner: stickyKids.length > 0,
-        stickyKids,
-        isRunway: stickyKids.length > 0 && height > viewportH * 1.5,
-        textSample: text,
-      });
+      const stickyKids = Array.from(el.querySelectorAll("*")).slice(0, 120).filter((k) => getComputedStyle(k).position === "sticky").slice(0, 3).map((k) => ({ tag: k.tagName.toLowerCase(), cls: String(k.className).slice(0, 80), h: Math.round(k.getBoundingClientRect().height) }));
+      const clone = el.cloneNode(true); clone.querySelectorAll("script, style, noscript, template").forEach((n) => n.remove());
+      list.push({ index: index + 1, id, type, typeRaw, group, cls: cls.slice(0, 120), visible, position: pos, wrapperHeight: Math.round(rect.height * 10) / 10, flowTop, height, hasStickyInner: stickyKids.length > 0, stickyKids, isRunway: stickyKids.length > 0 && height > vh * 1.5, textSample: String(clone.textContent || "").replace(/\s+/g, " ").trim().slice(0, 320) });
     });
-    return {
-      viewport: { innerWidth, innerHeight, clientWidth: document.documentElement.clientWidth, scrollHeight: document.documentElement.scrollHeight },
-      total: list.length,
-      visibleCount: list.filter((s) => s.visible && s.group !== "overlay").length,
-      sections: list,
-    };
+    return { viewport: { innerWidth, innerHeight, clientWidth: vw, scrollHeight: document.documentElement.scrollHeight }, total: list.length, visibleCount: list.filter((s) => s.visible && s.group !== "overlay").length, sections: list };
   });
-
-  await fs.writeFile(`${outDir}/sections.${vp.name}.json`, JSON.stringify(sections, null, 2), "utf8");
-  console.log(vp.name, "sections:", sections.total, "visible:", sections.visibleCount, "runway:", sections.sections.filter((s) => s.isRunway).length);
+  const out = { ...sections, viewportName: vpName, viewportCfg: vpCfg, gotoWarn, headerProbe: { headerStateTop, headerStateScrolled, pinnedHeader }, popups: popupLogGlobal.filter((p) => p.viewport === vpName), capturedAt: new Date().toISOString() };
+  await fs.writeFile(`${ROOT}/sections.${vpName}.json`, JSON.stringify(out, null, 2), "utf8");
+  console.log(vpName, "viewport:", JSON.stringify(sections.viewport), "pinnedHeader:", pinnedHeader, "gotoWarn:", gotoWarn);
+  console.log("  popups:", popupLogGlobal.filter((p) => p.viewport === vpName).map((p) => `${p.at}:${p.overlays ? p.overlays.length : (p.close ? "clicked=" + p.close.clicked + ",force=" + p.close.forceClosed : "")}`).join(" | "));
+  for (const s of sections.sections) console.log(`  ${String(s.index).padStart(2, "0")} | ${s.type} | ${s.group} | vis=${s.visible} | top=${s.flowTop} h=${s.height} | sticky=${s.stickyKids.length} runway=${s.isRunway} | ${s.textSample.slice(0, 60)}`);
 }
-
-await page.cdp("Emulation.clearDeviceMetricsOverride");
+await fs.writeFile(`${ROOT}/popups.json`, JSON.stringify({ timeline: popupLogGlobal, overlayGroupSections: await overlayGroupSummary(), capturedAt: new Date().toISOString() }, null, 2), "utf8");
 ```
+
+**组类名位置与 headerProbe（实测修正）**：Lorenza 与 Helix 都是把 `shopify-section-group-header-group` / `-footer-group` / `-overlay-group` **直接加在 `.shopify-section` 自身**，不是包在祖先容器上——写后代选择器 `document.querySelector(".shopify-section-group-header-group .shopify-section")` 会返回空（Lorenza 实测导致 `pinnedHeader=0`）。一律这样取组内 section：
+```js
+const heads = Array.from(document.querySelectorAll(".shopify-section")).filter((x) => x.classList.contains("shopify-section-group-header-group"));
+```
+另外每视口清单请附带 `headerProbe`（见 §8.2 脚本）：记录 scroll 0 与 scroll 300（等 650ms）后的 header 组 section 的 `y/bottom/h/position/父级 position/父级 class`，并据 scroll 300 时 `y≈0 且 bottom < vh/2` 的 header 算出 `pinnedHeader`（Lorenza：外层 `<header class="header-container">` 被主题 JS 加 `is-sticky` 变 `position:fixed; top:-40px`，使 header section 视觉固定在顶部 64px，而 section 自身 computed position 仍是 absolute——只看 section 自身 position 会漏判）。
 
 实测参考（Helix 桌面，供核对清单形态）：`.shopify-section` 共约 28 个，其中 `document` 约 20510px 高、可见正文 19 个（公告栏 `announcement_bar` + `header` + `slideshow` + `product_list` + `collections_with_tabs` + `product_tabs` + 自定义 `Featured in:` 媒体条 + `scroll_reading_text` + `scrolling_cards` + `products_with_banner` ×2 + 社区口碑自定义块 + 可持续跑马灯自定义块 + `banner_grid` + `showcase_carousel` + `scrolling_hotspots` + `product_showcase` + 倒计时横幅自定义块 + `shop_the_feed` + `footer`，以及 `header_mobile` / `menu_mobile` 等桌面 `h=0` 项和 overlay group 弹窗）。
 
@@ -520,188 +661,281 @@ await page.cdp("Emulation.clearDeviceMetricsOverride");
   - 记录 `notes`：布局形态（如「左侧 5 个专辑行 + 右侧大图 + 右上 2 张色卡托盘」）、关键颜色（与样式 JSON 对照）、轮播/标签等状态。
 - **验收门禁**：`sections.desktop.json` 和 `sections.mobile.json` 里所有 `visible && group !== "overlay"` 的区块，`shots.length > 0` 且 `verified === true`，否则不允许开始写组件。
 
-### 8.2 逐区块截图 + 样式 + 看图脚本（round-04-capture-sections.mjs）
+### 8.2 逐区块截图 + 样式 + 看图脚本（round-03-capture.mjs，toolkit v3，2026-12-28 修正版）
 
-脚本按批次运行（每轮改 `START` / `END`，建议每轮 4–6 个区块，避免单次命令超时），结果累积合并进 `sections.<viewport>.json` 对应 `index` 条目里：
+脚本已收入 `references/reference-audit-toolkit/round-03-capture.mjs`（改 `<auditRoot>/capture-request.json` 的 `start/end` 分批 4–8 个区块；每批立即写回 `sections.<viewport>.json`）。修正点：Node 侧渐进滚动；**descendant-aware** 页头探测（`pinnedHeader` 兼容 `header-container.is-sticky`、`body.header-pinned` + 绝对定位 `<header>`、0 高 `.shopify-section` 外壳；Lorenza 64/65、Pebble 80/60）；顶部区 `flowTop <= pinnedHeader + 140` 从 scroll 0 截；普通区块 `flowTop - pinnedHeader` 起算并按 `usable = vh - pinnedHeader` 分段；预检用 `clientWidth` + 真实弹窗条件并按元素去重；`closeOverlays` 含拒绝式按钮文案与 `dialog.close()` 兜底；`shotMeta` 记录实际 `scrollY`/PNG 尺寸/预检结果。完整脚本（与工具包一致）：
 
 ```js
-// round-04-capture-sections.mjs：逐区块截图 + 计算样式 + 预检
-// 每轮只改下面三个常量：VIEWPORT / START / END
-const VIEWPORT = "desktop"; // 或 "mobile"
-const START = 1;            // 起始 index（含，按清单 index，从 1 开始）
-const END = 6;              // 结束 index（含）
-const SHOT_DIR = `C:/Users/user/ego/ref-audit/helix-helix/shots/${VIEWPORT}`;
-const OUT_FILE = `C:/Users/user/ego/ref-audit/helix-helix/sections.${VIEWPORT}.json`;
-
+// round-03-capture.mjs — 逐区块截图 + 计算样式 + 预检（参考审计工具包，2026-12-28 修正版）
+// 用法：
+//   1) 将 config.example.json 复制到 <auditRoot>/audit.config.json 并填写（auditRoot 绝对路径正斜杠）
+//   2) 写 <auditRoot>/capture-request.json，例如：
+//      { "viewport": "desktop", "url": "https://demo.myshopify.com/", "manifestFile": "sections.desktop.json", "shotSubdir": "desktop", "start": 1, "end": 999 }
+//   3) 把下面 ROOT 改成 <auditRoot>；运行：
+//      ego-browser nodejs -e "await import('file:///C:/.../reference-audit-toolkit/round-03-capture.mjs')"
+// 本脚本已包含 Lorenza suede 采集复盘后的修正：Node 侧渐进滚动、实测 pinnedHeader（兼容 JS sticky 祖先容器）、
+// 顶部 zone 单独处理、按可用高度分段、预检用 clientWidth + 真实弹窗条件、带连字符/时间戳 section 类型解析。
+const ROOT = "C:/Users/<you>/ego/ref-audit/<theme>-<preset>"; // ★ 改成你的审计目录
 const fs = await import("node:fs/promises");
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const vp = VIEWPORT === "mobile" ? { width: 390, height: 844, mobile: true } : { width: 1440, height: 900, mobile: false };
-
-const task = await useTaskSpace("ref-audit-helix-helix");
+const cfg = JSON.parse(await fs.readFile(`${ROOT}/audit.config.json`, "utf8"));
+const req = JSON.parse(await fs.readFile(`${ROOT}/capture-request.json`, "utf8"));
+const OUT = ROOT;
+const VIEW = req.viewport;
+const URL_ = req.url || `${cfg.demoOrigin}/`;
+const manifestFile = req.manifestFile;
+const shotSubdir = req.shotSubdir;
+const START = req.start == null ? 1 : req.start;
+const END = req.end == null ? 999 : req.end;
+const vp = cfg.viewports?.[VIEW] || (VIEW === "mobile" ? { width: 390, height: 844, deviceScaleFactor: 1, mobile: true } : { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+await fs.mkdir(`${OUT}/shots/${shotSubdir}`, { recursive: true });
+const manifest = JSON.parse(await fs.readFile(`${OUT}/${manifestFile}`, "utf8"));
+const task = await useTaskSpace(cfg.spaceName);
 const page = task.page("p1");
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const pngSize = (buf) => ({ w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) });
+
 await page.cdp("Emulation.setDeviceMetricsOverride", { width: vp.width, height: vp.height, deviceScaleFactor: 1, mobile: vp.mobile });
-try {
-  await page.goto("https://helix-theme-shoes.myshopify.com/");
-} catch (e) {
-  console.log("goto warning:", String(e).slice(0, 120));
-}
+let gotoWarn = "";
+try { await page.goto(URL_); } catch (e) { gotoWarn = String(e).slice(0, 200); }
 await page.waitForLoadState("load", { timeout: 20000 }).catch(() => null);
-await page.waitForFunction(() => document.fonts.status === "loaded", undefined, { timeout: 8000 }).catch(() => null);
-// 预热滚动一遍触发懒加载
-await page.evaluate(async () => {
-  const step = Math.round(innerHeight * 0.8);
-  for (let y = 0; y <= document.documentElement.scrollHeight; y += step) {
-    window.scrollTo(0, y);
-    await new Promise((r) => setTimeout(r, 150));
+await page.waitForFunction(() => document.fonts && document.fonts.status === "loaded", undefined, { timeout: 8000 }).catch(() => null);
+await sleep(600);
+
+// Node-side progressive scroll (avoids 15s in-page evaluate timeout & background timer throttling)
+const scrollInfo = await page.evaluate(() => ({ h: document.documentElement.scrollHeight, step: Math.max(320, Math.round(innerHeight * 0.8)) }));
+{
+  const maxY = Math.min(scrollInfo.h, 90000);
+  for (let y = 0; y <= maxY; y += scrollInfo.step) {
+    await page.evaluate((yy) => window.scrollTo({ top: yy, behavior: "instant" }), y);
+    await sleep(130);
   }
-  window.scrollTo(0, 0);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+}
+await sleep(400);
+
+const measureHeaders = () => page.evaluate(() => {
+  const vw = document.documentElement.clientWidth, vh = innerHeight;
+  const heads = Array.from(document.querySelectorAll(".shopify-section")).filter((x) => x.classList.contains("shopify-section-group-header-group"));
+  const rows = []; let pinned = 0;
+  const consider = (el) => {
+    const r = el.getBoundingClientRect(); const cs = getComputedStyle(el);
+    if (cs.display === "none" || cs.visibility === "hidden" || r.width < vw * 0.35 || r.height < 16 || r.height > vh * 0.45) return;
+    rows.push({ tag: el.tagName.toLowerCase(), cls: String(el.className || "").replace(/\s+/g, " ").slice(0, 60), y: Math.round(r.y), bottom: Math.round(r.bottom), h: Math.round(r.height), pos: cs.position });
+    if (r.top >= -6 && r.top <= 8 && r.bottom > 20) pinned = Math.max(pinned, Math.round(r.bottom));
+  };
+  heads.forEach((h) => { consider(h); h.querySelectorAll("header, [class*='header__top'], [class*='header__background-inner']").forEach(consider); });
+  return { pinned, rows: rows.slice(0, 14) };
 });
-await sleep(500);
+const headerStateTop = await measureHeaders();
+await page.evaluate(() => window.scrollTo({ top: 300, behavior: "instant" }));
+await sleep(800);
+const headerStateScrolled = await measureHeaders();
+const pinnedHeader = headerStateScrolled.pinned || 0;
+await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+await sleep(300);
+console.log("headerStateTop:", JSON.stringify(headerStateTop));
+console.log("headerStateScrolled:", JSON.stringify(headerStateScrolled), "=> pinnedHeader:", pinnedHeader);
 
-const manifest = JSON.parse(await fs.readFile(OUT_FILE, "utf8"));
-
-// 关闭可见弹窗（通过其真实关闭按钮；失败时尝试 Escape）
-async function closePopups() {
-  const before = await page.evaluate(() => {
-    const vis = (el) => {
-      const r = el.getBoundingClientRect();
-      const cs = getComputedStyle(el);
-      return r.width > 24 && r.height > 24 && cs.display !== "none" && cs.visibility !== "hidden" && Number(cs.opacity || "1") > 0.05;
+async function preflightState(idx) {
+  return page.evaluate((sectionIndex) => {
+    const vw = document.documentElement.clientWidth;
+    const vh = innerHeight;
+    const rectInfo = (el) => {
+      const cs = getComputedStyle(el); const r = el.getBoundingClientRect();
+      if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity || "1") <= 0.05) return null;
+      if (el.closest('[aria-hidden="true"]')) return null;
+      const ix = Math.min(r.right, vw) - Math.max(r.left, 0);
+      const iy = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+      if (ix < 8 || iy < 8) return null;
+      return { cs, r, ix, iy, areaRatio: (ix * iy) / (vw * vh) };
     };
-    const dlg = Array.from(document.querySelectorAll("dialog[open], dialog-component, custom-popup, [role='dialog']")).find(vis);
-    if (!dlg) return { open: false };
-    const btn = Array.from(dlg.querySelectorAll("button")).find((b) => {
-      const t = (b.getAttribute("aria-label") || "") + " " + String(b.className || "") + " " + (b.innerText || "");
-      return /close|关闭|dismiss|×/i.test(t) && vis(b);
+    const overlays = []; const seen = new Set();
+    document.querySelectorAll("dialog[open]").forEach((d) => { seen.add(d); const i = rectInfo(d); if (i) overlays.push({ kind: "dialog", cls: String(d.className).slice(0, 70), area: +i.areaRatio.toFixed(2), text: (d.innerText || "").replace(/\s+/g, " ").trim().slice(0, 120) }); });
+    document.querySelectorAll(".shopify-section").forEach((s) => { if (!s.classList.contains("shopify-section-group-overlay-group")) return; const i = rectInfo(s); if (i && i.r.height > 24 && s.children.length > 0) overlays.push({ kind: "overlay-section", id: s.id.slice(-24), area: +i.areaRatio.toFixed(2) }); });
+    document.querySelectorAll("[role='dialog'], [class*='modal'], dialog-component").forEach((d) => {
+      if (seen.has(d) || d.closest("dialog[open]")) return;
+      if (d.tagName.toLowerCase() === "dialog-component" && !d.open && !d.hasAttribute("open") && !d.querySelector("dialog[open]")) return;
+      const i = rectInfo(d); if (!i) return;
+      const pos = i.cs.position;
+      if ((pos === "fixed" || pos === "absolute") && i.areaRatio >= 0.25 && d.children.length > 0) { seen.add(d); overlays.push({ kind: "modal-like", tag: d.tagName.toLowerCase(), cls: String(d.className).slice(0, 70), pos, area: +i.areaRatio.toFixed(2) }); }
     });
-    if (btn) { btn.click(); return { open: true, via: "click:" + String(btn.className).slice(0, 60) }; }
-    return { open: true, via: "none" };
-  });
-  if (before.open) {
-    await sleep(350);
-    await page.keyboard.press("Escape").catch(() => null);
-    await sleep(300);
-  }
-  return before;
+    const bodyCs = getComputedStyle(document.body);
+    const locked = bodyCs.overflow === "hidden" || getComputedStyle(document.documentElement).overflow === "hidden" || bodyCs.position === "fixed";
+    const secs = Array.from(document.querySelectorAll(".shopify-section"));
+    const target = secs[sectionIndex - 1];
+    const cx = Math.round(vw / 2), cy = Math.round(vh / 2);
+    const center = document.elementFromPoint(cx, cy);
+    const centerInTarget = Boolean(target && center && (target === center || target.contains(center)));
+    let imgsBad = 0, imgsTotal = 0;
+    if (target) target.querySelectorAll("img").forEach((im) => {
+      const r = im.getBoundingClientRect();
+      if (r.bottom < -100 || r.top > vh + 100 || r.width < 8) return;
+      imgsTotal++;
+      if (im.getAttribute("src") && !(im.complete && im.naturalWidth > 0)) imgsBad++;
+    });
+    return { overlays, locked, centerInTarget, centerTag: center ? center.tagName.toLowerCase() + "." + String(center.className).slice(0, 48) : null, imgsBad, imgsTotal, scrollY: Math.round(scrollY), clientW: vw };
+  }, idx);
 }
 
-async function preflight() {
-  return page.evaluate(() => {
-    const vis = (el) => {
-      const r = el.getBoundingClientRect();
-      const cs = getComputedStyle(el);
-      return r.width > 24 && r.height > 24 && cs.display !== "none" && cs.visibility !== "hidden" && Number(cs.opacity || "1") > 0.05;
-    };
-    const overlays = Array.from(document.querySelectorAll("dialog[open], dialog-component, custom-popup, [role='dialog']")).filter(vis).map((el) => String(el.className).slice(0, 80));
-    const locked = getComputedStyle(document.body).overflow === "hidden" || getComputedStyle(document.documentElement).overflow === "hidden" || getComputedStyle(document.body).position === "fixed";
-    return { overlays, locked, scrollY: Math.round(scrollY) };
+async function closeOverlays() {
+  const res = await page.evaluate(() => {
+    const rx = /close|dismiss|×|关闭|pay full price|no thanks|no, thanks|maybe later|not now|decline|later|skip/i;
+    const vw = document.documentElement.clientWidth, vh = innerHeight;
+    const vis = (el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return r.right > 2 && r.left < vw - 2 && r.bottom > 2 && r.top < vh - 2 && r.width > 10 && r.height > 10 && cs.display !== "none" && cs.visibility !== "hidden" && Number(cs.opacity || "1") > 0.05 && cs.pointerEvents !== "none" && !el.closest('[aria-hidden="true"]'); };
+    const roots = new Set();
+    document.querySelectorAll("dialog[open]").forEach((d) => roots.add(d));
+    document.querySelectorAll(".shopify-section").forEach((s) => { if (s.classList.contains("shopify-section-group-overlay-group") && s.children.length > 0 && vis(s)) roots.add(s); });
+    document.querySelectorAll("[role='dialog'], [class*='modal']").forEach((d) => { if (vis(d) && (d.getBoundingClientRect().width * d.getBoundingClientRect().height) / (vw * vh) >= 0.25) roots.add(d); });
+    let clicked = 0; const details = [];
+    for (const root of roots) {
+      const b = Array.from(root.querySelectorAll("button, a, [role='button']")).find((x) => vis(x) && rx.test(String(x.className || "") + " " + (x.getAttribute("aria-label") || "") + " " + (x.innerText || "")));
+      if (b) { details.push({ tag: b.tagName.toLowerCase(), cls: String(b.className || "").slice(0, 50), text: (b.innerText || "").trim().slice(0, 30), aria: b.getAttribute("aria-label") }); b.click(); clicked++; }
+    }
+    let forceClosed = 0;
+    for (const root of roots) {
+      const dlg = root.tagName.toLowerCase() === "dialog" ? root : root.querySelector("dialog[open]");
+      if (dlg && dlg.open && typeof dlg.close === "function") { try { dlg.close(); forceClosed++; } catch (e) {} }
+    }
+    return { clicked, forceClosed, details };
   });
+  await sleep(350);
+  await page.keyboard.press("Escape").catch(() => null);
+  await sleep(300);
+  return res;
 }
 
-async function captureStyles(index) {
-  return page.evaluate((idx) => {
-    const sections = Array.from(document.querySelectorAll(".shopify-section"));
-    const el = sections[idx - 1];
+async function collectStyles(idx) {
+  return page.evaluate((sectionIndex) => {
+    const el = Array.from(document.querySelectorAll(".shopify-section"))[sectionIndex - 1];
     if (!el) return null;
     const clean = (s) => String(s || "").replace(/\s+/g, " ").trim();
-    const pick = (node, props) => {
-      const cs = getComputedStyle(node);
-      const out = {};
-      for (const p of props) out[p] = cs[p];
-      return out;
-    };
-    const box = (node) => { const r = node.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; };
-    const isShown = (node) => { const r = node.getBoundingClientRect(); const cs = getComputedStyle(node); return r.width > 4 && r.height > 4 && cs.display !== "none" && cs.visibility !== "hidden"; };
-    const root = pick(el, ["backgroundColor", "backgroundImage", "color", "fontFamily", "paddingTop", "paddingBottom", "paddingLeft", "paddingRight", "marginTop", "marginBottom", "borderRadius", "position", "overflow", "display"]);
-    const headings = Array.from(el.querySelectorAll("h1,h2,h3")).filter(isShown).slice(0, 3).map((n) => ({ tag: n.tagName.toLowerCase(), text: clean(n.textContent).slice(0, 120), ...pick(n, ["fontFamily", "fontSize", "fontWeight", "lineHeight", "letterSpacing", "textTransform", "color"]) }));
-    const paragraphs = Array.from(el.querySelectorAll("p")).filter(isShown).slice(0, 2).map((n) => ({ text: clean(n.textContent).slice(0, 160), ...pick(n, ["fontFamily", "fontSize", "fontWeight", "lineHeight", "color"]) }));
-    const buttons = Array.from(el.querySelectorAll("a,button")).filter(isShown).filter((n) => {
-      const cls = String(n.className || ""); const cs = getComputedStyle(n);
-      return /btn|button|cta/i.test(cls) || cs.backgroundColor !== "rgba(0, 0, 0, 0)";
-    }).slice(0, 3).map((n) => ({ text: clean(n.textContent).slice(0, 40), ...box(n), ...pick(n, ["backgroundColor", "color", "borderRadius", "fontSize", "fontWeight", "paddingTop", "paddingLeft", "borderTopWidth", "borderTopColor"]) }));
-    const images = Array.from(el.querySelectorAll("img")).filter(isShown).slice(0, 4).map((n) => {
-      const parentBg = n.parentElement ? getComputedStyle(n.parentElement).backgroundColor : "";
-      return { src: String(n.currentSrc || n.src || "").slice(0, 150), naturalWidth: n.naturalWidth, naturalHeight: n.naturalHeight, loaded: n.complete && n.naturalWidth > 0, ...box(n), ...pick(n, ["objectFit", "borderRadius"]), parentBg };
-    });
-    const badges = Array.from(el.querySelectorAll("[class*='badge'],[class*='pill'],[class*='tag'],[class*='label']")).filter(isShown).slice(0, 4).map((n) => ({ text: clean(n.textContent).slice(0, 30), ...pick(n, ["backgroundColor", "color", "borderRadius", "fontSize"]) }));
-    const prices = Array.from(el.querySelectorAll("[class*='price']")).filter(isShown).slice(0, 3).map((n) => ({ text: clean(n.textContent).slice(0, 40), ...pick(n, ["color", "fontSize", "fontWeight"]) }));
+    const shown = (n) => { const r = n.getBoundingClientRect(); const cs = getComputedStyle(n); return r.width > 4 && r.height > 4 && cs.display !== "none" && cs.visibility !== "hidden"; };
+    const pick = (n, props) => { const cs = getComputedStyle(n); const out = {}; for (const p of props) out[p] = cs[p]; return out; };
+    const rectOf = (n) => { const r = n.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; };
+    const rootCs = getComputedStyle(el);
+    const root = pick(el, ["backgroundColor", "backgroundImage", "color", "fontFamily", "paddingTop", "paddingBottom", "paddingLeft", "paddingRight", "position", "overflow"]);
+    const firstChild = el.querySelector(":scope > div, :scope > section, :scope > .shopify-section__inner");
+    if (firstChild && shown(firstChild)) root.innerBg = getComputedStyle(firstChild).backgroundColor;
+    const headings = Array.from(el.querySelectorAll("h1,h2,h3")).filter(shown).slice(0, 4).map((n) => ({ tag: n.tagName.toLowerCase(), text: clean(n.textContent).slice(0, 140), ...pick(n, ["fontFamily", "fontSize", "fontWeight", "lineHeight", "letterSpacing", "textTransform", "color"]) }));
+    const paras = Array.from(el.querySelectorAll("p")).filter(shown).slice(0, 3).map((n) => ({ text: clean(n.textContent).slice(0, 180), ...pick(n, ["fontFamily", "fontSize", "lineHeight", "fontWeight", "color"]) }));
+    const buttons = Array.from(el.querySelectorAll("a,button")).filter(shown).filter((n) => {
+      const cs = getComputedStyle(n); const cls = String(n.className || "");
+      return /btn|button|link|cta/i.test(cls) || cs.backgroundColor !== "rgba(0, 0, 0, 0)" || cs.borderTopWidth !== "0px";
+    }).slice(0, 4).map((n) => ({ text: clean(n.textContent).slice(0, 40), ...rectOf(n), ...pick(n, ["backgroundColor", "color", "borderRadius", "fontSize", "fontWeight", "paddingTop", "paddingLeft", "borderTopWidth", "borderTopColor", "textTransform", "letterSpacing"]) }));
+    const images = Array.from(el.querySelectorAll("img")).filter(shown).slice(0, 6).map((n) => ({ src: String(n.currentSrc || n.src || "").slice(0, 150), naturalWidth: n.naturalWidth, naturalHeight: n.naturalHeight, loaded: n.complete && n.naturalWidth > 0, ...rectOf(n), ...pick(n, ["objectFit", "objectPosition"]), parentBg: n.parentElement ? getComputedStyle(n.parentElement).backgroundColor : "" }));
+    const badges = Array.from(el.querySelectorAll("[class*='badge'],[class*='pill'],[class*='tag'],[class*='label']")).filter(shown).slice(0, 5).map((n) => ({ text: clean(n.textContent).slice(0, 30), ...pick(n, ["backgroundColor", "color", "borderRadius", "fontSize", "textTransform", "letterSpacing"]) }));
+    const prices = Array.from(el.querySelectorAll("[class*='price']")).filter(shown).slice(0, 4).map((n) => ({ text: clean(n.textContent).slice(0, 40), ...pick(n, ["color", "fontSize", "fontWeight"]) }));
     const pseudo = (n) => {
       if (!n) return null;
-      const b = getComputedStyle(n, "::before"); const a = getComputedStyle(n, "::after");
-      const info = (cs) => cs && cs.content !== "none" && cs.content !== "normal" ? { content: cs.content, width: cs.width, height: cs.height, backgroundColor: cs.backgroundColor, borderRadius: cs.borderRadius, transform: cs.transform } : null;
-      return { before: info(b), after: info(a) };
+      const info = (cs) => cs && cs.content && cs.content !== "none" && cs.content !== "normal" ? { content: cs.content, width: cs.width, height: cs.height, backgroundColor: cs.backgroundColor, borderTopColor: cs.borderTopColor, borderRadius: cs.borderRadius } : null;
+      return { before: info(getComputedStyle(n, "::before")), after: info(getComputedStyle(n, "::after")) };
     };
-    const firstHeading = Array.from(el.querySelectorAll("h1,h2,h3")).find(isShown) || null;
-    const links = Array.from(new Set(Array.from(el.querySelectorAll("a[href]")).slice(0, 30).map((a) => clean(a.textContent).slice(0, 30) + " -> " + a.getAttribute("href")))).slice(0, 15);
-    return { root, pseudo: { section: pseudo(el), heading: pseudo(firstHeading) }, headings, paragraphs, buttons, images, badges, prices, links };
-  }, index);
+    const firstHeading = Array.from(el.querySelectorAll("h1,h2,h3")).find(shown) || null;
+    const links = Array.from(new Set(Array.from(el.querySelectorAll("a[href]")).slice(0, 50).map((a) => clean(a.textContent).slice(0, 30) + " -> " + a.getAttribute("href")))).slice(0, 20);
+    const dataComp = el.querySelector("[data-component]");
+    return { root, dataComponent: dataComp ? dataComp.getAttribute("data-component") : "", pseudo: { section: pseudo(el), heading: pseudo(firstHeading) }, headings, paragraphs: paras.slice(0, 2), buttons, images, badges, prices, links };
+  }, idx);
 }
 
-const headerInfo = await page.evaluate(() => {
-  const h = document.querySelector(".shopify-section-group-header-group .shopify-section");
-  if (!h) return { h: 0, pos: "none" };
-  const cs = getComputedStyle(h); const r = h.getBoundingClientRect();
-  return { h: Math.round(r.height), pos: cs.position };
-});
-const headerOffset = (headerInfo.pos === "fixed" || headerInfo.pos === "sticky") ? headerInfo.h : 0;
-
+const vh = vp.height;
+const results = [];
 for (const sec of manifest.sections) {
   if (sec.index < START || sec.index > END) continue;
   if (!sec.visible || sec.height <= 0 || sec.group === "overlay") continue;
-
-  const slug = `${String(sec.index).padStart(2, "0")}-${sec.type.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`;
-  const shots = [];
-
-  const shootAt = async (docY, suffix) => {
-    await page.evaluate((y) => window.scrollTo(0, y), Math.max(0, Math.round(docY)));
-    await sleep(420);
-    let pre = await preflight();
-    if (pre.overlays.length > 0) { await closePopups(); await sleep(250); pre = await preflight(); }
-    // 等区块内图片加载（最多 ~1.8s）
-    for (let attempt = 0; attempt < 3; attempt++) {
-      const pending = await page.evaluate((idx) => {
-        const el = Array.from(document.querySelectorAll(".shopify-section"))[idx - 1];
-        if (!el) return 0;
-        return Array.from(el.querySelectorAll("img")).filter((im) => !(im.complete && im.naturalWidth > 0) && im.getAttribute("src")).length;
-      }, sec.index);
-      if (pending === 0) break;
-      await sleep(600);
-    }
-    const file = `${SHOT_DIR}/${slug}${suffix}.png`;
-    await page.screenshot({ path: file });
-    shots.push(file);
-    return pre;
-  };
-
-  try {
-    if (sec.isRunway) {
-      const run = Math.max(1, sec.height - vp.height);
-      for (const p of [0, 0.25, 0.5, 0.75, 1]) {
-        await shootAt(sec.flowTop + Math.round(run * p), `-p${Math.round(p * 100)}`);
-      }
-    } else if (sec.height <= vp.height * 0.98) {
-      await shootAt(sec.flowTop - headerOffset, "");
-    } else {
-      const step = Math.round(vp.height * 0.78);
+  const typeRaw = sec.type;
+  const typeSlug = /^\d/.test(typeRaw) ? `custom-${String(typeRaw).slice(0, 10)}` : typeRaw.replace(/[^a-z0-9]+/gi, "-").toLowerCase();
+  const slug = `${String(sec.index).padStart(2, "0")}-${typeSlug}`;
+  const isTopZone = sec.group === "header" || sec.flowTop <= pinnedHeader + 140;
+  const planned = [];
+  if (sec.isRunway) {
+    const run = Math.max(1, sec.height - vh);
+    for (const p of [0, 0.25, 0.5, 0.75, 1]) planned.push({ y: Math.max(0, Math.round(sec.flowTop + run * p)), suffix: `-p${Math.round(p * 100)}` });
+  } else if (isTopZone) {
+    if (sec.flowTop + sec.height <= vh + 16) planned.push({ y: 0, suffix: "" });
+    else {
+      const step = Math.round(vh * 0.78);
+      const maxY = Math.max(0, Math.round(sec.flowTop + sec.height - vh));
       let part = 1;
-      for (let y = sec.flowTop - headerOffset; y < sec.flowTop + sec.height - vp.height + headerOffset; y += step) {
-        await shootAt(y, `-part${part++}`);
-      }
+      planned.push({ y: 0, suffix: `-part${part++}` });
+      let y = 0;
+      while (y < maxY) { y = Math.min(maxY, y + step); planned.push({ y, suffix: `-part${part++}` }); }
     }
-    const styles = await captureStyles(sec.index);
-    Object.assign(sec, { shots, styles, verified: false, notes: "" });
-    console.log("captured", sec.index, sec.type, "shots:", shots.length);
-  } catch (e) {
-    Object.assign(sec, { shots, error: String(e).slice(0, 200) });
-    console.log("ERROR", sec.index, sec.type, String(e).slice(0, 160));
+  } else {
+    const usable = vh - pinnedHeader;
+    const startY = Math.max(0, Math.round(sec.flowTop - pinnedHeader));
+    if (sec.height <= usable + 16) planned.push({ y: startY, suffix: "" });
+    else {
+      const step = Math.round(usable * 0.78);
+      const maxY = Math.max(startY, Math.round(sec.flowTop + sec.height - vh));
+      let part = 1;
+      planned.push({ y: startY, suffix: `-part${part++}` });
+      let y = startY;
+      while (y < maxY) { y = Math.min(maxY, y + step); planned.push({ y, suffix: `-part${part++}` }); }
+    }
   }
+  const shots = [];
+  const shotMeta = [];
+  try {
+    for (const plan of planned) {
+      await page.evaluate((yy) => window.scrollTo({ top: yy, behavior: "instant" }), plan.y);
+      await sleep(480);
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const bad = await page.evaluate((i) => {
+          const el = Array.from(document.querySelectorAll(".shopify-section"))[i - 1];
+          if (!el) return 0;
+          return Array.from(el.querySelectorAll("img")).filter((im) => { const r = im.getBoundingClientRect(); return r.bottom > -50 && r.top < innerHeight + 50 && r.width > 8 && im.getAttribute("src") && !(im.complete && im.naturalWidth > 0); }).length;
+        }, sec.index);
+        if (!bad) break;
+        await sleep(600);
+      }
+      let pf = await preflightState(sec.index);
+      if (pf.overlays.length > 0) { await closeOverlays(); await sleep(350); pf = await preflightState(sec.index); }
+      const file = `${OUT}/shots/${shotSubdir}/${slug}${plan.suffix}.png`;
+      await page.screenshot({ path: file });
+      const buf = await fs.readFile(file);
+      shots.push(file);
+      shotMeta.push({ file, docY: plan.y, png: pngSize(buf), isTopZone, pinnedHeader, preflight: { overlays: pf.overlays.length, overlayDetail: pf.overlays, locked: pf.locked, centerInTarget: pf.centerInTarget, imgsBad: pf.imgsBad, imgsTotal: pf.imgsTotal, scrollY: pf.scrollY, clientW: pf.clientW } });
+    }
+    const styles = await collectStyles(sec.index);
+    Object.assign(sec, { slug, typeRaw, shots, shotMeta, styles, verified: false, notes: "" });
+    console.log("captured", sec.index, typeSlug, "shots:", planned.length, "ys:", planned.map((p) => p.y).join(","), "ov:", shotMeta.map((m) => m.preflight.overlays).join("/"), "center:", shotMeta.map((m) => m.preflight.centerInTarget ? "Y" : "N").join("/"));
+    results.push({ index: sec.index, ok: true });
+  } catch (e) {
+    Object.assign(sec, { slug, typeRaw, shots, shotMeta, error: String(e).slice(0, 240) });
+    console.log("ERROR", sec.index, typeSlug, String(e).slice(0, 200));
+    results.push({ index: sec.index, ok: false });
+  }
+  await fs.writeFile(`${OUT}/${manifestFile}`, JSON.stringify(manifest, null, 2), "utf8");
 }
-
-await fs.writeFile(OUT_FILE, JSON.stringify(manifest, null, 2), "utf8");
-console.log("saved", OUT_FILE);
+await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+// save header state info into manifest
+manifest.headerProbe = { headerStateTop, headerStateScrolled, pinnedHeader };
+await fs.writeFile(`${OUT}/${manifestFile}`, JSON.stringify(manifest, null, 2), "utf8");
+await page.cdp("Emulation.clearDeviceMetricsOverride").catch(() => null);
+console.log("DONE", JSON.stringify(results));
 ```
 
 **看图验收**：跑完一轮后，用 Read 工具打开刚刚生成的 5–8 张 PNG，逐张核对 8.1 的检查项，再把对应区块的 `verified: true` 与 `notes` 写回 `sections.<viewport>.json`（用一小段 Python/Node 脚本或 Read+Edit 更新均可）。**未经看图不得置 `verified: true`。**
+
+### 8.3 滚动落点、分段与粘性页头规则（Lorenza 实测总结）
+
+1. **先探测再决定落点**：top 区（`group === "header"` 或 `flowTop <= pinnedHeader + 40`，包括公告条、页头、透明叠在 hero 上的首屏主图）在 `scrollY = 0` 截图，保留透明页头叠图的真实顶部状态；其余区块滚动到 `flowTop - pinnedHeader`，让区块顶正好落在粘性页头下方。
+2. **分段用「可用高度」**：可用高度 `usable = vh - pinnedHeader`；`height <= usable + 16` 单张，否则按 `step = round(usable * 0.78)` 从 startY 到 `maxY = max(startY, round(flowTop + height - vh))` 截 `-part1..N`（不得用 `vh` 代替 `usable`，否则每张图顶部 64px 被粘性页头盖住、底部 64px 丢失）。
+3. **首屏/页头/公告条都需单独记录「滚动后状态」**：Lorenza 首页滚动 0 时是 40px 公告条 + 65px 透明页头叠 hero；scroll≥1px 后主题给外层 `.header-container` 加 `is-sticky`（`position: fixed; top: -40px`），公告条滚出、页头变白底深字 64px 固定条（`shots/states/desktop-header-sticky.png`）。内页则从顶部起就是白底固定页头（P0 实测 pinned=65）。请把滚动后的页头状态图存 `shots/states/` 并写入 `interactions.json`。
+4. **高区块多段控制**：商品详情桌面主区可能极高（Lorenza `04-main` h≈3389：左竖排 5 张大图 + 右栏 sticky 信息列），collection 手机端单列商品网格也常达 4000px+（7 段）；这是正常的，但会显著增加截图数量与看图成本——见 §8.4 内页分层与记录要求。
+
+### 8.4 内页分层采集（P0 / P1）与截图预算
+
+整站逐页 × 双端 × 逐区块全量截图会轻易产生 50–100+ 张图（Lorenza：3 个核心交易页 + 7 个辅助页/404 × 双端 = 20 份页面清单、55 张内页截图）。按以下两层执行，并在交付说明里写清层级别与覆盖范围：
+
+- **P0 核心交易页（双端全量逐区块）**：全部商品 `/collections/all`、代表专辑 `/collections/<handle>`（1–2 个）、代表商品 `/products/<handle>`（2–3 个：普通款/多规格折扣款）、购物车页与购物车抽屉、搜索页/搜索层、登录注册。每页：完整区块清单 + 每块双端截图（高块按可用高度分段）+ 关键交互态（筛选/排序/尺寸选择/图库切换/手风琴/加购后抽屉）。
+- **P1 内容与辅助页（双端首屏 + 区块清单 + 关键内容区）**：博客列表/文章详情（若存在）、`/pages/about`、`/pages/contact`、政策页、404 探测页。每页至少存双端 `00-top.png`（顶部页头+首屏内容）与完整 section 清单；若用户要求整站级像素还原，升级到与 P0 同标准。
+- **特别检查项**：
+  - 商品详情页价格可能按视口/市场会话显示不同舍入（Lorenza 桌面 `$355.63 / $337.85`，手机 `$355.55 / $337.77`）——记录两端实际值，实现时用 ShopCC `formatMoney` 真实价格数据，不硬编码演示价；
+  - 手机端商品网格列数按实店证据（Lorenza 专辑页手机为**单列大卡**，与 §6.3 通用「默认 2 列」不同 → 显式参考覆盖，参数 `columns` 需可调并在交付说明注明）；
+  - 内页页头通常是白底完整版（不是首页透明叠图版）——对照 §11.4 两版页头；
+  - 参考店内页底部区域若出现 hero 或其它页面内容重叠，先确认是 sticky 页头/最大滚动钳制造成的取景范围，再把 `notes` 写明；
+  - 404 用一个不存在的路径探测（如 `/pages/__audit_404_probe__`），记录最终 title 与模板区块，不要写进交付链接。
 
 ---
 
@@ -1208,3 +1442,93 @@ STRIDE 线上首页顺序（2026-12-27 版本）与 Helix 实店区块的对应�
    - 可配置项清单（字段名 + 中文标题 + 作用，不写进字段 `description`）；
    - 接口来源与商家改不了的部分、缺少接口时的替代方案（不静默降级）；
    - 采集覆盖率与未覆盖项（如有）。
+
+---
+
+## 14. 实战缺陷记录与修正（2026-12-28 Lorenza suede 采集复盘）
+
+本次用本流程实际采集 `themes.shopify.com/themes/lorenza/presets/suede`（实店 `https://lorenza-theme-modern.myshopify.com`，标题 `LNZ Suede`）时，发现并修正了以下流程缺陷（均已落入上文与 `references/reference-audit-toolkit/`）：
+
+| # | 现象 | 根因 | 已写入流程的修正 |
+|---|---|---|---|
+| 1 | 演示站候选域名出现两个（`lorenza-theme-modern` 与 `aard-sthlm`）；preset 列表混入 prestige/stiletto/taiga 等其它主题与 `/reviews` 链接 | 主题页 HTML 含交叉推荐/其它主题演示域名；`a[href*='/presets/']` 未按主题过滤；初版脚本又把 HTML 正则优先级排在 `iframe.src` 之前 | §5 ±4 脚本：preset 只留同主题 `/themes/<theme>/presets/...` 且排除 `/reviews`、`/modal_version_details`；`demoOrigin` 优先取点击 View demo 后激活的 `iframe.src`，同时保存 `candidateDemoOrigins` 与 `demoOriginSource` |
+| 2 | 采集脚本抛 `PageEvaluationTimeoutError: page.evaluate timed out after 15000ms`（发生在渐进滚动步骤） | 把 `await new Promise(setTimeout 140)` 循环塞进单个 `page.evaluate`；后台标签页计时器被节流到 ≥1s/次，14+ 步超过 15s；页面越高越糟（若 `innerHeight=0` 还会死循环） | §6.3 / §7.2 / §8.2 / toolkit：渐进滚动改为 Node 侧循环（一次 `evaluate` 只做一次 `scrollTo`，Node `sleep(130)`，上限 90000px/步长下限 320）；统一 `scrollTo({top, behavior:"instant"})` 防 `scroll-behavior:smooth` |
+| 3 | `headerStateTop: []`、`pinnedHeader: 0`；滚动后页头遮挡区块顶部 64px、截图顶部被切/底部漏 | ① 用了后代选择器 `.shopify-section-group-header-group .shopify-section`，而主题把组类名直接加在 `.shopify-section` 自身；② Lorenza 的 sticky 由主题 JS 给祖先 `<header class="header-container">` 加 `is-sticky`（`position:fixed; top:-40px`）实现，section 自身仍 `absolute`；③ 首屏 hero/页头/公告条同处顶部透明叠加区 | §7.2 注记 + §8.2 脚本 + §8.3：组内 section 用 `.shopify-section` + `classList.contains(...)`；在 scroll 300 实测 `pinnedHeader`（Lorenza=64，内页 solid=65）并存 `headerProbe`；top 区从 scroll 0 截，其余用 `flowTop - pinnedHeader` 起算、`usable = vh - pinnedHeader` 分段（单张阈值 `usable + 16`，步长 `0.78*usable`） |
+| 4 | 预检每次都报 2–4 个「overlays」，误截「假弹窗图」，`closeOverlays` 点 0 次 | 选择器 `[class*='newsletter']` 命中页脚 3 个静态 newsletter 块；`[role='dialog']` 命中离屏 fixed 抽屉 `#cart-flyout-drawer`、`.store-availability-flyout`（`rect.x == clientWidth`，用 `innerWidth` 判断把 15px 滚动条区算进视口内）；`centerInTarget` 对页头/公告条必然为 false | §8.2 脚本：`vw = document.documentElement.clientWidth` 判视口相交（`ix/iy ≥ 8px`）；弹窗候选仅 `dialog[open]`、overlay-group 内「有子节点且 h>24」的 section、`position:fixed/absolute` 且 `areaRatio ≥ 0.25` 的 `[role=dialog]/modal-like`；排除 `[aria-hidden="true"]`/`[inert]`/`pointer-events:none`；`centerInTarget` 仅对正文区块校验。另记：Lorenza 首页 overlay-group 的 `popup` section 存在但为空占位（h=0、127B、无子节点）→ 记录「该 preset 未配置弹窗」，不要误报为有弹窗 |
+| 5 | section 类型出现 `unknown` 或把 `1652725789d0e80496` 当类型名 | 类型正则只允许 `[a-zA-Z0-9_]`，漏了连字符 section（`__product-grid`）；时间戳+哈希的自定义内容 section 没归一化 | §7.2 / toolkit `round-02-inventory.mjs`：正则改 `[a-zA-Z0-9_-]+`；数字开头统一 `custom-<前10位>`，保留 `typeRaw` |
+| 6 | 部分截图文字重影/两行公告叠在一起；以为 hero 是轮播但没证据；商品轮播「找不到箭头」 | 公告条在两条文案间做动画（过渡帧两行同时可见）；hero 其实只有 1 张静态且无控制按钮；桌面轮播箭头平时隐藏、hover/操作后才出现 | 新增 §6.4：动态文本容器重叠时等 350–500ms 重截（最多 3 次）并记 `animatedTickerTransition`；hero 隔 6.5s 实测激活标题与控件数判定是否自动轮播；交互轮先 `page.hover()`/`mouse.move()` 让 hover 控件显形再扫描；先扫描 `button/a/summary` 清单（含 `aria-label`/class），注意重复 ID（两个 `#quick-search`）遍历取可见项 |
+| 7 | 内页若全量逐区块双端截图会产生 50+ 张图（单页手机 collection 商品网格 7 段、商品详情桌面 5 段） | 没有内页分层规则；长列表/竖排画廊（左图竖排 + 右栏 sticky，Lorenza 商品页 h≈3389）与手机单列网格很占截图 | 新增 §8.4 内页分层：P0（全部商品/专辑详情/商品详情/购物车/搜索/登录）双端全量逐区块；P1（博客/文章/pages/404）双端首屏 + section 清单；用户要求整站级再升级 |
+| 8 | 采集中发现的参考站样式差异判断易误判 | ① footer 与公告栏同为 sage 绿（`#d8e1ce`），不是深色页脚；② 手机专辑页商品为**单列大卡**（与通用「默认 2 列」不同）；③ 同商品桌面价 `$355.63/$337.85` 与手机 `$355.55/$337.77` 略有差异 | 写入 §11.5（色值一律按实测）与 §8.4（显式参考覆盖：列数/价格按参考双端记录、用真实 shop 数据与 `formatMoney`，不套通用默认、不硬编码演示价）；两版页头（首页透明叠图 → 滚动白底固定 64px；内页白底固定）再次验证 |
+
+| 9 | 桌面页头被判 `visible:false`、漏采且 `pinnedHeader=0` | Pebble 的 `.shopify-section.__header` 外层 `h=0`，真实 `<header>` 是内部 `absolute` 子元素（`y=30..110`）；滚动后由 `body.header-pinned` 固定在 `0..80`；手机端外层是 `sticky` h=60 | §6.5 + toolkit v3：0 高外壳取可见直接子元素并集；`pinnedHeader` 遍历 header 组内所有 section/header 子块，取 `top≈0` 的最大 `bottom`（Pebble 80/60） |
+| 10 | 滚动弹窗被重复计 2 个且关不掉；二次访问不再弹 | `dialog.dialog--modal` 同时命中 `dialog[open]` 与 `[role=dialog]/modal-like`；关闭按钮是拒绝文案 `I'll pay full price`（不匹配 close 正则）；站点有弹窗频控，展示后本会话不再弹 | §6.5 + toolkit v3：按元素去重；Close 正则含 `pay full price/no thanks/maybe later/not now/decline/later/skip`；兜底 `dialog.close()`；弹窗证据首次出现即截图存档并记 `frequencyCapped`；双端弹窗外观在关闭前切视口或另开独立空间，不清 profile |
+| 11 | overlay 抽屉/弹窗全被判 `configured:false` | `cart-drawer / search-drawer / quick-add-drawer / popup` 等 overlay-group section 关闭态高 0 是正常表现（内部 dialog/drawer 未展开），不能按高度判断是否配置 | §6.5 + toolkit：记录 `children`/`htmlLen`/`textSample`，通过交互/滚动触发确认；不把存在但空的占位（Lorenza `popup` 127B 无子节点）当已配置弹窗 |
+| 12 | 滚动叙事块 + 小条块 + 长页面导致截图量爆炸（Pebble 19 区块 → 桌面 35 张；Lorenza collections 手机 7 段、商品主区桌面 5 段） | 3 个 runway 块各 5 帧（Pebble `scrolling_cards` h2299、`scrolling_card_layered` h2209 含 3 sticky、`testimonials_parallax` h2944）+ 多个 2 段高块 + 70px 小条（`Comfort Products`）+ Lenis/动态布局造成 flowTop 疑似 ±60px 偏差 | §6.5/§15 + toolkit：runway 帧先取状态指纹（激活卡/标题/opacity/transform/热点序号），无状态变化可只截 0/50/100 并记 `stateUnchangedFrames`；<80px 小条按 `tiny` 与相邻合并或只记样式/文本；`shotMeta` 记录实际 `scrollY` 校准；`isTopZone` 放宽 `pinnedHeader + 140`；内页 P0/P1 分层 |
+
+**新增工具与校验**：`references/reference-audit-toolkit/`（4 个 `.mjs` + `config.example.json`，2026-12-28 v3：Lorenza + Pebble 实测修正）；采样/采集完运行 `node verify-audit.mjs <auditRoot>` 校验每个可见区块都有 shots/styles/`verified:true`、PNG 尺寸与视口一致、内页 `topScreenshot` 存在。Lorenza 案例实测结果：28/28 区块 verified、32 张首页区块图（17 桌面 + 15 手机）、13 张交互态图、20 份内页清单（55 张内页截图）0 错误通过。Pebble 部分采集（按用户要求未继续深采）验证了 0 高页头外壳、`pinnedHeader=80/60`、滚动弹窗去重与关闭等修正。
+
+---
+
+## 15. 跨主题差异、常见问题预判与高效采集（2026-12-28 自检）
+
+> 用户可能连续给出多个风格完全不同的 Shopify 主题链接（Lorenza 古典衬线奢侈、Pebble 童装柔和、Helix 运动、其它主题风格各异），每个主题、每个组件的样式与交互都不同。**不要指望一套样式或同一套选择器跨主题通用**；每次按本节的「预算 + 自检」法高效采集；用户说「不用采集这些模板」时立即停止扩展采集，只把已发现的流程经验回填 skill。
+
+### 15.1 跨主题 / 跨组件样式隔离原则
+
+1. **每个主题独立测 tokens 与组件样式**：不要带入上一个主题的色板、圆角、字体假设（Helix：白底 + 黑胶囊按钮 + 青柠点缀 + Archivo/Figtree + 16/24px 圆角；Lorenza：米白 `#fcfcfc` + sage `#d8e1ce` 公告栏/页脚 + 赤陶 `#c47961` 无圆角矩形按钮 + Cormorant 衬线/Inter 正文；Pebble：白底页头 + 柔和童装风…）。每次都从 `tokens.json` 与逐区块 `styles` 重新归纳。
+2. **同类型组件的不同实例也可能不同样式**：同一主题里 `slideshow` 可能承担多种视觉；Lorenza 3 个 `slideshow` 区块、左右镜像 `products_with_banner`；Pebble `scrolling_cards`/`scrolling_card_layered`/`testimonials_parallax` 都是不同叙事块。用**参数开关**（`align`、`overlayOpacity`、`imagePosition`、`displayMode`、`showButton` 等）覆盖同组件的不同变体，而不是复制多份组件或写死样式。
+3. **样式还原必须来自证据**：颜色（含点缀/页脚/公告）、字体与字重、按钮形态（矩形/胶囊/描边）、图片底色与圆角、卡片密度/列数、动效（是否有平滑滚动库 Lenis、header-pinned、scroll runway、视差）都以截图 + 计算样式为准；通用默认值（无眉题、无数量、2 列等）仅在参考未显式展示时使用，并做成可开关字段。
+4. **反推组件抽象**：先收集完再抽象；同结构多次出现 → 一个组件多实例；结构相近但内容型态不同（如商品网格 vs 横向轮播）→ 通过 `displayMode`/`columns`/`perView` 参数切换。不要把某一主题特有区块的名称/字段直接变成新组件默认。
+
+### 15.2 未来采集可能遇到的问题 & 预防（问题库）
+
+| 领域 | 可能遇到的问题 | 预防 / 处理 |
+|---|---|---|
+| 主题页解析 | 页面含多个 `*.myshopify.com`（其它主题推荐）、多个同主题 preset、`/reviews` 子页 | `iframe.src`（点击 View demo 后）优先；只留同主题 `/themes/<theme>/presets/...` 并排除 `/reviews`、`/modal_version_details`；把候选写 `candidateDemoOrigins` |
+| 主题页预览 | 主题页 iframe 被 CSS `scale` 成 1200px 设计宽，量出来的尺寸不对 | 不在主题页 iframe 审计；只提取 demoOrigin 后到自己的 Page 按真实视口打开 |
+| 视口切换 | CDP 切手机视口瞬间触发弹窗；桌面才能看到的 sticky/弹窗手机不同 | 每次切换视口后先 `detectOverlays()` 再截图；桌面与手机分别建清单、分别截图、分别记 `pinnedHeader` |
+| 弹窗 | 滚动/延迟触发；频控导致第二次访问不再出现；关闭按钮是拒绝文案（`I'll pay full price`）或仅图标；重复计数；滚动锁留 `body.style.position:fixed` | 首次出现就截图存档；Close 正则包含拒绝词；`dialog.close()` 兜底；按元素去重；验证 overflow/position 复原；不暴力清 profile；频控记 `frequencyCapped` |
+| 页头 | 透明叠首屏 → 滚动白底；粘性由祖先 `.is-sticky` 或 `body.header-pinned` + absolute 子元素实现；外层 `.shopify-section` 高 0；手机页头单独样式 | 在 `scrollY=0` 与 `300` 实测 header 子块矩形；`pinnedHeader` 取 top≈0 最大 bottom；top-zone 用 `flowTop <= pinnedHeader + 140`；页头状态存 `shots/states/` |
+| 组类名 | `.shopify-section-group-header-group .shopify-section` 后代选择器匹配不到 | 组类名就在 `.shopify-section` 自身 → `querySelectorAll(".shopify-section")` + `classList.contains(...)` |
+| 坐标测量 | `position: sticky` 吸附后 `rect.top + scrollY` 失真；外层 sticky（Helix footer）或 0 高 wrapper；Lenis/动态内容造成 flowTop 漂移 | 同一同步任务内临时 `relative` 量流式盒（仅对 sticky/fixed，量高用原 rect）；0 高 wrapper 取直接可见子元素并集；记录实际 `scrollY`，异常时以截图为准并注明 |
+| 滚动脚本 | 在单次 `page.evaluate` 内 `await setTimeout` 渐进滚动，触发 15s `PageEvaluationTimeoutError` | Node 侧逐步 `scrollTo({top, behavior:"instant"})` + Node `sleep`；限制最大滚动 90000px/步长下限 320px；注意 `html.lenis` 与 `scroll-behavior:smooth` |
+| 截图 | `fullPage: true` 会把视口临时改 1×1 触发 matchMedia/resize/弹窗；高块顶部被粘性页头遮住或底部漏 | 禁用 fullPage；固定视口 CDP；按 `usable = vh - pinnedHeader` 计算分段；`shotMeta` 记录 PNG 尺寸与实际 scrollY |
+| 动态文本/动画 | 公告条/跑马灯过渡帧叠字；误把静态 hero 当轮播；桌面轮播箭头 hover 才出现；自动播放间隔/暂停 | 检查同容器多文本同时可见则 350–500ms 重截；hero 隔 6.5s 读激活标题与控件；交互轮 hover 后再扫控件；记录间隔与 `prefers-reduced-motion` |
+| 交互控件 | 重复 ID（两个 `#quick-search`）；图标按钮无文字；自定义元素（`dialog-component`、`custom-popup`）；移动端触发是 `<a>` 不是 `<button>` | DOM 预扫 `tag/class/aria-label`；遍历 `querySelectorAll` 取可见项；用文本/类名/aria 多组选择器兜底；点击后校验真实状态（`dialog.open`、drawer rect、`body` 类） |
+| 懒加载与图片 | 未预滚时灰块/破图/透明入场；img `srcset` 选到小图 | 预滚触发前先 Node 侧渐进滚动；每张截图前检查区块内 `img.complete && naturalWidth>0`，最多重试 2–3 次；`currentSrc` 取实际图 |
+| 内页 | 只采首页；`/account` 302 到 `/account/login`；prefixed product URL；`/cart` 空态；长列表手机 1 列；价格桌面/手机显示不同舍入；截图爆炸 | 从真实导航/页脚/按钮收路由；P0 全量、P1 首屏+清单；用 404 探测路径；记录两端价格/列数差异（用真实 shop 数据与 `formatMoney`，不硬编码演示价）；手机列数以参考截图为准（Lorenza 专辑页单列） |
+| 弹窗占位 | overlay 组 section 存在但为空（Lorenza popup 127B/h0） vs 关闭态高 0（Pebble popup 11KB） | 用 children/htmlLen/textSample 判断；不要只凭 h=0 或 section 存在下结论 |
+| 采集预算 | 每次截图/看图过多导致上下文与时间爆炸；工具脚本重复造轮子 | 先用工具包 + DOM 预扫定计划；按 §15.3 控制截图数量；批量 Read + 一次性脚本回写 verified/notes |
+| 站点差异 | 选项值是中文/英文不一致、动态选项来自不同接口、只有部分主题有主题编辑器区块 | 采集阶段只记录真实文案/选项/布局；制作阶段按 ShopCC 契约映射（getCollectionRoutes、product-picker、sdk 接口），不把参考站私有字段写进组件 |
+| 过程管理 | 用户中途说「不用采集这些模板」或改变范围；多个主题并行 | 立即停止扩展采集/清理未完成的临时审计输出，把已发现流程经验回填 skill；并行的每个主题独立目录与空间，最终统一汇报 |
+
+### 15.3 如何让 AI 高效采集（步骤与预算）
+
+1. **先规划再动手（1 轮）**：`round-01-resolve-demo` 解析真实 demo；同时读取主题页 title/风格速览确认品牌与主题家族。DOM 预扫（1 次 evaluate）列出所有可见按钮/触发器/弹窗/抽屉/轮播/标题/价格格式，打印长度受控清单（≤20 条），据此确定 5–8 个关键交互态，不做盲目探索。
+2. **双端清单一次跑完（1 次脚本调用）**：`round-02-inventory` 同时处理 desktop/mobile：弹窗观察、`headerProbe`、清单；立刻查看 `pinnedHeader`、`runway` 数量与 `visibleCount`，决定后续截图预算。
+3. **截图计划先算数**：对每个可见区块预计算 shots 数量；用以下减量规则（并在验证门禁里允许）：
+   - **runway 区块**：先取状态指纹（`activeIndex`、激活卡片标题、热点序号、进度文字等）；若 0/25/50/75/100% 五帧指纹全相同 → 只留 0/50/100 三帧或 1 帧 + 记录 `stateUnchangedFrames`；有变化则至少 0/50/100（变化剧烈保留 5 帧）。总帧数控制在必要状态数。
+   - **静态高区块**分段步长用 `0.8–0.85 × usable`，覆盖首尾即可（`maxY = flowTop + height - vh`）；超过 5 段的列表/网格只截首段、中间代表段、尾段（并在 notes 记未截段范围与 DOM 清单），避免 7 段手机商品网格逐张看图爆上下文。
+   - **小条块**（高度 <80px 的纯文字/图标/信任条/间距块）：可与相邻区块合并到同一张视口截图（`sharedWith`）或在 `< 60px` 且无交互时用 `tiny: true` + `text/style` 记录代替单独截图（在交付说明写明）。
+   - 每轮 capture 4–8 个区块（或一次跑完但每区块增量写盘），失败可从断点继续。
+4. **交互态集中一轮**：桌面/手机各跑一次交互脚本：页头 top vs scrolled、公告轮播/跑马灯、轮播 next（先 hover 让箭头显形）、产品卡 hover、Quick shop/弹窗、移动菜单、搜索/购物车抽屉、页脚折叠；截 `shots/states/` 并写 `interactions.json`；不需要每个交互都截双端，优先关键差异（如移动抽屉/单列布局）。
+5. **看图批处理**：每批 5–6 张并行 `Read`，一次写回 `verified/notes/imageReviewed`；对长分段仅需看首段、尾段与中间代表段，但**未看段须在 notes 标 `notRead:true` 并说明原因**（如「part3/4 为重复商品行，已核对 manifest 与 PNG 尺寸」）。禁止只凭「文件存在/字节数 > 0」写 `verified:true`。
+6. **内页分层**：P0（全部商品、1 个专辑详情、1 个商品详情，可选购物车/搜索/登录）双端逐区块；P1（博客/文章/pages/联系/404）双端 `00-top.png` + 完整 section 清单；路由从真实 DOM `a[href]` 收集去重（≤80 条），逐个 `goto` 验证标题/状态码/404。
+7. **快速工具化**：新主题只改 `audit.config.json`（theme、preset、themeUrl、demoOrigin、spaceName、viewports），不改脚本逻辑；复用 `verify-audit.mjs` 自检；遇到新问题先判断是「主题差异（记录）」还是「流程缺陷（修 toolkit + 文档）」。
+8. **采集完自检（必须，10 项）**：
+   - 运行 `node verify-audit.mjs <auditRoot>`，`errors: 0`；
+   - 每个可见区块 `visible`、`shots`、`styles`、`verified` 齐全；`h=0` 的 header/overlay 是否因外壳造成误判；
+   - `pinnedHeader`、顶部区截图是否体现透明/实底页头；粘性页头是否遮挡内容；
+   - 弹窗：是否有出现记录/截图/关闭验证；有无错误把页脚 newsletter 或离屏抽屉当弹窗；
+   - 动态文本截图无叠字（或已标 `animatedTickerTransition`）；懒加载图无破损（`imgsBad=0`）；
+   - 每个高块首尾完整（part 覆盖 `flowTop..flowTop+height`）；runway 帧至少捕捉到全部状态变化；
+   - `tokens.json` 已归纳色板/字体/圆角/按钮/布局差异；跨主题不复用旧 tokens；
+   - 交互控件/菜单/弹窗触发器已扫全（无文字控件通过 hover/aria/class 找到）；
+   - 内页路由表与 P0/P1 清单无遗漏、404 已探测、价格/列数等双端差异已记录；
+   - 交付说明写清覆盖范围、未看/未覆盖项与原因（自检结论写入 `manifest.json` 的 `selfCheck` 或交付消息，不额外生成多余 `.md`）。
+
+### 15.4 自检记录（Lorenza + Pebble 实战）
+
+- **Lorenza suede（完整）**：`verify-audit` 0 错误；28/28 区块 verified；首页桌面 17 张 + 手机 15 张（含 05/10/13 分段）；交互态 13 张（页头、公告、轮播 next、hover、搜索、购物车、Quick shop、移动菜单、页脚折叠）；内页 20 份清单 55 张（P0 三个页面全量双端、P1 七个页面/404 首屏）；tokens/交互/弹窗齐全。
+- **Pebble（仅部分，按用户要求停止深采）**：验证了 v3 修正——桌面 `pinnedHeader=80`（`body.header-pinned` + 绝对定位 `<header>`，外层 section h=0 不再漏采，header 有效 h=110）；手机 `pinnedHeader=60`；19 个可见区块含 3 个 runway（`scrolling_cards` 2299、`scrolling_card_layered` 2209/3 sticky、`testimonials_parallax` 2944）、4 个 overlay 抽屉/弹窗、多个 70px 小条与 timestamp custom_section；桌面滚动 ~4320px 触发原生 `dialog.dialog--modal` 订阅弹窗（去重、拒绝式关闭 `I'll pay full price`、频控），桌面首屏截图 35 张生成成功但按用户要求未继续手机/内页与全量看图，相关模板审计输出已清理。
+
