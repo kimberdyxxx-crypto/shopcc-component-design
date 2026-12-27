@@ -11,7 +11,7 @@ ShopCC V2 storefront component development kit & **AI Skill** — SDK 2.26.0, co
 ```
 shopcc-component-design/
 ├─ SKILL.md              # Skill 入口：硬约束、关键契约速记、分册索引、交付自检
-├─ references/           # 官方规范全文（172 个文件，保持原目录结构）
+├─ references/           # 官方规范全文（172 个官方文件 + 1 个自定义采集分册，保持原目录结构）
 │  ├─ llms.txt           # 官方 LLM 入口页：按「要做什么」给分册链接
 │  ├─ component-*.md     # 按功能拆分的分册（basics / navigation / cart / catalog / payment / account / editorial / display / subscription / editor / shared）
 │  ├─ component.schema.json
@@ -22,6 +22,7 @@ shopcc-component-design/
 │  ├─ sdk-quick-reference.md + sdk/2.26.0/shopcc-sdk-v2.d.ts|js
 │  ├─ storefront-v2-sdk-api-reference.md + api-controllers.ts + shopcc-sdk-v2.ts
 │  ├─ ai-guide.md                       # 完整长指南
+│  ├─ reference-site-collection.md      # 参考网站完整采集流程 + 「基础设置」跨工作台规范与 STRIDE 偏好（自定义补充）
 │  ├─ examples/                         # 14 个完整可导入示例
 │  └─ ai-checklist-bundle/              # 62 个可导入对照组件
 ├─ shopoem-shopcc-admin/ # 第二个 Skill：SHOPOEM / ShopCC 商家后台操作手册
@@ -102,6 +103,8 @@ curl --silent --show-error --write-out '\nHTTP %{http_code}\n' \
 - **色彩与遮罩**：定好风格后不把同一个颜色蒙版 / 去色滤镜套到全套组件（会让商品图、专辑封面失去本身颜色）；内容图默认保持原色，遮罩只用于文字对比（局部渐变）、模态背景、hover 或装饰；风格化灰度 / 双色属于「风格需要」，只在需要的组件用、可关可调浓度并默认原色
 - **图片素材**：组件需要图片时按「参考制作链接直接复用图片地址 → 公开图库检索（如 Pinterest / Unsplash / Pexels / Pixabay）→ 大模型生图兜底」取素材；默认图为可公开访问的 HTTPS、字段可编辑、来源可追溯，禁止本机路径 / `blob:` / `data:` / 过期签名地址
 - **模板复用**：优先使用接口返回内容（`sdk.shop.info`、`sdk.navigationData.get`、`sdk.collection.list` 等），静态参数仅作兜底
+- **参考网站采集**：参照 Shopify 主题等参考网站做整套模板时，按 `references/reference-site-collection.md` 完成双端（1440×900 / 390×844）逐区块逐屏截图（禁 `fullPage` 长图，高区块分段、滚动叙事按进度多帧）、计算样式与 `:root` 变量、交互态、内页路由审计，每张图实际打开看过再标 `verified`；`View demo` 可能只激活页内缩放 iframe，需提取真实 `*.myshopify.com` 演示站；弹窗先单独截图存档再关闭并每张图前复查；纯展示模块也做成可配组件；配色按实测分布（青柠仅点缀、主按钮黑胶囊）；两版页头 + 完整页脚
+- **「基础设置」与跨工作台字段**：根 `x-editor.propertyOrder` 显式排序（数据/内容→布局→开关/交互→文案→`background`/`textColor`/`accentColor`/`contentWidth`/`spaceY`）；下拉 `enum` + `x-editor.choices` 双写；数组用对象数组 + `itemLabel` + `itemTitleField` + 完整 `items.default`；`x-editor.showWhen` 官方读 `value`、小金工作台读 `equals`（核心字段常显 + JS 渲染；必须显隐时单字段双值 `{field,value,equals}` 并双端验证）；不写字段 `description`；`x-product-config.fields` 为字段 key 字符串数组；通用默认值不混入线上实例值（`SoleDuo`/`STRIDE`/`mock-nav-header`/`best-sellers`/参考站 CDN 图）
 - **硬缺口禁止**：8 条官方点名的常见缺失（空事件桩、SKU 映射未按属性 ID / 值 ID、结账省略进阶契约等）
 
 完整细节见 `SKILL.md` 与 `references/`。
@@ -110,7 +113,7 @@ curl --silent --show-error --write-out '\nHTTP %{http_code}\n' \
 
 - 规范来源：`external-ai-component-kit` 2026-12-23 最新同步版（商品接口更新：SKU 规格按属性 ID → 值 ID 映射、`sdk.product.listPage`（`availableTags`）、`sdk.collection.list`、`sdk.review.allPage` / `summary`、`managedCommerce.product` / `bindSlot` / `subscribe`、`businessBinding` 声明式元素组件与精简组件 `compact/`、`ShopCC.parseIdJson` 大整数编号；并含结账会话、支付结果 watch / inspect / state、transactionExtensions、componentTools 等；保留商品详情 / 专辑 `subtitle` 副标题与仓库自定义规则）
 - SDK：2.26.0
-- 更新日期：2026-12-25（同步 `external-ai-component-kit` 2026-12-23 最新版，重点更新商品接口：SKU 规格按属性 ID → 值 ID 映射、`sdk.product.listPage`、`managedCommerce` 商品运行时、`businessBinding` 元素组件与 `compact/` 精简组件、`ShopCC.parseIdJson`；此前 2026-12-21 新增 SKILL §6 自定义规范与社媒图标仅海外平台）
+- 更新日期：2026-12-28（新增自定义分册 `references/reference-site-collection.md` 与 SKILL §6.20：参考网站（Shopify 主题等）完整采集流程、弹窗/视口/逐屏截图门禁、「基础设置」跨工作台字段规范与 STRIDE 偏好基线；2026-12-25 同步 `external-ai-component-kit` 2026-12-23 最新版，重点更新商品接口：SKU 规格按属性 ID → 值 ID 映射、`sdk.product.listPage`、`managedCommerce` 商品运行时、`businessBinding` 元素组件与 `compact/` 精简组件、`ShopCC.parseIdJson`；此前 2026-12-21 新增 SKILL §6 自定义规范与社媒图标仅海外平台）
 
 ## License
 

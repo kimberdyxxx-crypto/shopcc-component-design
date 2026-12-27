@@ -1,6 +1,6 @@
 ---
 name: shopcc-component-design
-description: "生成、修改、转换和审查 ShopCC V2 原生组件导入 JSON（format=shopcc-v2-component）。当用户要求制作或改造 ShopCC V2 商城的模块 / 组件 / 区块 / 页头页脚 / 商品卡片 / 购物车 / 结账 / 支付结果 / 账户 / 文章博客等组件，或需要产出可导入后台组件库的 .json 文件时使用。基于 2026-12-23 官方资料包（最新同步版，商品接口更新：SKU 规格按「属性 ID → 值 ID」映射、商品列表 sdk.product.listPage（availableTags）、sdk.collection.list、sdk.review.allPage / summary 类型化、managedCommerce 商品运行时（product / bindSlot / subscribe）、声明式 businessBinding 元素组件与精简组件（compact）、ShopCC.parseIdJson 大整数编号；另含套餐只读 sdk.bundle、结账埋点 sdk.tracking、结账会话、支付结果 watch/inspect、transactionExtensions、componentTools 等）：SDK 2.26.0、component.schema.json、component-compact.schema.json、19 个精简组件样例（compact/）、逐页逐组件验收表、62 个可导入对照组件与 14 个示例；被 references 精简的全部自定义规范与实现示例已内联在 SKILL.md 第 6 节。"
+description: "生成、修改、转换和审查 ShopCC V2 原生组件导入 JSON（format=shopcc-v2-component）。当用户要求制作或改造 ShopCC V2 商城的模块 / 组件 / 区块 / 页头页脚 / 商品卡片 / 购物车 / 结账 / 支付结果 / 账户 / 文章博客等组件，或需要产出可导入后台组件库的 .json 文件时使用。基于 2026-12-23 官方资料包（最新同步版，商品接口更新：SKU 规格按「属性 ID → 值 ID」映射、商品列表 sdk.product.listPage（availableTags）、sdk.collection.list、sdk.review.allPage / summary 类型化、managedCommerce 商品运行时（product / bindSlot / subscribe）、声明式 businessBinding 元素组件与精简组件（compact）、ShopCC.parseIdJson 大整数编号；另含套餐只读 sdk.bundle、结账埋点 sdk.tracking、结账会话、支付结果 watch/inspect、transactionExtensions、componentTools 等）：SDK 2.26.0、component.schema.json、component-compact.schema.json、19 个精简组件样例（compact/）、逐页逐组件验收表、62 个可导入对照组件与 14 个示例；被 references 精简的全部自定义规范与实现示例已内联在 SKILL.md 第 6 节；另含参考网站（如 Shopify 主题链接）完整采集流程与「基础设置」跨工作台偏好基线（STRIDE 实证：逐屏截图、计算样式、弹窗治理、双页头、数组/枚举/showWhen 字段规范）。"
 ---
 
 # ShopCC V2 组件设计规范（AI Skill）
@@ -12,8 +12,9 @@ description: "生成、修改、转换和审查 ShopCC V2 原生组件导入 JSO
 ## 0. 开工顺序
 
 1. 先读 `references/llms.txt`（官方入口页：按「要做什么」给分册链接 + 硬缺口禁止八条）。
-2. 按 §4 的分册表读对应契约，不要凭记忆写 SDK 方法或字段；SDK 签名以 `references/sdk/2.26.0/shopcc-sdk-v2.d.ts` 为准。
-3. 交付前按 §5 自检，并把最终文件跑一遍 Admin2 syntax-check。
+2. 用户给的是参考网站 / Shopify 主题链接（做整套模板或区块还原）时，先读 `references/reference-site-collection.md`（§6.20 速查），按采集门禁完成双端逐屏截图 + 计算样式 + 交互态 + 内页取证；**采集未完成不得开工、不得按印象收尾**。
+3. 按 §4 的分册表读对应契约，不要凭记忆写 SDK 方法或字段；SDK 签名以 `references/sdk/2.26.0/shopcc-sdk-v2.d.ts` 为准。
+4. 交付前按 §5 自检，并把最终文件跑一遍 Admin2 syntax-check。
 
 ## 1. 硬约束（不可破）
 
@@ -119,6 +120,8 @@ description: "生成、修改、转换和审查 ShopCC V2 原生组件导入 JSO
 - **商品专属配置**：`paramsSchema` 根级 `x-product-config`（`configKey` / `schemaVersion` / `fields`），`defaultParams` 设 `productConfigMode:"uniform"`；JS 用 `context.sdk.product.componentConfig.resolve({routeName, configKey, schemaVersion, mode, defaults: context.params}, {signal})` 读 `result.values`；自建编辑界面用 `get` / `save` / `remove`（`save` 整份替换 values，先合并 `get` 的原始 values 并用最新 `version`）。
 - **预览与健壮性**：先画静态骨架再请求数据；无数据 / 失败 / 不支持都不能白屏；但不得因为预览统一禁用加购或塞「Preview only」提示。普通参数变化用 `context.onParamsChange` 原位更新并返回 `true`。禁止无限重试、未处理 rejection、`eval/new Function`、内联 onclick。
 - **能力不足**：缺少对应控件 / SDK / 授权时，明确说明缺什么、目前支持什么、需要项目方补充什么，给替代方案，不静默降级；缺接口资料就说「缺少接口契约，暂时无法确认」。
+- **参考网站完整采集门禁**：用户给出 Shopify 主题 / 参考网站链接要求还原整套模板或区块时，禁止只采首屏、详情、全部商品与页脚，或只记录区块名 / 高度列表就按印象收尾；必须按 `references/reference-site-collection.md` 完成：锁定准确 preset 与真实 demo origin（`View demo` 按钮可能只激活页内缩放 iframe、不新开标签）、双端（桌面 1440×900 / 手机 390×844，CDP 固定视口，禁用 `fullPage` 截图）各自独立的区块清单、逐区块逐屏截图（高区块按重叠分段、滚动叙事块按进度 0/25/50/75/100% 多帧）、计算样式与 `:root` 变量、交互态与内页路由审计；每张截图必须实际打开看过并确认无弹窗/遮罩、无破图截断后才标 `verified`；弹窗先单独截图存档再关（延迟/滚动/切换手机视口都会再触发）；纯展示模块也要做成可配组件，禁止通用骨架替代；配色按实测分布落地（如青柠 `#d3f285` 只是公告/底线/标签/倒计时点缀，不是全站主色）。
+- **工作台「基础设置」偏好基线**：按 §6.20 与 `references/reference-site-collection.md` §12 落字段——根 `x-editor.propertyOrder` 显式排序（数据/内容 → 布局/显示方式 → 开关/交互 → 文案 → `background` / `textColor` / `accentColor` / `contentWidth` / `spaceY`）；下拉 `enum` + `x-editor.choices` 双写（中文 label、英文保存值）；数组一律 `items:{type:"object"}`（禁原始字符串数组），同时写 `x-editor.itemLabel` 与指向 `title`/`label` 的 `itemTitleField`，并给完整 `items.default`；`showWhen` 两边都读 `x-editor.showWhen`，但官方读 `value`、小金工作台读 `equals`（只写其一会导致另一侧永久隐藏）——核心/常用字段常显并由 JS 按开关渲染，必须条件显隐时用 `{"field":"...","value":x,"equals":x}` 且双端实测，不依赖 `hiddenWhenSet`；不写字段 `description`；`x-product-config.fields` 是字段 key 字符串数组、`defaultParams.productConfigMode:"uniform"`；通用组件默认值保持干净中立（`brandName:"Kimberdy"`、`logoUrl:"https://kimberdy.top/favicon.svg"`、`collectionRouteName:""`、公开 HTTPS 图），不把线上实例/参考站残留（`SoleDuo`、`STRIDE`、`mock-nav-header`、`best-sellers`、参考站 CDN 图）当默认；仅当参考截图存在或用户指定时做显式参考覆盖（如 `精选专辑` `showCount` 默认开启可关、`showSubtitle` 默认关闭可开）。
 
 ## 4. 分册索引（按任务选读）
 
@@ -144,6 +147,8 @@ description: "生成、修改、转换和审查 ShopCC V2 原生组件导入 JSO
 | 地址、国家地区、州省城市 | `references/address-regions-guide.md`、`examples/v2-open-country-fields.json`、`examples/v2-open-region-fields.json` |
 | 吸顶 / 数字尺寸参数 | `references/component-editor.md`、`examples/v2-open-host-sticky-bar.json`、`examples/v2-open-number-field.json` |
 | 把已有设计 / 源码 / 截图转成组件 | `references/export-conversion-guide.md` |
+| 参照 Shopify 主题 / 参考网站链接做整站模板（采集证据、逐屏还原、STRIDE 风格） | `references/reference-site-collection.md`、本文件 §6.20、`references/component-params-spec.md`、`references/export-conversion-guide.md` |
+| 工作台「基础设置」/ 跨工作台面板字段（枚举双写、数组命名、`showWhen`、`x-product-config`） | 本文件 §6.20、`references/reference-site-collection.md` §12、`references/component-editor.md`、`references/product-component-config-guide.md` |
 | 查 SDK 方法与接口契约 | `references/sdk-quick-reference.md`、`references/sdk/2.26.0/shopcc-sdk-v2.d.ts`、`references/storefront-v2-sdk-api-reference.md`、`references/api-controllers.ts` |
 | 不确定从哪开始 | `references/llms.txt` |
 
@@ -209,6 +214,11 @@ description: "生成、修改、转换和审查 ShopCC V2 原生组件导入 JSO
 51. 新商品接口与声明式组件：需要可选标签的商品列表用 `sdk.product.listPage`（`availableTags`）；带 `businessBinding` 的组件 `jsCode` 为空字符串，元素按 `data-sc-widget` / `data-sc-bind` / `data-sc-action` 清单标记（`product.detail` 七个必需元素齐全，`capabilities` 写在 `businessBinding` 而不是 `params`）；精简组件按 `component-compact.schema.json` 校验；`ShopCC.managedCommerce` / `componentBindings` 仅在目标宿主确认提供时使用，不把脚本塞进 `jsCode`。
 52. 需要读专辑数据的组件「专辑」字段用 `x-editor.options:"getCollectionRoutes"`（存 routeName，面板按值查名称显示专辑名），没有用 `getCollections`（存专辑 ID、输入框直接显示数字编号）；字段 key 用 `collectionRouteName`、标题「专辑」，空值按全部商品或隐藏处理。
 53. 专辑列表类区块组件（不是 `pageType:"专辑列表页"` 的页面组件）的配置带可增减的多专辑数组（`type:"array"`、中文 `itemLabel`，每项 `collectionRouteName` 用 `options:"getCollectionRoutes"`），不是只有单专辑字段；JS 按所选顺序展示、空数组回退 `sdk.collection.list`，没有用 `getCollections`。
+54. 参考网站采集完整：按 `references/reference-site-collection.md` 完成真实 demo 定位（不用主题页缩放 iframe 审计）、双端（1440×900 / 390×844）独立区块清单、每块逐屏截图（高区块分段、滚动叙事按进度多帧）、计算样式与 `:root` 变量、交互态与内页路由采集；每张截图实际打开看过、无弹窗/遮罩/破图/截断后才标 `verified`；没有只凭区块名或高度列表、只做首屏+详情+全部商品+页脚或用 `fullPage` 长图收尾。
+55. 参考还原纪律：首页与内页每个可见区块（媒体条、宣言、跑马灯、场景卡、新色、热点、倒计时横幅、社区墙、社媒墙等纯展示块同样）都有对应组件或替代说明；没有用通用骨架替换实店模块；配色按实测分布（青柠 `#d3f285` 仅点缀，主按钮为黑色胶囊）；首页透明版 + 内页白底版两版页头齐全；页脚订阅/栏目/大字标/支付图标/地区货币行齐全；纯展示模块做成完整可配组件。
+56. 「基础设置」字段规范：根 `x-editor.propertyOrder` 已写且顺序为 数据/内容→布局/显示方式→开关/交互→文案→ `background`/`textColor`/`accentColor`/`contentWidth`/`spaceY`；下拉 `enum`+`x-editor.choices` 双写（中文 label、英文保存值）；数字 `integer` + min/max + `x-editor.unit` + 显式 `control`；无字段 `description`；无「条目 N」「值」占位；数组为 `items:{type:"object"}` + `itemLabel` + `itemTitleField:"title"`（或 `"label"`）+ 完整 `items.default`。
+57. 跨工作台兼容：`showWhen` 仅必要时用，写成单字段双键 `{"field":"...","value":x,"equals":x}` 并在两个工作台验证（不依赖 `hiddenWhenSet`；核心/常用字段保持常显）；专辑选择用 `control:"select"` + `options:"getCollectionRoutes"`（不用 `getCollections`，不写未在 `$defs/control` 枚举里的 `collection-picker`）；使用 `x-product-config` 时 `fields` 为字段 key 字符串数组且 `defaultParams` 含 `productConfigMode:"uniform"`。
+58. 默认值与实例分离：组件 JSON 的 `defaultParams` / 字段 `default` 为干净中立默认（`brandName:"Kimberdy"`、`logoUrl:"https://kimberdy.top/favicon.svg"`、`collectionRouteName:""`、公开可访问 HTTPS 图），未混入线上店铺实例值（如 `SoleDuo`、`STRIDE`、`mock-nav-header`、`best-sellers`、参考站 CDN 图）或 Preview only 文案；多实例复用同一组件不复制组件；`showCount` 等显式参考覆盖项仅按最新参考截图/用户指定设置并带开关。
 
 **Admin2 syntax-check**（把 `component.json` 换成最终文件名；文件任何字节变化后重跑，并核对 HTTP 200、`valid: true` 与 `sha256` 与本地一致）：
 
@@ -384,7 +394,7 @@ if (typeof sdk.bundle?.detail !== 'function') {
 - **每一项都要真实生效**：JS 读取 `context.params`，样式类通过 CSS 变量 / class / `data-*` 落到本实例；改参数即时更新，纯样式改动不重新取数；不生效的字段不要声明。
 - **控件用对**：颜色 `x-editor.control:"color"`、图片 `"image"`、跳转 `"link"`、固定单选 `enum` + `choices`（中文 `label`、英文 `value`）、数量 `integer` + `minimum` / `maximum` + `unit` 或 `countUnit`、开关 `boolean`、多条内容 `array` + `itemTitleField` / `itemLabel`；自定义下拉箭头遵循 §6.16。
 - **默认值三处一致**：`paramsSchema.properties.<key>.default`、`defaultParams.<key>` 与 CSS / JS 兜底值相同；数组字段也给 `default`。
-- **减少面板噪音**：相关字段用 `x-editor.showWhen` / `hiddenWhenSet` 在开关打开时才出现；需要层级时用普通对象分组并给中文 `title`，用 `propertyOrder` 排序（基础设置在前，布局 / 外观 / 交互在后）；**字段下方不写 `description` 说明小字**。
+- **减少面板噪音**：核心 / 常用字段直接常显，由 JS 按开关决定是否渲染元素；非关键字段才用 `x-editor.showWhen`（官方工作台读 `value`、小金工作台读 `equals`：单字段条件写 `{"field":"开关字段","value":x,"equals":x}` 并在目标工作台实测，不要依赖 `hiddenWhenSet`，见 §6.20 与 `references/reference-site-collection.md` §12.4）；需要层级时用普通对象分组并给中文 `title`，用 `propertyOrder` 排序（基础设置在前，布局 / 外观 / 交互在后）；**字段下方不写 `description` 说明小字**。
 - **同类组件参数面对齐**：例如所有商品卡片组件都有列数、间距、圆角、价格与折扣开关，商家横向比较时不用猜。
 - **交付说明列出可配置项清单**（字段名 + 中文标题 + 作用），并注明哪些值由接口数据决定、商家改不了。
 - **验收**：在右侧面板逐项改动、清空、恢复默认，确认画面与行为都变化、两个实例互不影响；颜色 / 图片 / 链接类字段确认用的是对应专用控件而不是文本框。
@@ -796,6 +806,140 @@ function pickSku(product, selected) {
 
 商品 / 专辑 / 规格 / 订单编号保持十进制字符串（`UNSAFE_NUMERIC_ID` / `REVIEW_PRODUCT_ID_INVALID`）；嵌套 JSON 文本里的超大整数用 `ShopCC.parseIdJson(raw)` 解码为字符串，不把编号写成 JSON 数字。
 
+<a id="reference-collection"></a>
+
+### 6.20 参考网站采集与「基础设置」偏好基线（STRIDE 实证）
+
+完整可执行流程、脚本与 20 模块映射表见 `references/reference-site-collection.md`；此处列必须牢记的硬规则与速查。
+
+**1）优先级**：用户当次明确指令 / 最新确认截图 > §6.0 与本节偏好基线 > 参考实店实测证据 > 官方契约（SDK 2.26.0 / Schema / Admin2 syntax-check，永不可破）。参考实店或用户截图明确存在的元素（如 `精选专辑` 的专辑商品数量 `showCount` 默认 `true`、`showSubtitle` 默认 `false`）按「显式参考覆盖」还原并做成开关，不按通用默认擅自删掉。
+
+**2）采集门禁（任一未达成禁止写组件代码）**
+- 证据目录 `reference-audit/<theme>-<preset>/`：`manifest.json`、`tokens.json`、`popups.json`、`sections.desktop.json`、`sections.mobile.json`、`interactions.json`、`pages/*.json`、`shots/{desktop,mobile,popups,states,pages}/`。
+- 双端视口独立清单：桌面 `1440×900`、手机 `390×844`，用 CDP `Emulation.setDeviceMetricsOverride` 固定视口（截完 `clearDeviceMetricsOverride`）；**禁 `page.screenshot({fullPage:true})`**（ego 实测临时改 1×1 触发 resize/matchMedia）。
+- 每区块必须同时有：流式 `flowTop` / `height`、桌面+手机逐屏 PNG、计算样式 JSON、关键交互态截图、看图确认 `verified:true`。高区块按 `0.78×视口高` 重叠分段；滚动叙事 / sticky runway 块（Helix `scroll_reading_text` 约 3104px、`scrolling_cards` 2591px、`scrolling_hotspots` 2381px）按行程 0/25/50/75/100% 多帧截图。
+- **每张截图都实际打开看**（检查无弹窗遮挡、图片加载、内容未被截断、状态正确）；只跑脚本不看图不算采集。
+- 懒加载：截图前先 `0.8×视口高` 步长渐进滚完整页触发懒图/入场动画，再滚回目标。
+
+**3）Shopify 主题页与弹窗实测要点**
+- 主题页 `View demo` 是 `<button data-action="demo-store-responder#scrollAndActivate">`，点它只激活页内**按 1200px 设计宽 CSS 缩放**的 iframe（`iframe.src` 由空变为 `https://<slug>.myshopify.com/`），**不新开 tab**；不要审计这个被缩放的 iframe。从点击后的 `iframe.src` 或 HTML 正则 `https?://[a-z0-9-]+\.myshopify\.com` 取真实 demo origin，在自己的 Page 正常视口打开。记录 URL 里准确的 preset（Helix 同级还有 `marlow`/`selene`/`elvara`/`norda`，不同 preset 颜色/字体/区块不同，不能混采）。
+- 弹窗：Helix 的订阅弹窗位于 `.shopify-section-group-overlay-group`（`custom-popup` / `dialog-component.newsletter-popup-signup-form`），**切到 390×844 手机视口的瞬间自动弹出**为底部抽屉（毛玻璃模糊遮罩、顶部拖动条、右上仅图标 `×`、青柠 `NEWSLETTER` 胶囊、`Get 20% off your first order`、Women/Men 勾选、圆角邮箱框、黑胶囊 `Unlock 20% off`）；桌面 8s+滚到 1800px 未弹。关闭后还可能浮现悬浮重开按钮 `.custom-popup-floating-button` / `CUSTOM-POPUP-BUTTON` / 关闭 `.custom-popup-floating-button-close`（`aria-label="Close"`）。
+- 弹窗处理：先专门观察并截图存档到 `shots/popups/` 并写 `popups.json` → 用弹窗自身关闭按钮或 `Escape` 关闭 → 验证 `dialog[open]` 为 0、无可见遮罩、`body`/`html` 的 `overflow` 不为 `hidden` 且 `body.style.position !== "fixed"`、`window.scrollTo` 可用 → **每张正文截图前用 `elementFromPoint(内宽/2, 内高/2)`/`preflight()` 复查**，弹窗会因延迟/滚动/切视口重复弹出。**不要**用全局 `.overlay{display:none}`（Helix 区块内 `.overlay` 是装饰遮罩层），也**绝不用** `Network.clearBrowserCookies` / `clearBrowserCache` / 无 `browserContextId` 的 `Storage.clearCookies` 清 profile（先读 ego `references/clearing-state.md`）。
+- 手机清单必须独立生成：`header_mobile`、`menu_mobile` 桌面端 `h=0`，切到手机后 `header_mobile` 为 `display:block; height:56px`。禁止拿桌面 `h>0` 过滤后的列表用于手机。
+- sticky 坐标：不要用 `rect.top + scrollY` 当文档坐标（Helix footer 外层曾 `position:sticky`、`scrollY=0` 时 `y=111`）；在同一同步 `evaluate` 内临时把外层 `position` 设 `relative` 量完立即还原，并记录 `stickyKids` 与 `isRunway`。
+
+**4）Helix 实测 Token 速查**
+
+| 角色 | 值 | 用途 |
+|---|---|---|
+| 页面底 / 标题 / 正文 | `#ffffff` / `#131313` / `#323232` | `--paper` / `--ink` / `--text` |
+| 商品图底 / 大面板 | `#f2f2f2` / `#f1f4f7`、`#edf0f2` | 方图浅灰底 / 浅蓝灰大面板 |
+| 主按钮 / 页脚 | `#25282a`（`#1f1f1f`）/ `#202020`（`#222222`） | 黑色胶囊按钮 / 碳黑页脚 |
+| 青柠点缀 `--lime` | `#d3f285` | **仅**公告栏、标题荧光底线、标签胶囊、倒计时面板 |
+| 促销红 / 紫标签 / 橙线 | `#e11b1b` / `#8412b4` / `#f5a623` | 折扣价与 `-xx%` / `LIMITED` / 倒计时强调线 |
+| 字体 / 圆角 / 宽度 | Archivo + Figtree（保留系统回退）；卡片 16px、面板 24px、胶囊 999px；内容宽 1520/1580（页头页脚约 1600）、`gap` 16–20px | 标题 700、h2 36/46.8、主图 68px（手机约 34） |
+
+**5）Helix 首页 20 位置 → STRIDE 组件速查**（完整参数字段表见 `references/reference-site-collection.md` §11.6）：通知（公告栏）→ 页头导航（页头，首页透明版）→ 主图（`slides` 双端图 + `overlap` + 序号）→ 趋势商品（`Top 10 trending`，排名数字 + 快捷加购）→ 精选专辑（`FEATURED COLLECTIONS`，多专辑对象数组 + 封面覆盖 + 行 hover 预览 + 色卡托盘 + `showCount` 默认开）→ 精选商品（`product_tabs` 三页签 + 促销卡 + 进度线）→ 合作品牌（`Featured in:` 媒体条 `style` 字形选择）→ 品牌宣言（`HELIX VISION` 滚动点亮文字，`scrollHeight` 倍数）→ 独特卖点（3 张 sticky 叠卡 + 模糊遮罩）→ 图文商品 ×2（Men's 左图 / Women's 右图 `imagePosition`，同一组件两个实例）→ 社区口碑（`type` 评价/照片混排 UGC 数组 `Show more/less`，不伪造 Verified）→ 可持续跑马灯（背景图 + 循环短语，`phrases` 用对象数组）→ 场景卡片（3 卡 + `showPlus` 商品预览）→ 新色展示（圆形轨道 `orbitSize` + 虚线环 + 高亮词 + cutout/自定义贴图）→ 地形热点（`ALL TERRAIN` 编号热点；手机端圆点在上、文字卡在下，默认第 1 个展开，点圆点切换并高亮，再点当前圆点不收起）→ 单品橱窗（场景图 + 悬浮商品图，`productRouteName` + 自定义商品图覆盖）→ 优惠横幅（`Find your fit – get 20% off` 橙线高亮词 + 青柠倒计时面板 + 测验弹窗 CTA）→ 社媒墙（`@handle` + Follow us + `images` 对象数组）→ 品牌页脚（订阅 + 栏目 + 大字标 + 支付图标 + 地区货币行 + 政策链接 + 海外社媒 SVG）。
+
+**6）小金工作台「基础设置」速查（只读查看：`GET /api/templates?id=template-...` 返回 `{encoding:"gzip-base64",data}`，gunzip 后取各模块 `data-xiaojin-params-schema` / `data-xiaojin-import-defaults` / `data-xiaojin-import-params`；勿改用户模板）**
+- 单组平铺：所有根级 `properties` 渲染进唯一「基础设置 Parameters N 项」分组（无自定义分组 tab），顺序 = `paramsSchema.x-editor.propertyOrder.filter(k => properties[k])`，固定排除 `productConfigMode` → **根 `propertyOrder` 必写**（STRIDE 线上 34/34 模块全写）。
+- 标题：`configFieldLabel` 删除标题里所有 `（…）` 括号段（`选项卡名称（可选）`→`选项卡名称`）；单位只认 `x-editor.unit`（或标题括号中 `px|像素|%|秒|毫秒|em|rem`）→ 单位写 `x-editor.unit`，标题 ≤12 汉字纯中文。
+- 类型：`configFieldType` 顺序 专辑→商品→array→object→boolean→color→image→image-select→textarea→link→select→number→key 正则；显式写 `control`（`color`/`image`/`link`/`textarea`/`richtext`/`select`/`number`/`product-picker`），不要靠 key 猜。带有限 `minimum` 与 `maximum` 且 max>min 的数字会同时渲染滑块 + 数字框（`step = multipleOf || x-editor.step || 1`）。`inputWidth:"narrow"` 小金不读但官方读，保留。
+- 下拉：`type:"string"` + `enum` + `default`（值之一）+ `x-editor:{"control":"select","choices":[{label:中文,value:英文}]}` 双写（小金先读 `enum` 再用 `choices` 补中文 label/image；只写 `enum` 会裸露英文值）。
+- 专辑/商品/菜单选择：`collectionRouteName`「专辑」用 `{"control":"select","options":"getCollectionRoutes"}`（不用 `getCollections`，**不写 `control:"collection-picker"`**——官方 Schema `$defs/control` 无此项会拒收）；商品用 `{"control":"product-picker","options":"getProducts"}`；菜单 `menuNavigationId`「商店菜单」`{"control":"select","options":"getMenuNavigations"}` 排第一位，默认 `""`（`mock-nav-header` 仅小金预览模拟值，不写进正式默认）。
+- 数组：`items:{type:"object", properties:{...}}`（禁原始字符串数组，否则小金子项显示「值」——STRIDE 跑马灯 `phrases` 即反例）；`x-editor:{"itemLabel":"幻灯片","itemTitleField":"title","collapsible":true}` 双写（官方 32+ 认 `itemLabel`；小金认 `itemTitleField`/`exportItemTitleField`：`label→title→heading→name→text`，文字为空回退 `条目 N`；`kit.mjs` 只保留 `title|label|name|text|heading|question|answer|summary|caption|alt`）；`title`/`label` 放 `items.properties` 第一位且默认非空；子字段顺序 = `Object.keys(properties)`（小金不读 `items.propertyOrder`）；必须给完整 `items.default`；`maxItems` 限添加、无拖拽排序；`collapsible` 小金忽略。
+- **`x-editor.showWhen` 跨工作台**：官方读 `{"field":"showButton","value":true}`（或多键并列 `{"layout":[...],"showButton":true}`、`hiddenWhenSet`）；小金 `configShowWhenVisible` **只读 `rule.field` + `rule.equals`**（数组 OR），不读 `value`，不执行 `hiddenWhenSet`。只写 `value` 在小金**永久隐藏**（STRIDE 线上：`collectionList.collections/excludeCollections`、`新色展示.buttonLabel/buttonLink`、`orderDetail` 6 个评价字段均中招）；只写 `equals` 在官方不显示（`趋势商品.buyText` 等）。**安全做法**：核心/常用字段常显 + JS 判断开关是否渲染；必须显隐时写单字段双键 `{"field":"enableBuyNow","value":true,"equals":true}` 并在目标工作台实测（STRIDE `图文商品.buyText`、`社区口碑.type` 已是双键）。`description` 在小金会渲染为字段下灰字提示 → 按 §6.0 规则 4 不写。`x-product-config` 两边都支持：`fields` 是字段 key 字符串数组（`references/examples/v2-open-product-config.json`），颜色/滑杆同时写 `format:"color"|"range"` 与 `x-editor.control`，`defaultParams` 加 `productConfigMode:"uniform"`。
+- **STRIDE 偏好基线**：尾部固定外观段 `background` → `textColor` → `accentColor`（按钮颜色/强调色）→ `contentWidth`（1520/1580，760–2200）→ `spaceY`（34–54，0–140）；显示方式 `displayMode`（轮播/平铺，英文值 `carousel`/`grid`）；商品卡四开关默认 true：`showSwatches`、`showSaveBadge`、`showCompare`、`showTag`；快捷加购组 `quickText`（`Choose options`）/`quickAddTitle`/`addText`/`enableBuyNow`/`buyText`/`showQuantity`/`openCartAfterAdd`/`lowStock`（6）/`viewDetailsText`；`onParamsChange` 原位生效返回 `true`；封面/商品图覆盖字段留空回退接口；**线上 STRIDE 的陷阱不要照抄**：`phrases` 字符串数组、`博客列表/文章详情` 过薄、名为「客户评价」实为 FAQ 的模块（评价须按 §6.9 独立真实评价组件）、只写 `value`/只写 `equals` 的 `showWhen`、被实例污染成默认的 `SoleDuo`/`STRIDE`/`mock-nav-header`/`best-sellers`/Pinterest 图、页脚 `previewText`（Preview only 违 §1）。
+
+**7）典型字段 JSON 样例（`paramsSchema.properties` 片段；完整更多样例见 `references/reference-site-collection.md` §12）**
+
+```json
+{
+  "menuNavigationId": {
+    "type": "string",
+    "title": "商店菜单",
+    "default": "",
+    "x-editor": { "control": "select", "options": "getMenuNavigations" }
+  },
+  "displayMode": {
+    "type": "string",
+    "title": "商品显示方式",
+    "default": "carousel",
+    "enum": ["carousel", "grid"],
+    "x-editor": {
+      "control": "select",
+      "choices": [
+        { "label": "轮播", "value": "carousel" },
+        { "label": "平铺", "value": "grid" }
+      ]
+    }
+  },
+  "collections": {
+    "type": "array",
+    "title": "专辑列表",
+    "default": [{ "collectionRouteName": "", "coverImage": "" }],
+    "items": {
+      "type": "object",
+      "title": "专辑",
+      "default": { "collectionRouteName": "", "coverImage": "" },
+      "x-editor": { "propertyOrder": ["collectionRouteName", "coverImage"] },
+      "properties": {
+        "collectionRouteName": {
+          "type": "string",
+          "title": "专辑",
+          "default": "",
+          "x-editor": { "control": "select", "options": "getCollectionRoutes" }
+        },
+        "coverImage": {
+          "type": "string",
+          "title": "自定义封面",
+          "default": "",
+          "x-editor": { "control": "image" }
+        }
+      }
+    },
+    "x-editor": { "itemLabel": "专辑", "collapsible": true }
+  },
+  "enableBuyNow": {
+    "type": "boolean",
+    "title": "开启立即购买",
+    "default": true
+  },
+  "buyText": {
+    "type": "string",
+    "title": "立即购买文字",
+    "default": "Buy it now",
+    "x-editor": {
+      "control": "text",
+      "showWhen": { "field": "enableBuyNow", "value": true, "equals": true }
+    }
+  },
+  "background": {
+    "type": "string",
+    "title": "背景颜色",
+    "default": "#ffffff",
+    "x-editor": { "control": "color" }
+  },
+  "contentWidth": {
+    "type": "integer",
+    "title": "内容最大宽度",
+    "default": 1580,
+    "minimum": 760,
+    "maximum": 2200,
+    "x-editor": { "control": "number", "inputWidth": "narrow", "unit": "px" }
+  },
+  "spaceY": {
+    "type": "integer",
+    "title": "上下间距",
+    "default": 54,
+    "minimum": 0,
+    "maximum": 140,
+    "x-editor": { "control": "number", "inputWidth": "narrow", "unit": "px" }
+  }
+}
+```
+
+
 ## 7. 文件清单
 
 - `references/llms.txt` — 官方入口页
@@ -811,7 +955,8 @@ function pickSku(product, selected) {
 - `references/checkout-integration.md`、`checkout/shopcc-checkout.js|.d.ts` — 结账会话接入与兼容适配层（1.0.0，委托宿主 `createSession`）
 - `references/address-regions-guide.md`、`discount-activities-guide.md`、`product-component-config-guide.md`、`export-conversion-guide.md`、`trial-preview-guide.md`
 - `references/examples/` — 14 个可导入示例（已带 `loadingBox` 与 2.26.0 声明）
+- `references/reference-site-collection.md` — 参考网站（Shopify 主题等）完整采集流程（demo 解析 / 弹窗治理 / 双端逐屏截图 / 计算样式 / 交互 / 内页 / 映射表）、小金工作台「基础设置」跨工作台规范与 STRIDE 偏好基线（用户自定义补充）
 - `references/assets/social-icons/` — 19 枚社媒 SVG 图标（`icons.json` 元数据 + `*.svg` 完整文件，Simple Icons / Remix Icon，CC0 / Apache 2.0；**只收海外主流平台，不含国内社媒**）
 - `references/ai-checklist-bundle/` — 62 个可导入对照组件与 `_shared` 构建脚本
 - `references/ai-guide.md` — 完整长指南
-- 本文件 §6 — 被 references 精简/回退的自定义规范与可复制实现示例（含套餐只读、图片素材、网格/手机端、动效、色彩、配置面板、商品详情、SKU 弹窗、客户评价、订单评价、Logo/社媒、主图双端、购物车改价、支付结果明细、埋点速查）
+- 本文件 §6 — 被 references 精简/回退的自定义规范与可复制实现示例（含套餐只读、图片素材、网格/手机端、动效、色彩、配置面板、商品详情、SKU 弹窗、客户评价、订单评价、Logo/社媒、主图双端、购物车改价、支付结果明细、埋点速查、参考网站采集与基础设置偏好）
